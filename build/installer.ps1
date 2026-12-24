@@ -26,15 +26,15 @@ if (-not $SkipPublish) {
     if ($LASTEXITCODE -ne 0) { throw "Setup publish failed" }
 
     $webTarPath = Join-Path $payload "web\homebuh-web-3.0.tar"
-    if (-not $SkipWeb) {
+    if ($WebImageTar) {
+        if (-not (Test-Path -LiteralPath $WebImageTar)) { throw "Web image tar not found: $WebImageTar" }
+        Copy-Item -LiteralPath $WebImageTar -Destination $webTarPath -Force
+    }
+    elseif (-not $SkipWeb) {
         docker build -t hb-web:3.0 (Join-Path $root "src\HB.Web")
         if ($LASTEXITCODE -ne 0) { throw "Web docker build failed" }
         docker save -o $webTarPath hb-web:3.0
         if ($LASTEXITCODE -ne 0) { throw "Web docker save failed" }
-    }
-    elseif ($WebImageTar) {
-        if (-not (Test-Path -LiteralPath $WebImageTar)) { throw "Web image tar not found: $WebImageTar" }
-        Copy-Item -LiteralPath $WebImageTar -Destination $webTarPath -Force
     }
 }
 

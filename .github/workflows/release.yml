@@ -81,7 +81,7 @@ jobs:
       - name: Build MSI
         shell: pwsh
         run: |
-          ./build/installer.ps1 -Version '${{ steps.version.outputs.version }}' -WebImageTar 'artifacts/web-image/homebuh-web-3.0.tar'
+          ./build/installer.ps1 -Version '${{ steps.version.outputs.version }}' -SkipWeb -WebImageTar 'artifacts/web-image/homebuh-web-3.0.tar'
 
       - name: Prepare release assets
         shell: pwsh
