@@ -136,6 +136,7 @@ git push origin v3.0.1
 
 ## Документация
 
+- [Страница продукта на сайте](https://saraff-9eb1047a4beb4cef8506b29ba325bd5a.github.io/hb/) — описание, возможности, установка, FAQ и ограничения (русский).
 - [`docs/PROJECT-OVERVIEW.md`](docs/PROJECT-OVERVIEW.md) — обзор проекта и миграции.
 - [`docs/adr/`](docs/adr) — архитектурные решения (ADR-0001 … ADR-0037).
 - [`docs/plans/`](docs/plans) — планы реализации функциональности и инсталлятора.

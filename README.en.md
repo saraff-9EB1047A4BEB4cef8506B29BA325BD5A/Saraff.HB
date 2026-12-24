@@ -136,6 +136,7 @@ git push origin v3.0.1
 
 ## Documentation
 
+- [Product page on the website](https://saraff-9eb1047a4beb4cef8506b29ba325bd5a.github.io/hb/en/) — overview, features, installation, FAQ and limitations (English).
 - [`docs/PROJECT-OVERVIEW.md`](docs/PROJECT-OVERVIEW.md) — project overview and migration notes (Russian).
 - [`docs/adr/`](docs/adr) — architecture decision records (ADR-0001 … ADR-0037).
 - [`docs/plans/`](docs/plans) — feature and installer implementation plans.
