@@ -8,6 +8,7 @@ using Xunit;
 
 namespace HB.Client.Tree.Tests
 {
+    [Collection(ThemeTestCollection.Name)]
     public sealed partial class ThemeSmokeTests
     {
         private static readonly object InitGate = new();

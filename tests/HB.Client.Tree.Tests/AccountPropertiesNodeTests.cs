@@ -8,6 +8,7 @@ using Xunit;
 
 namespace HB.Client.Tree.Tests
 {
+    [Collection(ThemeTestCollection.Name)]
     public sealed class AccountPropertiesNodeTests
     {
         [Fact]
