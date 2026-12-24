@@ -1,5 +1,6 @@
 ﻿param(
     [string]$Version = "3.0.0",
+    [string]$WebImageTar = "",
     [switch]$SkipWeb,
     [switch]$SkipPublish
 )
@@ -15,20 +16,25 @@ if (-not $SkipPublish) {
     if (Test-Path $payload) { Remove-Item -Recurse -Force $payload }
     New-Item -ItemType Directory -Force -Path (Join-Path $payload "client"), (Join-Path $payload "server"), (Join-Path $payload "web") | Out-Null
 
-    dotnet publish (Join-Path $root "src\HB.Client.Tree\HB.Client.Tree.csproj") -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=false -o (Join-Path $payload "client")
+    dotnet publish (Join-Path $root "src\HB.Client.Tree\HB.Client.Tree.csproj") -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=false -p:Version=$Version -o (Join-Path $payload "client")
     if ($LASTEXITCODE -ne 0) { throw "Client publish failed" }
 
-    dotnet publish (Join-Path $root "src\HB.Server\HB.Server.csproj") -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=false -o (Join-Path $payload "server")
+    dotnet publish (Join-Path $root "src\HB.Server\HB.Server.csproj") -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=false -p:Version=$Version -o (Join-Path $payload "server")
     if ($LASTEXITCODE -ne 0) { throw "Server publish failed" }
 
-    dotnet publish (Join-Path $root "src\HB.Setup\HB.Setup.csproj") -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=false -o (Join-Path $payload "server\tools")
+    dotnet publish (Join-Path $root "src\HB.Setup\HB.Setup.csproj") -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=false -p:Version=$Version -o (Join-Path $payload "server\tools")
     if ($LASTEXITCODE -ne 0) { throw "Setup publish failed" }
 
+    $webTarPath = Join-Path $payload "web\homebuh-web-3.0.tar"
     if (-not $SkipWeb) {
         docker build -t hb-web:3.0 (Join-Path $root "src\HB.Web")
         if ($LASTEXITCODE -ne 0) { throw "Web docker build failed" }
-        docker save -o (Join-Path $payload "web\homebuh-web-3.0.tar") hb-web:3.0
+        docker save -o $webTarPath hb-web:3.0
         if ($LASTEXITCODE -ne 0) { throw "Web docker save failed" }
+    }
+    elseif ($WebImageTar) {
+        if (-not (Test-Path -LiteralPath $WebImageTar)) { throw "Web image tar not found: $WebImageTar" }
+        Copy-Item -LiteralPath $WebImageTar -Destination $webTarPath -Force
     }
 }
 
