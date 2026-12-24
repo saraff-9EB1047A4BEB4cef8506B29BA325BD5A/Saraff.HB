@@ -12,9 +12,7 @@ This is a from-scratch 3.0 rewrite (evolution of the legacy "HomeBuh 2.0" soluti
 
 ## Screenshots
 
-| Russian UI | English UI |
-|---|---|
-| ![HomeBuh HB — Russian UI](docs/images/hb.ru.png) | ![HomeBuh HB — English UI](docs/images/hb.en.png) |
+![HomeBuh HB — English UI](docs/images/hb.en.png)
 
 ## Features
 

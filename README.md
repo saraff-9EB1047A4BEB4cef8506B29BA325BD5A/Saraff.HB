@@ -12,9 +12,7 @@
 
 ## Скриншоты
 
-| Русский интерфейс | English UI |
-|---|---|
-| ![Домашняя бухгалтерия HB — русский интерфейс](docs/images/hb.ru.png) | ![HomeBuh HB — English UI](docs/images/hb.en.png) |
+![Домашняя бухгалтерия HB — русский интерфейс](docs/images/hb.ru.png)
 
 ## Возможности
 
