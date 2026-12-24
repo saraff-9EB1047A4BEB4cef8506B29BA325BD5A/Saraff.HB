@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>HB.Infrastructure.Currency</RootNamespace>
+    <AssemblyName>HB.Infrastructure.Currency</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HB.Contracts\HB.Contracts.csproj" />
+    <ProjectReference Include="..\HB.Application\HB.Application.csproj" />
+    <ProjectReference Include="..\HB.Localization\HB.Localization.csproj" />
+  </ItemGroup>
+</Project>

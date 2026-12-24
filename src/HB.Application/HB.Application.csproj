@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>HB.Application</RootNamespace>
+    <AssemblyName>HB.Application</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HB.Contracts\HB.Contracts.csproj" />
+    <ProjectReference Include="..\HB.Domain\HB.Domain.csproj" />
+    <ProjectReference Include="..\HB.Abstracts\HB.Abstracts.csproj" />
+    <ProjectReference Include="..\HB.Localization\HB.Localization.csproj" />
+  </ItemGroup>
+</Project>

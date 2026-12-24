@@ -1,0 +1,48 @@
+# ADR-0037: Инсталлятор HomeBuh 3.0 (WiX MSI, выбор транспорта и компонентов)
+
+- Статус: принято
+- Дата: 2026-12-24
+- Связано: ADR-0002/0012 (LocalDB, системная БД), ADR-0008/0009/0034 (HTTP-сервер, JWT), ADR-0035 (HB.Web в Docker), ADR-0036 (локализация), план `docs/plans/installer-plan.md`
+
+## Контекст
+
+Новое решение `HB.Migration.sln` не имело инсталлятора: legacy `HbInstall.vdproj` и `HB.Ssc.Install` относились только к 2.0. Клиент `HB.Client.Tree` хранил параметры транспорта/подключения только в коде и CLI-аргументах, `HB.Server` не имел Windows Service-хостинга, а `HB.Web` разворачивался вручную через Docker. Требовалось установить один MSI, в мастере выбрать компоненты (клиент, сервер, Web UI) и транспорт (in-proc или HTTP с `localhost`/пользовательским хостом), а сервер должен работать службой Windows от `NETWORK SERVICE`.
+
+## Решения
+
+### 1. Инсталлятор
+
+- `installer/HomeBuh.Setup/HomeBuh.Setup.wixproj` на WiX Toolset v6 (`WixToolset.Sdk/6.0.2`, `WixToolset.UI.wixext`), сборка `HomeBuh-<версия>-x64.msi`; только x64, per-machine, `Language=1049`, `Codepage=65001`.
+- Упаковка: `build/installer.ps1` публикует `HB.Client.Tree`, `HB.Server`, `HB.Setup` self-contained `win-x64`, собирает Docker-образ `hb-web:3.0` и `docker save` в `web\homebuh-web-3.0.tar`, генерирует `Payload.wxs` (явные GUID компонентов, сохраняются подкаталоги локализаций) и собирает MSI в `artifacts/`.
+- Feature-состав: `Client` (по умолчанию локально), `Server` и `WebUI` (`Level=2`, по умолчанию отсутствуют), `ToolsComponents` (`HB.Setup`) входит в каждый feature, чтобы утилита была доступна при любом выборе.
+- UI — собственный диалог `OptionsDlg` на `WixUI_Common`: чекбоксы компонентов, radio-группа `TRANSPORT` (`inproc`/`http`), поля `SERVER_HOST` (localhost), `SERVER_PORT` (5000), `WEB_PORT` (8080), `ADMIN_USER`/`ADMIN_PASSWORD`. Показывается только для первичной установки (`NOT Installed AND NOT WIX_UPGRADE_DETECTED`); на upgrade/repair состав компонентов мигрирует через `MigrateFeatureStates`, конфигурация сохраняется через `--preserve-existing`. Кнопка «Установить» проверяет наличие компонента, пароль (когда нужна инициализация БД), допустимый транспорт и непустые хост/порты; диапазон портов проверяет `HB.Setup configure`. Свойства доступны для `msiexec /qn` и `ADDLOCAL`.
+- Major upgrade: `AllowSameVersionUpgrades="yes"` (пересборка той же версии обновляет установленный продукт, а не ставится рядом) и `MigrateFeatures="yes"`. Property-конфигурация из `installation.json` и `Jwt:Key` сохраняются; `init`/`run-service-init` без пароля завершаются успешно, если БД уже инициализирована.
+- Custom actions: установочные условия используют `NOT (REMOVE = "ALL")` (не `NOT REMOVE`, которое ложно при выборе фич через UI); привилегированные действия (`prepare`, `configure*`, `run-service-init`, firewall) и очистка — deferred/`Impersonate="no"` (SYSTEM); пользовательская инициализация и `web-deploy` — deferred/`Impersonate="yes"`; `[UserSID]` передаётся в `prepare`/`configure`. Очистка и удаление правила брандмауэра выполняются до `RemoveFiles`, пока `HB.Setup.exe` ещё установлен.
+- Ярлыки создаются advertised-shortcut из компонента `HB.Client.Tree.exe` с `DISABLEADVTSHORTCUTS=1` (обычные per-machine ярлыки с файловым keypath, без `HKCU` в keypath): в меню «Пуск» (`APPLICATIONFOLDER`) и на общем рабочем столе (`DesktopFolder`); пустая папка меню удаляется через `RemoveFolder`.
+- Валидация UI: при `TRANSPORT=http` и `SERVER_HOST` = `localhost`/`127.0.0.1` требуется выбранный компонент `Server` (иначе `ValidationError`), чтобы не получить клиент, настроенный на отсутствующий локальный сервер.
+
+### 2. Служба сервера и LocalDB
+
+- `HB.Server` подключён к `Microsoft.Extensions.Hosting.WindowsServices`, в `BuildApp` вызывается `UseWindowsService()`, читается `Server:ListenUrls` (приоритет у `--urls`/`ASPNETCORE_URLS`), опционально файловый лог в `LogDirectory`, `DataDirectory` передаётся в `HbBootstrap.CreateSessionFactory`.
+- Служба регистрируется MSI (`ServiceInstall`/`ServiceControl`) с именем `HBSvc` и отображаемым именем `HB 3.0 Service` от `NT AUTHORITY\NetworkService`, автозапуск, `Start="install"`, `Stop="both"`, удаление при uninstall. Отдельный именованный экземпляр LocalDB `(localdb)\HomeBuhServer` создаётся и инициализируется в контексте `NETWORK SERVICE` одноразовой службой `HomeBuhInit` (`HB.Setup service-init`), запускаемой командой `run-service-init` (временный `init.json`/`status.json` в `%ProgramData%\SARAFF\HB 3.0\Temp` с ACL только для администраторов/SYSTEM/`NETWORK SERVICE`, удаляются после выполнения).
+- Файлы БД службы — `%ProgramData%\SARAFF\HB 3.0\Data\Service`; логи — `%ProgramData%\SARAFF\HB 3.0\logs`; ACL задаёт `HB.Setup prepare` через `icacls` (наследование на `Data` отключено). При старте `HB.Server` выполняет `LocalDbWarmup.EnsureStarted` (ретраи `sqllocaldb start`, в режиме службы ошибка завершает процесс для recovery).
+- `appsettings.Production.json` создаётся `HB.Setup configure-server`: `SystemConnectionString` на `HomeBuhServer`, `DataDirectory=Data\Service`, `Jwt:Key` (генерируется один раз и сохраняется при повторных запусках), `Cors:AllowedOrigins`, `Server:ListenUrls` (`http://localhost:<port>` для loopback, иначе `http://0.0.0.0:<port>`). Для не-loopback MSI добавляет правило брандмауэра `HomeBuh Server (HTTP)`; для Web UI MSI добавляет правило `HB 3.0 Web UI` на `<WEB_PORT>` (контейнер публикует порт на всех интерфейсах). Оба правила удаляются при uninstall.
+
+### 3. In-proc клиент и конфигурация установки
+
+- Машинный `%ProgramData%\SARAFF\HB 3.0\installation.json` (чтение `Users`) содержит транспорт, адрес сервера, параметры пользовательской LocalDB (`(localdb)\MSSQLLocalDB`, `HB_Primary_System`/`HB_Primary_Work`) и `dataDirectory` = корень `Data\Users`. Клиент в `InstallationSettingsService` читает файл (`--config`/`HB_INSTALLATION_CONFIG` для тестов/переопределения), приоритет: CLI > файл > дефолты; к `dataDirectory` добавляется `<SID>` текущего пользователя (`WindowsIdentity.GetCurrent().User.Value`), явный `--data-dir` используется как полный путь.
+- Файлы БД in-proc клиента — `%ProgramData%\SARAFF\HB 3.0\Data\Users\<SID>` (ACL: создатель Full, администраторы/SYSTEM Full, остальные пользователи без доступа; `Data\Users` — создание папок без листинга). Установщик создаёт и инициализирует папку установившего пользователя (`HB.Setup init --data-root ...`), другой пользователь выполняет `HB.Setup init` для своего SID без прав администратора. БД службы и in-proc раздельны.
+- `HbAdminService` получает `IHbDataDirectoryProvider` (новые табличные пространства создаются в настроенном каталоге, дефолт для dev/тестов сохранён — `%TEMP%\kilo\hb-tablespaces`) и выводит `Server` нового ТП из `SystemConnectionString` (а не только `MSSQLLocalDB`).
+
+### 4. Инициализация БД и Web UI
+
+- `src/HB.Setup` (новый проект, `net10.0`, в `HB.Migration.sln`) — команды `init`, `verify`, `init-tablespace`, `prepare`, `configure`, `configure-server`, `configure-web`, `run-service-init`, `run-service-cleanup`, `web-deploy`, `cleanup-files`, `firewall-add`, `firewall-remove`, `service-init`, `service-cleanup`. `init` идемпотентен: проверяет существование таблиц через `master` (`DB_ID`/`OBJECT_ID`) и не повторяет `HB_System.sql`/`template.sql`, если данные уже есть (эти скрипты делают `DROP TABLE`); пароль администратора обязателен только при первой инициализации; проверка существования БД не создаёт «blocking period» пула подключений. `LocalDb.InstanceExists` определяет наличие экземпляра по списку `sqllocaldb info` (exit code `sqllocaldb info <name>` для отсутствующего экземпляра равен 0 на локализованной Windows). `configure` поддерживает `--preserve-existing` для сохранения `transport`/адресов/`database` при upgrade/repair.
+- `ConfigureWeb`/`configure-web` пишет `Web\docker-compose.yml` (`image: hb-web:3.0`, порт `<WEB_PORT>:8080`, `HB_API_BASE_URL=http://<host>:<serverPort>`), `start-web.cmd`/`stop-web.cmd`, добавляет origin `http://<host>:<webPort>` в `Cors:AllowedOrigins` серверного конфига (если сервер установлен) и запускает `docker load`/`docker compose up -d` (ошибка Docker не откатывает файлы Web UI; вывод в лог MSI). Для Web UI MSI добавляет правило брандмауэра `HB 3.0 Web UI` на `<WEB_PORT>`.
+- Удаление: `REMOVE_DATA=1` запускает `run-service-cleanup` под `NETWORK SERVICE` (удаляет экземпляр `HomeBuhServer` и файлы в `Data\Service`), затем удаляются `.mdf/.ldf/.ndf` в `Data\Users`; общий `MSSQLLocalDB` не удаляется. `cleanup-files` (до `RemoveFiles`) удаляет сгенерированные `Server\appsettings.Production.json`, `Web\docker-compose.yml`, `start-web.cmd`, `stop-web.cmd` и пустой `Web`; по умолчанию данные в `ProgramData` сохраняются. `Jwt:Key` и конфигурация сохраняются при major upgrade.
+
+## Последствия
+
+- Установка/обновление/удаление идёт через MSI; свойства `TRANSPORT`, `SERVER_HOST`, `SERVER_PORT`, `WEB_PORT`, `ADMIN_USER`, `ADMIN_PASSWORD`, `ADDLOCAL`, `REMOVE_DATA` поддерживаются для тихой установки.
+- LocalDB остаётся пользовательским механизмом: экземпляр службы живёт в профиле `NETWORK SERVICE`, in-proc — в профиле пользователя; для многопользовательского сервера в будущем нужен SQL Server Express/SQL Server.
+- Проверки Docker/LocalDB до копирования файлов в UI не выполняются: отсутствие LocalDB приводит к ошибке инициализации/откату установки, отсутствие Docker — к предупреждению и необходимости запустить `Web\start-web.cmd` вручную.
+- Временная служба `HomeBuhInit`/`HomeBuhCleanup` и файлы `init.json`/`status.json` требуют прав администратора и удаляются после выполнения; пароль администратора в логи не выводится (`HideTarget="yes"` у custom actions).

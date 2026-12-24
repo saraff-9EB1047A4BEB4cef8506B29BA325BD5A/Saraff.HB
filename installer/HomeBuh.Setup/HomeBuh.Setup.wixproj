@@ -1,0 +1,14 @@
+<Project Sdk="WixToolset.Sdk/6.0.2">
+  <PropertyGroup>
+    <OutputName>HomeBuh-$(ProductVersion)-x64</OutputName>
+    <OutputType>Package</OutputType>
+    <Platform>x64</Platform>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">3.0.0</ProductVersion>
+    <PayloadDir Condition="'$(PayloadDir)' == ''">$(MSBuildProjectDirectory)\..\..\artifacts\payload</PayloadDir>
+    <IconFile Condition="'$(IconFile)' == ''">$(MSBuildProjectDirectory)\..\..\src\HB.Client.Tree\Resources\app.ico</IconFile>
+    <DefineConstants>PayloadDir=$(PayloadDir);ProductVersion=$(ProductVersion);IconFile=$(IconFile)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Saraff.IoC" Version="2.0.0" />
+    <PackageVersion Include="linq2db" Version="6.5.0" />
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
+    <PackageVersion Include="System.Data.OleDb" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.1" />
+    <PackageVersion Include="WixToolset.UI.wixext" Version="6.0.2" />
+    <PackageVersion Include="FluentIcons.WinForms" Version="2.1.345-preview" />
+    <PackageVersion Include="Saraff.DockPanelSuite" Version="4.0.0" />
+    <PackageVersion Include="Saraff.DockPanelSuite.ThemeVS2026" Version="4.0.0" />
+  </ItemGroup>
+</Project>

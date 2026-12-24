@@ -1,0 +1,1298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Common.Ok" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Common.Create" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Common.More" xml:space="preserve">
+    <value>Еще</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Common.Error" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="Product.Name" xml:space="preserve">
+    <value>Домашняя бухгалтерия HB</value>
+  </data>
+  <data name="Product.MainTitle" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="Product.LoginTitle" xml:space="preserve">
+    <value>Вход — {0} {1}</value>
+  </data>
+  <data name="Product.TreeTitle" xml:space="preserve">
+    <value>{0} {1} — дерево</value>
+  </data>
+  <data name="Tree.Menu.File" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="Tree.Menu.View" xml:space="preserve">
+    <value>Вид</value>
+  </data>
+  <data name="Tree.Menu.Theme" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Tree.Menu.Language" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="Tree.Menu.ChangePassword" xml:space="preserve">
+    <value>Изменить пароль…</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="Language.System" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
+  <data name="Language.Russian" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="Language.English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Language.RestartRequired" xml:space="preserve">
+    <value>Язык интерфейса изменится после перезапуска приложения.</value>
+  </data>
+  <data name="Language.Title" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="Errors.Account.NameTooLong" xml:space="preserve">
+    <value>Название должно содержать не более 256 символов.</value>
+  </data>
+  <data name="Errors.Account.NotFound" xml:space="preserve">
+    <value>Счёт не найден.</value>
+  </data>
+  <data name="Errors.Account.Immutable" xml:space="preserve">
+    <value>Нельзя изменить код, вид или группу счёта.</value>
+  </data>
+  <data name="Errors.Account.DuplicateName" xml:space="preserve">
+    <value>Такое наименование уже существует.</value>
+  </data>
+  <data name="Errors.Account.CurrencyCodeFormat" xml:space="preserve">
+    <value>Код валюты должен состоять из трёх латинских букв, например BYN.</value>
+  </data>
+  <data name="Errors.Account.CurrencyCodeRequired" xml:space="preserve">
+    <value>Укажите код валюты (три латинские буквы).</value>
+  </data>
+  <data name="Errors.Account.CurrencyCodeDuplicate" xml:space="preserve">
+    <value>Валюта с таким кодом уже существует.</value>
+  </data>
+  <data name="Errors.Account.CurrencyCodeInUse" xml:space="preserve">
+    <value>Нельзя изменить код валюты: счёт используется в операциях.</value>
+  </data>
+  <data name="Errors.Account.DeleteHasChildren" xml:space="preserve">
+    <value>Нельзя удалить группу: в ней есть вложенные элементы.</value>
+  </data>
+  <data name="Errors.Account.DeleteInUse" xml:space="preserve">
+    <value>Нельзя удалить элемент: он используется в операциях или процентах по депозитам.</value>
+  </data>
+  <data name="Errors.Account.MergeSelf" xml:space="preserve">
+    <value>Невозможно объединить статью с самой собой.</value>
+  </data>
+  <data name="Errors.Account.MergeOnlyExpense" xml:space="preserve">
+    <value>Объединять можно только статьи расходов.</value>
+  </data>
+  <data name="Errors.Account.MergeHasChildren" xml:space="preserve">
+    <value>Нельзя объединить статью: у неё есть вложенные элементы.</value>
+  </data>
+  <data name="Errors.Account.MergeUsedAsDebit" xml:space="preserve">
+    <value>Нельзя объединить статью: она используется как дебетовая в операциях.</value>
+  </data>
+  <data name="Errors.Account.MergeUsedInDepositProfits" xml:space="preserve">
+    <value>Нельзя объединить статью: она используется в процентах по депозитам.</value>
+  </data>
+  <data name="Errors.Account.MergePairExists" xml:space="preserve">
+    <value>Нельзя объединить статьи: существуют операции между исходной и целевой статьями.</value>
+  </data>
+  <data name="Errors.Account.MoveOnlyExpense" xml:space="preserve">
+    <value>Перемещать можно только статьи расходов.</value>
+  </data>
+  <data name="Errors.Account.MoveTargetNotGroup" xml:space="preserve">
+    <value>Целевой счёт должен быть группой расходов.</value>
+  </data>
+  <data name="Errors.Account.MoveSameGroup" xml:space="preserve">
+    <value>Статья уже находится в этой группе.</value>
+  </data>
+  <data name="Errors.Account.MoveIntoChild" xml:space="preserve">
+    <value>Нельзя переместить статью в её вложенную группу.</value>
+  </data>
+  <data name="Errors.Account.MoveDuplicateName" xml:space="preserve">
+    <value>Статья с таким наименованием уже существует в выбранной группе.</value>
+  </data>
+  <data name="Errors.Account.MoveNoFreeCode" xml:space="preserve">
+    <value>Не удалось подобрать свободный код статьи для выбранной группы.</value>
+  </data>
+  <data name="Errors.GroupNotFound" xml:space="preserve">
+    <value>Группа не найдена.</value>
+  </data>
+  <data name="Errors.Auth.InvalidCredentials" xml:space="preserve">
+    <value>Неверное имя пользователя или пароль.</value>
+  </data>
+  <data name="Errors.Auth.UserNotFound" xml:space="preserve">
+    <value>Пользователь не найден.</value>
+  </data>
+  <data name="Errors.Auth.WrongCurrentPassword" xml:space="preserve">
+    <value>Неверный текущий пароль.</value>
+  </data>
+  <data name="Errors.Auth.NewPasswordEmpty" xml:space="preserve">
+    <value>Новый пароль не может быть пустым.</value>
+  </data>
+  <data name="Errors.Auth.ChangeOwnOnly" xml:space="preserve">
+    <value>Можно изменить пароль только текущего пользователя.</value>
+  </data>
+  <data name="Errors.Auth.ChangePasswordFailed" xml:space="preserve">
+    <value>Не удалось изменить пароль.</value>
+  </data>
+  <data name="Errors.Admin.PermissionsRequired" xml:space="preserve">
+    <value>Укажите права доступа.</value>
+  </data>
+  <data name="Errors.Admin.SubjectNotFound" xml:space="preserve">
+    <value>Субъект не найден.</value>
+  </data>
+  <data name="Errors.Admin.TablespaceNotFound" xml:space="preserve">
+    <value>Табличное пространство не найдено.</value>
+  </data>
+  <data name="Errors.Admin.SelfMembership" xml:space="preserve">
+    <value>Группа не может быть участником самой себя.</value>
+  </data>
+  <data name="Errors.Admin.MembershipCycle" xml:space="preserve">
+    <value>Цикл в членстве групп недопустим.</value>
+  </data>
+  <data name="Errors.Admin.TablespaceConnectionInvalid" xml:space="preserve">
+    <value>Некорректная строка подключения табличного пространства: {0}</value>
+  </data>
+  <data name="Errors.Admin.DeleteSystemDatabase" xml:space="preserve">
+    <value>Нельзя удалить системную базу данных.</value>
+  </data>
+  <data name="Errors.Admin.DropDatabaseFailed" xml:space="preserve">
+    <value>Не удалось удалить базу данных «{0}»: {1}</value>
+  </data>
+  <data name="Errors.RoleRequired" xml:space="preserve">
+    <value>Недостаточно полномочий, необходимы полномочия группы &quot;{0}&quot;.</value>
+  </data>
+  <data name="Errors.TablespaceUnavailable" xml:space="preserve">
+    <value>Табличное пространство недоступно или не существует.</value>
+  </data>
+  <data name="Errors.Server.InvalidToken" xml:space="preserve">
+    <value>Недопустимый токен.</value>
+  </data>
+  <data name="Errors.Server.SessionStale" xml:space="preserve">
+    <value>Сессия устарела. Выполните вход повторно.</value>
+  </data>
+  <data name="Errors.Server.SessionExpired" xml:space="preserve">
+    <value>Сессия истекла. Выполните вход повторно.</value>
+  </data>
+  <data name="Errors.Server.TablespaceHeaderMissing" xml:space="preserve">
+    <value>Не указано табличное пространство (X-Hb-Tablespace).</value>
+  </data>
+  <data name="Errors.Report.StartAfterEnd" xml:space="preserve">
+    <value>Дата начала периода не может быть больше даты окончания периода.</value>
+  </data>
+  <data name="Currency.Provider.Cbr" xml:space="preserve">
+    <value>Центральный Банк России</value>
+  </data>
+  <data name="Currency.Provider.Nbrb" xml:space="preserve">
+    <value>Национальный банк Республики Беларусь</value>
+  </data>
+  <data name="Reports.Tree.Expenses" xml:space="preserve">
+    <value>Расходы</value>
+  </data>
+  <data name="Reports.Tree.Profits" xml:space="preserve">
+    <value>Доходы</value>
+  </data>
+  <data name="Reports.Tree.Currency" xml:space="preserve">
+    <value>Валюта</value>
+  </data>
+  <data name="Reports.Tree.Buy" xml:space="preserve">
+    <value>Покупка</value>
+  </data>
+  <data name="Reports.Tree.Sell" xml:space="preserve">
+    <value>Продажа</value>
+  </data>
+  <data name="Reports.Tree.Denomination" xml:space="preserve">
+    <value>Деноминация</value>
+  </data>
+  <data name="Reports.Tree.DenominationOut" xml:space="preserve">
+    <value>Отдано</value>
+  </data>
+  <data name="Reports.Tree.DenominationIn" xml:space="preserve">
+    <value>Получено</value>
+  </data>
+  <data name="Reports.Tree.Deposits" xml:space="preserve">
+    <value>Депозиты</value>
+  </data>
+  <data name="Reports.Tree.DepositTopUp" xml:space="preserve">
+    <value>Перечислено на депозиты</value>
+  </data>
+  <data name="Reports.Tree.DepositWithdrawal" xml:space="preserve">
+    <value>Перечислено с депозитов</value>
+  </data>
+  <data name="Reports.Tree.DepositBalance" xml:space="preserve">
+    <value>Сальдо по депозитам</value>
+  </data>
+  <data name="Reports.Tree.DepositInterest" xml:space="preserve">
+    <value>Доходность депозитов</value>
+  </data>
+  <data name="Reports.Tree.Remainder" xml:space="preserve">
+    <value>Остаток</value>
+  </data>
+  <data name="Reports.Tree.Liabilities" xml:space="preserve">
+    <value>Обязательства</value>
+  </data>
+  <data name="Reports.Tree.Receivable" xml:space="preserve">
+    <value>Образование дебиторской задолженности</value>
+  </data>
+  <data name="Reports.Tree.ReceivableRepayment" xml:space="preserve">
+    <value>Возврат дебиторской задолженности</value>
+  </data>
+  <data name="Reports.Tree.Payable" xml:space="preserve">
+    <value>Образование кредиторской задолженности</value>
+  </data>
+  <data name="Reports.Tree.PayableRepayment" xml:space="preserve">
+    <value>Возврат кредиторской задолженности</value>
+  </data>
+  <data name="Reports.Tree.ReceivableEnd" xml:space="preserve">
+    <value>Дебиторская задолженность</value>
+  </data>
+  <data name="Reports.Tree.PayableEnd" xml:space="preserve">
+    <value>Кредиторская задолженность</value>
+  </data>
+  <data name="Reports.Tree.Ungrouped" xml:space="preserve">
+    <value>Без группы</value>
+  </data>
+  <data name="Olap.Report.Expenses" xml:space="preserve">
+    <value>Расходы</value>
+  </data>
+  <data name="Olap.Report.Profits" xml:space="preserve">
+    <value>Доходы</value>
+  </data>
+  <data name="Olap.Report.Ratio" xml:space="preserve">
+    <value>Отношение затрат к прибыли</value>
+  </data>
+  <data name="Olap.Report.CashBalance" xml:space="preserve">
+    <value>Ежедневные остатки</value>
+  </data>
+  <data name="Olap.Report.Deposits" xml:space="preserve">
+    <value>Депозиты</value>
+  </data>
+  <data name="Olap.Report.DepositMovement" xml:space="preserve">
+    <value>Перечисления на депозиты</value>
+  </data>
+  <data name="Olap.Report.DepositInterest" xml:space="preserve">
+    <value>Доходность депозитов</value>
+  </data>
+  <data name="Olap.Field.Year" xml:space="preserve">
+    <value>Год</value>
+  </data>
+  <data name="Olap.Field.Quarter" xml:space="preserve">
+    <value>Квартал</value>
+  </data>
+  <data name="Olap.Field.Month" xml:space="preserve">
+    <value>Месяц</value>
+  </data>
+  <data name="Olap.Field.Day" xml:space="preserve">
+    <value>День</value>
+  </data>
+  <data name="Olap.Field.Currency" xml:space="preserve">
+    <value>Валюта</value>
+  </data>
+  <data name="Olap.Field.ExpenseCategory" xml:space="preserve">
+    <value>Вид расхода</value>
+  </data>
+  <data name="Olap.Field.IncomeName" xml:space="preserve">
+    <value>Наименование дохода</value>
+  </data>
+  <data name="Olap.Field.Type" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="Olap.Field.Deposit" xml:space="preserve">
+    <value>Депозит</value>
+  </data>
+  <data name="Olap.Field.Balance" xml:space="preserve">
+    <value>Остаток</value>
+  </data>
+  <data name="Olap.Field.Total" xml:space="preserve">
+    <value>Итого</value>
+  </data>
+  <data name="Olap.Category.Profit" xml:space="preserve">
+    <value>Прибыль</value>
+  </data>
+  <data name="Olap.Category.Expenses" xml:space="preserve">
+    <value>Затраты</value>
+  </data>
+  <data name="Tree.RootTitle" xml:space="preserve">
+    <value>Дерево</value>
+  </data>
+  <data name="Tree.ChangePassword.Title" xml:space="preserve">
+    <value>Изменить пароль</value>
+  </data>
+  <data name="Tree.ChangePassword.Success" xml:space="preserve">
+    <value>Пароль изменён.</value>
+  </data>
+  <data name="Errors.Auth.ChangeServiceUnavailable" xml:space="preserve">
+    <value>Сервис смены пароля недоступен.</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Client.Login.User" xml:space="preserve">
+    <value>Пользователь</value>
+  </data>
+  <data name="Client.Login.Password" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
+  <data name="Client.Login.Tablespace" xml:space="preserve">
+    <value>Табличное пространство</value>
+  </data>
+  <data name="Client.Login.SignIn" xml:space="preserve">
+    <value>Войти</value>
+  </data>
+  <data name="Client.Login.ErrorTitle" xml:space="preserve">
+    <value>Ошибка входа</value>
+  </data>
+  <data name="Client.Main.DataTab" xml:space="preserve">
+    <value>Счета и операции</value>
+  </data>
+  <data name="Client.Main.AccountsGroup" xml:space="preserve">
+    <value>Счета</value>
+  </data>
+  <data name="Client.Main.TransactionsGroup" xml:space="preserve">
+    <value>Операции</value>
+  </data>
+  <data name="Client.Main.ReportsTab" xml:space="preserve">
+    <value>Отчёты</value>
+  </data>
+  <data name="Client.Main.Period" xml:space="preserve">
+    <value>Период…</value>
+  </data>
+  <data name="Client.Main.ReportBuildFailed" xml:space="preserve">
+    <value>Не удалось построить отчёт</value>
+  </data>
+  <data name="Client.Main.ReportOpenNodeFailed" xml:space="preserve">
+    <value>Не удалось открыть строку отчёта</value>
+  </data>
+  <data name="Reports.EmptyPeriod" xml:space="preserve">
+    <value>Нет данных за выбранный период</value>
+  </data>
+  <data name="Common.Date" xml:space="preserve">
+    <value>Дата</value>
+  </data>
+  <data name="Common.Amount" xml:space="preserve">
+    <value>Сумма</value>
+  </data>
+  <data name="Errors.SessionContextMissing" xml:space="preserve">
+    <value>Нет контекста сессии.</value>
+  </data>
+  <data name="Tree.Node.RootTitle" xml:space="preserve">
+    <value>Домашняя бухгалтерия — {0}</value>
+  </data>
+  <data name="Tree.Node.Tablespaces" xml:space="preserve">
+    <value>Табличные пространства</value>
+  </data>
+  <data name="Tree.Node.Expenses" xml:space="preserve">
+    <value>Расходы</value>
+  </data>
+  <data name="Tree.Node.Profits" xml:space="preserve">
+    <value>Доходы</value>
+  </data>
+  <data name="Tree.Node.CurrencyOperations" xml:space="preserve">
+    <value>Валютные операции</value>
+  </data>
+  <data name="Tree.Node.Purchase" xml:space="preserve">
+    <value>Покупка</value>
+  </data>
+  <data name="Tree.Node.Sale" xml:space="preserve">
+    <value>Продажа</value>
+  </data>
+  <data name="Tree.Node.Denomination" xml:space="preserve">
+    <value>Деноминация</value>
+  </data>
+  <data name="Tree.Node.Conversion" xml:space="preserve">
+    <value>Конверсия</value>
+  </data>
+  <data name="Tree.Node.Deposits" xml:space="preserve">
+    <value>Депозиты</value>
+  </data>
+  <data name="Tree.Node.Deposit" xml:space="preserve">
+    <value>Депозит</value>
+  </data>
+  <data name="Tree.Node.Liabilities" xml:space="preserve">
+    <value>Обязательства</value>
+  </data>
+  <data name="Tree.Node.Counterparty" xml:space="preserve">
+    <value>Контрагент</value>
+  </data>
+  <data name="Tree.Node.Reports" xml:space="preserve">
+    <value>Отчёты</value>
+  </data>
+  <data name="Tree.Node.OlapReports" xml:space="preserve">
+    <value>OLAP Отчёты</value>
+  </data>
+  <data name="Tree.Node.Balances" xml:space="preserve">
+    <value>Остатки</value>
+  </data>
+  <data name="Tree.Node.BalanceComment" xml:space="preserve">
+    <value>остаток</value>
+  </data>
+  <data name="Tree.Node.Currencies" xml:space="preserve">
+    <value>Валюты</value>
+  </data>
+  <data name="Tree.Node.ProvidersUnavailable" xml:space="preserve">
+    <value>Провайдеры валют недоступны</value>
+  </data>
+  <data name="Tree.Node.ErrorPrefix" xml:space="preserve">
+    <value>Ошибка: {0}</value>
+  </data>
+  <data name="Tree.Node.RateComment" xml:space="preserve">
+    <value>за {0} ед., {1}</value>
+  </data>
+  <data name="Tree.Node.Administration" xml:space="preserve">
+    <value>Администрирование</value>
+  </data>
+  <data name="Tree.Node.AdministrationUnavailable" xml:space="preserve">
+    <value>Администрирование недоступно</value>
+  </data>
+  <data name="Tree.Node.Users" xml:space="preserve">
+    <value>Пользователи</value>
+  </data>
+  <data name="Tree.Node.Roles" xml:space="preserve">
+    <value>роли: {0}</value>
+  </data>
+  <data name="Tree.Node.Groups" xml:space="preserve">
+    <value>Группы</value>
+  </data>
+  <data name="Tree.Node.Members" xml:space="preserve">
+    <value>участники: {0}</value>
+  </data>
+  <data name="Tree.Node.GroupLower" xml:space="preserve">
+    <value>группа</value>
+  </data>
+  <data name="Tree.Node.UserLower" xml:space="preserve">
+    <value>пользователь</value>
+  </data>
+  <data name="Tree.Node.Acl" xml:space="preserve">
+    <value>Права доступа (ACL)</value>
+  </data>
+  <data name="Tree.Node.Allowed" xml:space="preserve">
+    <value>разрешено</value>
+  </data>
+  <data name="Tree.Node.Denied" xml:space="preserve">
+    <value>запрещено</value>
+  </data>
+  <data name="Tree.Node.CurrencyProviders" xml:space="preserve">
+    <value>Провайдеры валют</value>
+  </data>
+  <data name="Tree.Node.ProvidersCatalogUnavailable" xml:space="preserve">
+    <value>Каталог провайдеров недоступен</value>
+  </data>
+  <data name="Tree.Node.Providers" xml:space="preserve">
+    <value>Провайдеры</value>
+  </data>
+  <data name="Tree.Node.Enabled" xml:space="preserve">
+    <value>включён</value>
+  </data>
+  <data name="Tree.Node.Disabled" xml:space="preserve">
+    <value>отключён</value>
+  </data>
+  <data name="Tree.Node.BaseCurrencyEnabled" xml:space="preserve">
+    <value>включена</value>
+  </data>
+  <data name="Tree.Node.BaseCurrencyDisabled" xml:space="preserve">
+    <value>выключена</value>
+  </data>
+  <data name="Tree.Node.BaseCurrency" xml:space="preserve">
+    <value>Базовая валюта</value>
+  </data>
+  <data name="Tree.Node.NoTablespaces" xml:space="preserve">
+    <value>Нет табличных пространств</value>
+  </data>
+  <data name="Tree.Node.SessionUnavailable" xml:space="preserve">
+    <value>Сессия недоступна</value>
+  </data>
+  <data name="Tree.Node.BaseAccountNotFound" xml:space="preserve">
+    <value>Счёт «1» не найден</value>
+  </data>
+  <data name="Tree.Node.NoBaseCurrencySubaccounts" xml:space="preserve">
+    <value>Нет субсчетов базовой валюты</value>
+  </data>
+  <data name="Tree.Node.Active" xml:space="preserve">
+    <value>активная</value>
+  </data>
+  <data name="Tree.Node.Debtors" xml:space="preserve">
+    <value>Должники</value>
+  </data>
+  <data name="Tree.Node.Creditors" xml:space="preserve">
+    <value>Кредиторы</value>
+  </data>
+  <data name="Tree.Node.NoCode" xml:space="preserve">
+    <value>(нет кода)</value>
+  </data>
+  <data name="Tree.Column.Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="Tree.Column.Value" xml:space="preserve">
+    <value>Значение</value>
+  </data>
+  <data name="Tree.Column.Note" xml:space="preserve">
+    <value>Примечание</value>
+  </data>
+  <data name="Tree.Context.CopyFullPath" xml:space="preserve">
+    <value>Копировать полный путь</value>
+  </data>
+  <data name="Tree.Context.OpenInNewWindow" xml:space="preserve">
+    <value>Открыть в новом окне</value>
+  </data>
+  <data name="Tree.Period.Today" xml:space="preserve">
+    <value>сегодня</value>
+  </data>
+  <data name="Tree.Period.Yesterday" xml:space="preserve">
+    <value>вчера</value>
+  </data>
+  <data name="Tree.Period.DayBeforeYesterday" xml:space="preserve">
+    <value>позавчера</value>
+  </data>
+  <data name="Tree.Period.CurrentMonth" xml:space="preserve">
+    <value>текущий месяц</value>
+  </data>
+  <data name="Tree.Period.PreviousMonth" xml:space="preserve">
+    <value>прошлый месяц</value>
+  </data>
+  <data name="Tree.Period.MonthBeforeLast" xml:space="preserve">
+    <value>позапрошлый месяц</value>
+  </data>
+  <data name="Tree.Period.CurrentQuarter" xml:space="preserve">
+    <value>текущий квартал</value>
+  </data>
+  <data name="Tree.Period.PreviousQuarter" xml:space="preserve">
+    <value>прошлый квартал</value>
+  </data>
+  <data name="Tree.Period.QuarterBeforeLast" xml:space="preserve">
+    <value>позапрошлый квартал</value>
+  </data>
+  <data name="Tree.Period.CurrentYear" xml:space="preserve">
+    <value>текущий год</value>
+  </data>
+  <data name="Tree.Period.PreviousYear" xml:space="preserve">
+    <value>прошлый год</value>
+  </data>
+  <data name="Tree.Period.YearBeforeLast" xml:space="preserve">
+    <value>позапрошлый год</value>
+  </data>
+  <data name="Tree.Period.Custom" xml:space="preserve">
+    <value>Произвольный период</value>
+  </data>
+  <data name="Tree.Period.CurrentMenu" xml:space="preserve">
+    <value>Текущий…</value>
+  </data>
+  <data name="Tree.Period.PreviousMenu" xml:space="preserve">
+    <value>Прошлый…</value>
+  </data>
+  <data name="Tree.Period.BeforeLastMenu" xml:space="preserve">
+    <value>Позапрошлый…</value>
+  </data>
+  <data name="Tree.Period.CustomMenu" xml:space="preserve">
+    <value>Произвольный…</value>
+  </data>
+  <data name="Tree.PeriodDialog.Title" xml:space="preserve">
+    <value>Период отчёта</value>
+  </data>
+  <data name="Tree.PeriodDialog.Period" xml:space="preserve">
+    <value>Период</value>
+  </data>
+  <data name="Tree.PeriodDialog.From" xml:space="preserve">
+    <value>С</value>
+  </data>
+  <data name="Tree.PeriodDialog.To" xml:space="preserve">
+    <value>По</value>
+  </data>
+  <data name="Tree.PeriodDialog.Apply" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="Tree.PeriodDialog.StartAfterEnd" xml:space="preserve">
+    <value>Дата начала не может быть позже даты окончания.</value>
+  </data>
+  <data name="Tree.Find.Title" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="Tree.Find.Filter" xml:space="preserve">
+    <value>Фильтр</value>
+  </data>
+  <data name="Tree.Find.Article" xml:space="preserve">
+    <value>Наименование</value>
+  </data>
+  <data name="Tree.Find.NoGroup" xml:space="preserve">
+    <value>(без группы)</value>
+  </data>
+  <data name="Tree.Login.User" xml:space="preserve">
+    <value>Пользователь</value>
+  </data>
+  <data name="Tree.Login.Password" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
+  <data name="Tree.Login.SignIn" xml:space="preserve">
+    <value>Войти</value>
+  </data>
+  <data name="Tree.Login.ErrorTitle" xml:space="preserve">
+    <value>Ошибка входа</value>
+  </data>
+  <data name="Tree.ChangePassword.CurrentRequired" xml:space="preserve">
+    <value>Введите текущий пароль.</value>
+  </data>
+  <data name="Tree.ChangePassword.NewRequired" xml:space="preserve">
+    <value>Введите новый пароль.</value>
+  </data>
+  <data name="Tree.ChangePassword.Mismatch" xml:space="preserve">
+    <value>Введённые пароли не совпадают.</value>
+  </data>
+  <data name="Tree.ChangePassword.Current" xml:space="preserve">
+    <value>Текущий пароль</value>
+  </data>
+  <data name="Tree.ChangePassword.New" xml:space="preserve">
+    <value>Новый пароль</value>
+  </data>
+  <data name="Tree.ChangePassword.Confirm" xml:space="preserve">
+    <value>Подтверждение нового пароля</value>
+  </data>
+  <data name="Tree.Prompt.NewExpenseGroup" xml:space="preserve">
+    <value>Новая группа расходов</value>
+  </data>
+  <data name="Tree.Prompt.ExpenseGroupName" xml:space="preserve">
+    <value>Название группы расходов</value>
+  </data>
+  <data name="Tree.Prompt.ExpenseName" xml:space="preserve">
+    <value>Название расхода</value>
+  </data>
+  <data name="Tree.Prompt.CurrencyName" xml:space="preserve">
+    <value>Название валюты</value>
+  </data>
+  <data name="Tree.Prompt.CurrencyCode" xml:space="preserve">
+    <value>Код валюты (например: {0})</value>
+  </data>
+  <data name="Tree.Prompt.UserName" xml:space="preserve">
+    <value>Имя пользователя</value>
+  </data>
+  <data name="Tree.Prompt.GroupName" xml:space="preserve">
+    <value>Имя группы</value>
+  </data>
+  <data name="Tree.Prompt.TablespaceName" xml:space="preserve">
+    <value>Имя табличного пространства</value>
+  </data>
+  <data name="Tree.Prompt.SubAccountCode" xml:space="preserve">
+    <value>Код субсчёта (например: 1.3)</value>
+  </data>
+  <data name="Tree.Prompt.NewExpenseArticle" xml:space="preserve">
+    <value>Новая статья расходов</value>
+  </data>
+  <data name="Tree.Prompt.NewProfit" xml:space="preserve">
+    <value>Новый доход</value>
+  </data>
+  <data name="Tree.Prompt.IncomeName" xml:space="preserve">
+    <value>Название дохода</value>
+  </data>
+  <data name="Tree.Prompt.NewDeposit" xml:space="preserve">
+    <value>Новый депозит</value>
+  </data>
+  <data name="Tree.Prompt.DepositName" xml:space="preserve">
+    <value>Название депозита</value>
+  </data>
+  <data name="Tree.Prompt.NewCurrency" xml:space="preserve">
+    <value>Новая валюта</value>
+  </data>
+  <data name="Tree.Prompt.CurrencyTitle" xml:space="preserve">
+    <value>Валюта</value>
+  </data>
+  <data name="Tree.Prompt.NewDebtor" xml:space="preserve">
+    <value>Новый должник</value>
+  </data>
+  <data name="Tree.Prompt.NewCreditor" xml:space="preserve">
+    <value>Новый кредитор</value>
+  </data>
+  <data name="Tree.Prompt.CounterpartyName" xml:space="preserve">
+    <value>Имя контрагента</value>
+  </data>
+  <data name="Tree.Prompt.Rename" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="Tree.Prompt.RenameGroup" xml:space="preserve">
+    <value>Переименовать группу</value>
+  </data>
+  <data name="Tree.Error.UiUnhandled" xml:space="preserve">
+    <value>Необработанная ошибка интерфейса</value>
+  </data>
+  <data name="Tree.Error.AppUnhandled" xml:space="preserve">
+    <value>Необработанная ошибка приложения</value>
+  </data>
+  <data name="Tree.Error.Unknown" xml:space="preserve">
+    <value>Неизвестная ошибка</value>
+  </data>
+  <data name="Tree.Error.DetailsSavedTo" xml:space="preserve">
+    <value>Подробности сохранены в: </value>
+  </data>
+  <data name="Tree.Error.DialogTitle" xml:space="preserve">
+    <value>Домашняя бухгалтерия HB — ошибка</value>
+  </data>
+  <data name="Tree.Error.NameStartsWithDot" xml:space="preserve">
+    <value>Название не должно начинаться с точки.</value>
+  </data>
+  <data name="Tree.Error.NameAndCodeStartWithDot" xml:space="preserve">
+    <value>Название и код не должны начинаться с точки.</value>
+  </data>
+  <data name="Tree.Error.EnterCurrencyCodeExample" xml:space="preserve">
+    <value>Введите трёхбуквенный код валюты, например BYN.</value>
+  </data>
+  <data name="Tree.Error.CurrencyAccountsNotFound" xml:space="preserve">
+    <value>Не найдены валютные счета операции.</value>
+  </data>
+  <data name="Tree.Error.CurrencyCodeUsedByBase" xml:space="preserve">
+    <value>Этот код уже используется базовой валютой.</value>
+  </data>
+  <data name="Tree.Error.UnknownPropertyType" xml:space="preserve">
+    <value>Неизвестный тип свойств.</value>
+  </data>
+  <data name="Tree.Error.GroupNameExists" xml:space="preserve">
+    <value>Группа с таким наименованием уже существует.</value>
+  </data>
+  <data name="Tree.Error.ArticleNameExistsInGroup" xml:space="preserve">
+    <value>Статья с таким наименованием уже существует в группе.</value>
+  </data>
+  <data name="Tree.Error.ProfitNameExists" xml:space="preserve">
+    <value>Доход с таким наименованием уже существует.</value>
+  </data>
+  <data name="Tree.Error.DepositNameExists" xml:space="preserve">
+    <value>Депозит с таким наименованием уже существует.</value>
+  </data>
+  <data name="Tree.Error.CurrencyNameExists" xml:space="preserve">
+    <value>Валюта с таким наименованием уже существует.</value>
+  </data>
+  <data name="Tree.Error.CounterpartyNameExists" xml:space="preserve">
+    <value>Контрагент с таким наименованием уже существует в группе.</value>
+  </data>
+  <data name="Tree.Error.NameEmpty" xml:space="preserve">
+    <value>Наименование не может быть пустым.</value>
+  </data>
+  <data name="Tree.Error.EnterName" xml:space="preserve">
+    <value>Введите наименование.</value>
+  </data>
+  <data name="Tree.Error.AdministrationUnavailable" xml:space="preserve">
+    <value>Администрирование недоступно.</value>
+  </data>
+  <data name="Tree.Error.SubAccountCodePrefix" xml:space="preserve">
+    <value>Код субсчёта должен начинаться с «1.»</value>
+  </data>
+  <data name="Tree.Error.DepositNameStartsWithDot" xml:space="preserve">
+    <value>Название депозита не должно начинаться с точки.</value>
+  </data>
+  <data name="Tree.Error.NameAndCurrencyCodeStartWithDot" xml:space="preserve">
+    <value>Название и код валюты не должны начинаться с точки.</value>
+  </data>
+  <data name="Tree.Error.CounterpartyNameStartsWithDot" xml:space="preserve">
+    <value>Имя контрагента не должно начинаться с точки.</value>
+  </data>
+  <data name="Tree.Command.AddExpenseGroup" xml:space="preserve">
+    <value>Добавить группу расходов</value>
+  </data>
+  <data name="Tree.Command.AddExpense" xml:space="preserve">
+    <value>Добавить расход</value>
+  </data>
+  <data name="Tree.Command.EditExpense" xml:space="preserve">
+    <value>Редактировать расход…</value>
+  </data>
+  <data name="Tree.Command.DeleteExpense" xml:space="preserve">
+    <value>Удалить расход…</value>
+  </data>
+  <data name="Tree.Command.DeleteExpenseCaption" xml:space="preserve">
+    <value>Удалить расход</value>
+  </data>
+  <data name="Tree.Command.DeleteExpenseConfirm" xml:space="preserve">
+    <value>Удалить расход «{0}» от {1} на сумму {2}?</value>
+  </data>
+  <data name="Tree.Command.ExpenseSavedTreeOutdated" xml:space="preserve">
+    <value>Расход сохранён, но дерево не обновилось</value>
+  </data>
+  <data name="Tree.Command.Period" xml:space="preserve">
+    <value>Период…</value>
+  </data>
+  <data name="Tree.Command.AddProfit" xml:space="preserve">
+    <value>Добавить доход…</value>
+  </data>
+  <data name="Tree.Command.EditProfit" xml:space="preserve">
+    <value>Редактировать доход…</value>
+  </data>
+  <data name="Tree.Command.DeleteProfit" xml:space="preserve">
+    <value>Удалить доход…</value>
+  </data>
+  <data name="Tree.Command.DeleteProfitConfirm" xml:space="preserve">
+    <value>Удалить доход «{0}» от {1} на сумму {2}?</value>
+  </data>
+  <data name="Tree.Command.AddProfitCaption" xml:space="preserve">
+    <value>Добавить доход</value>
+  </data>
+  <data name="Tree.Command.EditProfitCaption" xml:space="preserve">
+    <value>Редактировать доход</value>
+  </data>
+  <data name="Tree.Command.AddCurrencyOperation" xml:space="preserve">
+    <value>Добавить валютную операцию…</value>
+  </data>
+  <data name="Tree.Command.EditCurrencyOperation" xml:space="preserve">
+    <value>Редактировать валютную операцию…</value>
+  </data>
+  <data name="Tree.Command.DeleteCurrencyOperation" xml:space="preserve">
+    <value>Удалить валютную операцию…</value>
+  </data>
+  <data name="Tree.Command.DeleteCurrencyOperationConfirm" xml:space="preserve">
+    <value>Удалить операцию от {0}: {1} {2}?</value>
+  </data>
+  <data name="Tree.Command.AddCurrencyOperationCaption" xml:space="preserve">
+    <value>Добавить валютную операцию</value>
+  </data>
+  <data name="Tree.Command.EditCurrencyOperationCaption" xml:space="preserve">
+    <value>Редактировать валютную операцию</value>
+  </data>
+  <data name="Tree.Command.AddDepositOperation" xml:space="preserve">
+    <value>Добавить операцию по депозиту…</value>
+  </data>
+  <data name="Tree.Command.EditDepositOperation" xml:space="preserve">
+    <value>Редактировать операцию по депозиту…</value>
+  </data>
+  <data name="Tree.Command.DeleteDepositOperation" xml:space="preserve">
+    <value>Удалить операцию по депозиту…</value>
+  </data>
+  <data name="Tree.Command.DeleteDepositOperationConfirm" xml:space="preserve">
+    <value>Удалить операцию «{0}» по депозиту «{1}» от {2} на сумму {3}?</value>
+  </data>
+  <data name="Tree.Command.AddDepositOperationCaption" xml:space="preserve">
+    <value>Добавить операцию по депозиту</value>
+  </data>
+  <data name="Tree.Command.EditDepositOperationCaption" xml:space="preserve">
+    <value>Редактировать операцию по депозиту</value>
+  </data>
+  <data name="Tree.Command.AddLiabilityOperation" xml:space="preserve">
+    <value>Добавить операцию по обязательствам…</value>
+  </data>
+  <data name="Tree.Command.EditLiabilityOperation" xml:space="preserve">
+    <value>Редактировать операцию по обязательствам…</value>
+  </data>
+  <data name="Tree.Command.DeleteLiabilityOperation" xml:space="preserve">
+    <value>Удалить операцию по обязательствам…</value>
+  </data>
+  <data name="Tree.Command.DeleteLiabilityOperationConfirm" xml:space="preserve">
+    <value>Удалить операцию «{0}» от {1}: {2}, {3}?</value>
+  </data>
+  <data name="Tree.Command.AddLiabilityOperationCaption" xml:space="preserve">
+    <value>Добавить операцию по обязательствам</value>
+  </data>
+  <data name="Tree.Command.EditLiabilityOperationCaption" xml:space="preserve">
+    <value>Редактировать операцию по обязательствам</value>
+  </data>
+  <data name="Tree.Command.OperationDeletedTreeOutdated" xml:space="preserve">
+    <value>Операция удалена, но дерево не обновилось</value>
+  </data>
+  <data name="Tree.Command.OperationSavedTreeOutdated" xml:space="preserve">
+    <value>Операция сохранена, но дерево не обновилось</value>
+  </data>
+  <data name="Tree.Command.OlapByYears" xml:space="preserve">
+    <value>по годам</value>
+  </data>
+  <data name="Tree.Command.OlapByQuarters" xml:space="preserve">
+    <value>по кварталам</value>
+  </data>
+  <data name="Tree.Command.OlapByMonths" xml:space="preserve">
+    <value>по месяцам</value>
+  </data>
+  <data name="Tree.Command.OlapDetailLevel" xml:space="preserve">
+    <value>Детализация</value>
+  </data>
+  <data name="Tree.Command.ViewReport" xml:space="preserve">
+    <value>Просмотреть отчёт…</value>
+  </data>
+  <data name="Tree.Command.CreateUser" xml:space="preserve">
+    <value>Создать пользователя</value>
+  </data>
+  <data name="Tree.Command.CreateGroup" xml:space="preserve">
+    <value>Создать группу</value>
+  </data>
+  <data name="Tree.Command.ResetPassword" xml:space="preserve">
+    <value>Сбросить пароль</value>
+  </data>
+  <data name="Tree.Command.AddToGroup" xml:space="preserve">
+    <value>Добавить в группу…</value>
+  </data>
+  <data name="Tree.Command.AddMember" xml:space="preserve">
+    <value>Добавить участника…</value>
+  </data>
+  <data name="Tree.Command.RemoveFromGroup" xml:space="preserve">
+    <value>Исключить из группы</value>
+  </data>
+  <data name="Tree.Command.GrantAccess" xml:space="preserve">
+    <value>Выдать доступ…</value>
+  </data>
+  <data name="Tree.Command.GrantAccessButton" xml:space="preserve">
+    <value>Выдать доступ</value>
+  </data>
+  <data name="Tree.Command.RevokeAccess" xml:space="preserve">
+    <value>Отозвать доступ</value>
+  </data>
+  <data name="Tree.Command.CreateTablespace" xml:space="preserve">
+    <value>Создать табличное пространство</value>
+  </data>
+  <data name="Tree.Command.Disable" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="Tree.Command.Enable" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="Tree.Command.EnableAll" xml:space="preserve">
+    <value>Включить все</value>
+  </data>
+  <data name="Tree.Command.DisableAll" xml:space="preserve">
+    <value>Отключить все</value>
+  </data>
+  <data name="Tree.Command.SetBaseCurrency" xml:space="preserve">
+    <value>Установить новую базовую валюту</value>
+  </data>
+  <data name="Tree.Command.Properties" xml:space="preserve">
+    <value>Свойства</value>
+  </data>
+  <data name="Tree.Command.AddGroup" xml:space="preserve">
+    <value>Добавить группу…</value>
+  </data>
+  <data name="Tree.Command.AddArticle" xml:space="preserve">
+    <value>Добавить статью…</value>
+  </data>
+  <data name="Tree.Command.AddDeposit" xml:space="preserve">
+    <value>Добавить депозит…</value>
+  </data>
+  <data name="Tree.Command.AddCurrency" xml:space="preserve">
+    <value>Добавить валюту…</value>
+  </data>
+  <data name="Tree.Command.AddCounterparty" xml:space="preserve">
+    <value>Добавить контрагента…</value>
+  </data>
+  <data name="Tree.Command.MoveToGroup" xml:space="preserve">
+    <value>Переместить в группу…</value>
+  </data>
+  <data name="Tree.Command.Merge" xml:space="preserve">
+    <value>Объединить…</value>
+  </data>
+  <data name="Tree.Command.MergeConfirm" xml:space="preserve">
+    <value>Объединить «{0}» с «{1}»?
+Все операции будут перенесены, исходная статья будет удалена.</value>
+  </data>
+  <data name="Tree.Command.Rename" xml:space="preserve">
+    <value>Переименовать…</value>
+  </data>
+  <data name="Tree.Command.Show" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="Tree.Command.Hide" xml:space="preserve">
+    <value>Скрыть</value>
+  </data>
+  <data name="Tree.Command.Edit" xml:space="preserve">
+    <value>Изменить…</value>
+  </data>
+  <data name="Tree.Command.Delete" xml:space="preserve">
+    <value>Удалить…</value>
+  </data>
+  <data name="Tree.Command.DeleteConfirm" xml:space="preserve">
+    <value>Удалить «{0}»?</value>
+  </data>
+  <data name="Tree.Admin.GroupOption" xml:space="preserve">
+    <value>Группа: {0}</value>
+  </data>
+  <data name="Tree.Admin.UserOption" xml:space="preserve">
+    <value>Пользователь: {0}</value>
+  </data>
+  <data name="Tree.Admin.NoGroups" xml:space="preserve">
+    <value>Нет доступных групп.</value>
+  </data>
+  <data name="Tree.Admin.NoMembers" xml:space="preserve">
+    <value>Нет доступных участников.</value>
+  </data>
+  <data name="Tree.Admin.MembershipCaption" xml:space="preserve">
+    <value>Членство в группах</value>
+  </data>
+  <data name="Tree.Admin.AddToGroupTitle" xml:space="preserve">
+    <value>Добавить в группу</value>
+  </data>
+  <data name="Tree.Admin.AddMemberTitle" xml:space="preserve">
+    <value>Добавить участника</value>
+  </data>
+  <data name="Tree.Admin.GroupLabel" xml:space="preserve">
+    <value>Группа</value>
+  </data>
+  <data name="Tree.Admin.MemberLabel" xml:space="preserve">
+    <value>Участник</value>
+  </data>
+  <data name="Tree.Admin.RemoveMembershipConfirm" xml:space="preserve">
+    <value>Исключить «{0}» из группы «{1}»?</value>
+  </data>
+  <data name="Tree.Admin.NoAclTargets" xml:space="preserve">
+    <value>Нет доступных субъектов или табличных пространств.</value>
+  </data>
+  <data name="Tree.Admin.AccessAlreadyGranted" xml:space="preserve">
+    <value>Доступ уже выдан.</value>
+  </data>
+  <data name="Tree.Admin.AclCaption" xml:space="preserve">
+    <value>Права доступа</value>
+  </data>
+  <data name="Tree.Admin.RevokeAccessConfirm" xml:space="preserve">
+    <value>Отозвать доступ «{0}» к табличному пространству «{1}»?</value>
+  </data>
+  <data name="Tree.Admin.TablespacesCaption" xml:space="preserve">
+    <value>Табличные пространства</value>
+  </data>
+  <data name="Tree.Admin.DeleteTablespaceConfirm" xml:space="preserve">
+    <value>Удалить табличное пространство «{0}»? База данных и все её данные будут удалены безвозвратно.</value>
+  </data>
+  <data name="Tree.Admin.BaseCurrencyCaption" xml:space="preserve">
+    <value>Базовая валюта</value>
+  </data>
+  <data name="Tree.Admin.Subject" xml:space="preserve">
+    <value>Субъект</value>
+  </data>
+  <data name="Tree.Admin.Tablespace" xml:space="preserve">
+    <value>Табличное пространство</value>
+  </data>
+  <data name="Tree.Admin.NoOtherGroups" xml:space="preserve">
+    <value>Нет других групп для перемещения.</value>
+  </data>
+  <data name="Tree.Admin.NoArticlesToMerge" xml:space="preserve">
+    <value>Нет доступных статей для объединения.</value>
+  </data>
+  <data name="Tree.Form.ExpenseAddTitle" xml:space="preserve">
+    <value>Добавить расходную операцию</value>
+  </data>
+  <data name="Tree.Form.ExpenseEditTitle" xml:space="preserve">
+    <value>Редактировать расходную операцию</value>
+  </data>
+  <data name="Tree.Form.ProfitAddTitle" xml:space="preserve">
+    <value>Добавить приходную операцию</value>
+  </data>
+  <data name="Tree.Form.ProfitEditTitle" xml:space="preserve">
+    <value>Редактировать приходную операцию</value>
+  </data>
+  <data name="Tree.Form.CurrencyOperationAddTitle" xml:space="preserve">
+    <value>Добавить валютную операцию</value>
+  </data>
+  <data name="Tree.Form.CurrencyOperationEditTitle" xml:space="preserve">
+    <value>Редактировать валютную операцию</value>
+  </data>
+  <data name="Tree.Form.DepositOperationAddTitle" xml:space="preserve">
+    <value>Добавить операцию по депозиту</value>
+  </data>
+  <data name="Tree.Form.DepositOperationEditTitle" xml:space="preserve">
+    <value>Редактировать операцию по депозиту</value>
+  </data>
+  <data name="Tree.Form.LiabilityOperationAddTitle" xml:space="preserve">
+    <value>Добавить операцию по обязательствам</value>
+  </data>
+  <data name="Tree.Form.LiabilityOperationEditTitle" xml:space="preserve">
+    <value>Редактировать операцию по обязательствам</value>
+  </data>
+  <data name="Tree.Form.ExpenseName" xml:space="preserve">
+    <value>Название расхода</value>
+  </data>
+  <data name="Tree.Form.IncomeName" xml:space="preserve">
+    <value>Название дохода</value>
+  </data>
+  <data name="Tree.Form.Amount" xml:space="preserve">
+    <value>Затраты</value>
+  </data>
+  <data name="Tree.Form.Find" xml:space="preserve">
+    <value>Найти…</value>
+  </data>
+  <data name="Tree.Form.FindCategoryByName" xml:space="preserve">
+    <value>Найти вид расхода по наименованию</value>
+  </data>
+  <data name="Tree.Form.CreateAccessible" xml:space="preserve">
+    <value>Создать: {0}</value>
+  </data>
+  <data name="Tree.Form.CreateCategoryAccessible" xml:space="preserve">
+    <value>Создать: Вид расхода</value>
+  </data>
+  <data name="Tree.Form.CreateExpenseNameAccessible" xml:space="preserve">
+    <value>Создать: Название расхода</value>
+  </data>
+  <data name="Tree.Form.CreateCurrencyAccessible" xml:space="preserve">
+    <value>Создать: Валюта</value>
+  </data>
+  <data name="Tree.Form.CreateGiveAccessible" xml:space="preserve">
+    <value>Создать: Отдаю</value>
+  </data>
+  <data name="Tree.Form.CreateReceiveAccessible" xml:space="preserve">
+    <value>Создать: Получаю</value>
+  </data>
+  <data name="Tree.Form.OperationType" xml:space="preserve">
+    <value>Тип операции</value>
+  </data>
+  <data name="Tree.Form.Give" xml:space="preserve">
+    <value>Отдаю</value>
+  </data>
+  <data name="Tree.Form.Receive" xml:space="preserve">
+    <value>Получаю</value>
+  </data>
+  <data name="Tree.Form.GiveCurrencyAccessible" xml:space="preserve">
+    <value>Отдаю: валюта</value>
+  </data>
+  <data name="Tree.Form.ReceiveCurrencyAccessible" xml:space="preserve">
+    <value>Получаю: валюта</value>
+  </data>
+  <data name="Tree.Form.GiveAmountAccessible" xml:space="preserve">
+    <value>Отдаю: сумма</value>
+  </data>
+  <data name="Tree.Form.ReceiveAmountAccessible" xml:space="preserve">
+    <value>Получаю: сумма</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintType" xml:space="preserve">
+    <value>Выберите тип операции.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintNoBase" xml:space="preserve">
+    <value>В табличном пространстве не задана базовая валюта.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintTwoBaseAccounts" xml:space="preserve">
+    <value>Нужны два счёта базовой валюты (1.x) с разными кодами.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintSelectCurrencies" xml:space="preserve">
+    <value>Добавьте или выберите валюты операции.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintTwoDifferentBaseAccounts" xml:space="preserve">
+    <value>Нужны два разных счёта базовой валюты (1.x).</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintBaseCodesDiffer" xml:space="preserve">
+    <value>У базовых счетов 1.x должны быть разные коды валют (старая и новая).</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintChooseTwoCurrencies" xml:space="preserve">
+    <value>Выберите две разные валюты.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintTwoPositiveAmounts" xml:space="preserve">
+    <value>Введите две положительные суммы (до 4 знаков после запятой).</value>
+  </data>
+  <data name="Tree.Form.OperationKindLabel" xml:space="preserve">
+    <value>Вид операции</value>
+  </data>
+  <data name="Tree.Form.Operation" xml:space="preserve">
+    <value>Операция</value>
+  </data>
+  <data name="Tree.Form.Deposit" xml:space="preserve">
+    <value>Депозит</value>
+  </data>
+  <data name="Tree.Form.LiabilityMissingAccountsHint" xml:space="preserve">
+    <value>У старой записи не указаны счета контрагента или валюты. Выберите недостающие значения.</value>
+  </data>
+  <data name="Tree.Operation.DepositTopUp" xml:space="preserve">
+    <value>Пополнение</value>
+  </data>
+  <data name="Tree.Operation.DepositWithdrawal" xml:space="preserve">
+    <value>Снятие</value>
+  </data>
+  <data name="Tree.Operation.DepositInterest" xml:space="preserve">
+    <value>Начисление процентов</value>
+  </data>
+  <data name="Tree.Operation.Receivable" xml:space="preserve">
+    <value>Дебиторская задолженность</value>
+  </data>
+  <data name="Tree.Operation.ReceivableRepayment" xml:space="preserve">
+    <value>Оплата дебиторской задолженности</value>
+  </data>
+  <data name="Tree.Operation.Payable" xml:space="preserve">
+    <value>Кредиторская задолженность</value>
+  </data>
+  <data name="Tree.Operation.PayableRepayment" xml:space="preserve">
+    <value>Оплата кредиторской задолженности</value>
+  </data>
+  <data name="Tree.Form.ChoiceAccessible" xml:space="preserve">
+    <value>Выбор</value>
+  </data>
+  <data name="Tree.Form.CurrencyName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="Tree.Form.CurrencyCode" xml:space="preserve">
+    <value>Код валюты</value>
+  </data>
+  <data name="Tree.Form.MergeDialogTitle" xml:space="preserve">
+    <value>Слияние наименований расходов</value>
+  </data>
+  <data name="Tree.Form.SourceArticle" xml:space="preserve">
+    <value>Исходная статья</value>
+  </data>
+  <data name="Tree.Form.TargetArticle" xml:space="preserve">
+    <value>Целевая статья</value>
+  </data>
+  <data name="Tree.Form.MergeHint" xml:space="preserve">
+    <value>Операции исходной статьи будут перенесены на выбранную статью. Исходная статья будет удалена.</value>
+  </data>
+  <data name="Tree.Form.MoveDialogTitle" xml:space="preserve">
+    <value>Перемещение статьи</value>
+  </data>
+  <data name="Tree.Form.Article" xml:space="preserve">
+    <value>Статья</value>
+  </data>
+  <data name="Tree.Form.CurrentGroup" xml:space="preserve">
+    <value>Текущая группа</value>
+  </data>
+  <data name="Tree.Form.NewGroup" xml:space="preserve">
+    <value>Новая группа</value>
+  </data>
+  <data name="Tree.Form.TargetGroup" xml:space="preserve">
+    <value>Целевая группа</value>
+  </data>
+  <data name="Tree.Olap.ColumnsMismatch" xml:space="preserve">
+    <value>Число значений в строке не соответствует полям отчёта.</value>
+  </data>
+  <data name="Tree.Olap.OpenInExcel" xml:space="preserve">
+    <value>Открыть в Excel…</value>
+  </data>
+  <data name="Tree.Olap.EmptyPeriodDetail" xml:space="preserve">
+    <value>Нет данных за выбранный период. Выберите другой период в дереве.</value>
+  </data>
+  <data name="Tree.Olap.RowsCount" xml:space="preserve">
+    <value>Строк: {0}</value>
+  </data>
+  <data name="Tree.Olap.NoData" xml:space="preserve">
+    <value>За выбранный период нет данных.</value>
+  </data>
+  <data name="Tree.Olap.ExcelRequired" xml:space="preserve">
+    <value>Для открытия сводного отчёта установите Microsoft Excel.</value>
+  </data>
+  <data name="Tree.Olap.SheetLimit" xml:space="preserve">
+    <value>Данные не помещаются на лист Excel. Выберите более короткий период.</value>
+  </data>
+  <data name="Tree.Olap.SheetData" xml:space="preserve">
+    <value>Данные</value>
+  </data>
+  <data name="Tree.Olap.SheetSummary" xml:space="preserve">
+    <value>Сводная</value>
+  </data>
+  <data name="Tree.Olap.SheetChart" xml:space="preserve">
+    <value>Диаграмма</value>
+  </data>
+  <data name="Tree.Olap.UnknownFunction" xml:space="preserve">
+    <value>Неизвестная функция сводного отчёта.</value>
+  </data>
+  <data name="Tree.Olap.PivotMeasureSuffix" xml:space="preserve">
+    <value> (сводная)</value>
+  </data>
+  <data name="Common.OkLatin" xml:space="preserve">
+    <value>OK</value>
+  </data>
+</root>

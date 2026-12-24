@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>HB.Infrastructure.Data</RootNamespace>
+    <AssemblyName>HB.Infrastructure.Data</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HB.Domain\HB.Domain.csproj" />
+    <ProjectReference Include="..\HB.Application\HB.Application.csproj" />
+    <ProjectReference Include="..\HB.Abstracts\HB.Abstracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="linq2db" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="db\tenant\template.sql">
+      <LogicalName>HB.Infrastructure.Data.db.tenant.template.sql</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="db\system\HB_System.sql">
+      <LogicalName>HB.Infrastructure.Data.db.system.HB_System.sql</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

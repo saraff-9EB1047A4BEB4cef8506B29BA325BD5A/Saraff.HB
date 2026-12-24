@@ -1,0 +1,84 @@
+.hb-ledger {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hb-ledger-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hb-ledger-header > h3.ant-typography {
+  margin: 0;
+}
+
+.hb-ledger-workspace {
+  display: grid;
+  grid-template-columns: minmax(164px, 210px) minmax(0, 1fr);
+  align-items: start;
+  border: 1px solid var(--hb-ledger-border);
+  border-radius: 6px;
+  background: var(--hb-ledger-surface);
+}
+
+.hb-ledger-sidebar {
+  align-self: stretch;
+  min-width: 0;
+  border-inline-end: 1px solid var(--hb-ledger-border);
+}
+
+.hb-ledger-strip {
+  margin: 0;
+  padding: 8px 12px;
+  border-block-end: 1px solid var(--hb-ledger-border);
+  background: var(--hb-ledger-strip);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.hb-ledger-calendar {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+}
+
+.hb-ledger-detail {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hb-ledger-detail .ant-pagination {
+  padding-inline: 8px;
+}
+
+.hb-ledger-totals {
+  min-width: 0;
+  overflow: auto;
+  border-block-start: 1px solid var(--hb-ledger-border);
+}
+
+.hb-ledger-totals .ant-tree {
+  padding: 8px;
+}
+
+.hb-ledger-date-trigger.ant-btn {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .hb-ledger-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hb-ledger-sidebar {
+    display: none;
+  }
+
+  .hb-ledger-date-trigger.ant-btn {
+    display: inline-flex;
+  }
+}

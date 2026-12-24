@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tile" x1="8" y1="4" x2="56" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1e4279"/>
+      <stop offset="1" stop-color="#0c1f3d"/>
+    </linearGradient>
+    <linearGradient id="bead" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffe08a"/>
+      <stop offset="0.55" stop-color="#f6b73c"/>
+      <stop offset="1" stop-color="#d98c12"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" fill="none" stroke="#33598f" stroke-opacity=".55" stroke-width="1.5"/>
+  <g stroke="#9db4d6" stroke-width="1.6" stroke-linecap="round" opacity=".85">
+    <path d="M11 22h42"/>
+    <path d="M11 32h42"/>
+    <path d="M11 42h42"/>
+  </g>
+  <g fill="url(#bead)">
+    <rect x="37.4" y="15.5" width="7.2" height="13" rx="3.6"/>
+    <rect x="45.2" y="15.5" width="7.2" height="13" rx="3.6"/>
+    <rect x="24.4" y="25.5" width="7.2" height="13" rx="3.6"/>
+    <rect x="32.2" y="25.5" width="7.2" height="13" rx="3.6"/>
+    <rect x="11.4" y="35.5" width="7.2" height="13" rx="3.6"/>
+    <rect x="19.2" y="35.5" width="7.2" height="13" rx="3.6"/>
+  </g>
+</svg>

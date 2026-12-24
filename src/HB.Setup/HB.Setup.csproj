@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <RootNamespace>HB.Setup</RootNamespace>
+    <AssemblyName>HB.Setup</AssemblyName>
+    <ApplicationIcon>..\HB.Client.Tree\Resources\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HB.Infrastructure.Data\HB.Infrastructure.Data.csproj" />
+    <ProjectReference Include="..\HB.Bootstrap\HB.Bootstrap.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+  </ItemGroup>
+</Project>

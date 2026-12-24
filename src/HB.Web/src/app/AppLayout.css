@@ -1,0 +1,181 @@
+.hb-shell-light {
+  --hb-shell-surface: #fff;
+  --hb-shell-rail-bg: #f3f3f3;
+  --hb-shell-border: #d0d0d0;
+  --hb-shell-text: #171717;
+  --hb-shell-secondary: #404040;
+  --hb-shell-hover: #e8e8e8;
+  --hb-shell-selected: #006bbd;
+  --hb-shell-focus: #005a9e;
+}
+
+.hb-shell-dark {
+  --hb-shell-surface: #323232;
+  --hb-shell-rail-bg: #2d2d30;
+  --hb-shell-border: #3f3f46;
+  --hb-shell-text: #f0f0f0;
+  --hb-shell-secondary: #bebebe;
+  --hb-shell-hover: #3f3f46;
+  --hb-shell-selected: #2864b4;
+  --hb-shell-focus: #78b9ff;
+}
+
+.hb-shell-main {
+  min-width: 0;
+}
+
+.hb-shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  background: var(--hb-shell-surface);
+  border-bottom: 1px solid var(--hb-shell-border);
+}
+
+.hb-shell-identity,
+.hb-shell-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hb-shell-tools {
+  max-width: 100%;
+}
+
+.hb-shell-selects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 448px;
+  max-width: 100%;
+}
+
+.hb-shell-selects > .ant-select {
+  min-width: 0;
+  width: 100%;
+}
+
+.hb-shell-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hb-shell-text);
+  font-weight: 600;
+}
+
+.hb-shell-brand:hover {
+  color: var(--hb-shell-text);
+  text-decoration: underline;
+}
+
+.hb-shell-rail {
+  display: none;
+  flex: 0 0 188px;
+  background: var(--hb-shell-rail-bg);
+  border-inline-end: 1px solid var(--hb-shell-border);
+}
+
+.hb-shell-nav {
+  padding: 8px;
+  color: var(--hb-shell-text);
+}
+
+.hb-shell-workspace {
+  margin-bottom: 8px;
+  padding: 8px 8px 12px;
+  border-bottom: 1px solid var(--hb-shell-border);
+}
+
+.hb-shell-nav-label {
+  color: var(--hb-shell-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hb-shell-workspace-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hb-shell-nav-group + .hb-shell-nav-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hb-shell-border);
+}
+
+.hb-shell-nav-group > .hb-shell-nav-label {
+  padding: 3px 8px;
+}
+
+.hb-shell-nav ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hb-shell-route {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  color: var(--hb-shell-text);
+  border-radius: 4px;
+}
+
+.hb-shell-route:hover {
+  background: var(--hb-shell-hover);
+  color: var(--hb-shell-text);
+}
+
+.hb-shell-route[aria-current='page'] {
+  background: var(--hb-shell-selected);
+  color: #fff;
+  font-weight: 600;
+}
+
+.hb-shell-route:focus-visible,
+.hb-shell-brand:focus-visible {
+  outline: 2px solid var(--hb-shell-focus);
+  outline-offset: 1px;
+}
+
+.hb-shell-drawer .hb-shell-drawer-panel {
+  background: var(--hb-shell-surface);
+}
+
+.hb-shell-drawer .hb-shell-drawer-body {
+  padding: 0;
+}
+
+@media (min-width: 992px) {
+  .hb-shell-rail {
+    display: block;
+  }
+
+  .hb-shell-mobile-trigger {
+    display: none;
+  }
+
+  .hb-shell-route {
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hb-shell-header {
+    padding-inline: 12px;
+  }
+
+  .hb-shell-main > .hb-content {
+    padding: 12px;
+  }
+}

@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    image: hb-web:3.0
+    ports:
+      - "8080:8080"
+    environment:
+      # Same-origin mode: the browser calls /api on this container and nginx proxies it to the API.
+      HB_API_BASE_URL: ""
+      HB_API_UPSTREAM: "http://host.docker.internal:60438"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

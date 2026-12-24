@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RollForward>Major</RollForward>
+    <RootNamespace>HB.Client.Tree</RootNamespace>
+    <AssemblyName>HB.Client.Tree</AssemblyName>
+    <AssemblyTitle>Домашняя бухгалтерия HB — дерево</AssemblyTitle>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\app.ico" LogicalName="HB.Client.Tree.Resources.app.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentIcons.WinForms" />
+    <PackageReference Include="Saraff.DockPanelSuite" />
+    <PackageReference Include="Saraff.DockPanelSuite.ThemeVS2026" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="HB.Client.Tree.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HB.Contracts\HB.Contracts.csproj" />
+    <ProjectReference Include="..\HB.Domain\HB.Domain.csproj" />
+    <ProjectReference Include="..\HB.Application\HB.Application.csproj" />
+    <ProjectReference Include="..\HB.Infrastructure.Data\HB.Infrastructure.Data.csproj" />
+    <ProjectReference Include="..\HB.Infrastructure.Remote\HB.Infrastructure.Remote.csproj" />
+    <ProjectReference Include="..\HB.Bootstrap\HB.Bootstrap.csproj" />
+    <ProjectReference Include="..\HB.Localization\HB.Localization.csproj" />
+  </ItemGroup>
+</Project>

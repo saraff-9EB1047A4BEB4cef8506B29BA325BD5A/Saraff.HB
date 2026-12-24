@@ -1,0 +1,17 @@
+# Build outputs
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+*.cache
+
+# IDE
+.vs/
+
+# Local agent state
+.kilo/graph.rl
+
+# Node
+node_modules/
+dist/

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="..\Shared\OlapRegression.cs" Link="OlapRegression.cs" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <RootNamespace>HB.Bootstrap.Tests</RootNamespace>
+    <AssemblyName>HB.Bootstrap.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HB.Bootstrap\HB.Bootstrap.csproj" />
+    <ProjectReference Include="..\..\src\HB.Contracts\HB.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\HB.Application\HB.Application.csproj" />
+    <ProjectReference Include="..\..\src\HB.Domain\HB.Domain.csproj" />
+    <ProjectReference Include="..\..\src\HB.Infrastructure.Data\HB.Infrastructure.Data.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+  </ItemGroup>
+</Project>

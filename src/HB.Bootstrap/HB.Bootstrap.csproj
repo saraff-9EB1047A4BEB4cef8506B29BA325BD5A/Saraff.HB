@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>HB.Bootstrap</RootNamespace>
+    <AssemblyName>HB.Bootstrap</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HB.Abstracts\HB.Abstracts.csproj" />
+    <ProjectReference Include="..\HB.Contracts\HB.Contracts.csproj" />
+    <ProjectReference Include="..\HB.Application\HB.Application.csproj" />
+    <ProjectReference Include="..\HB.Infrastructure.Data\HB.Infrastructure.Data.csproj" />
+    <ProjectReference Include="..\HB.Infrastructure.Reports\HB.Infrastructure.Reports.csproj" />
+    <ProjectReference Include="..\HB.Infrastructure.Currency\HB.Infrastructure.Currency.csproj" />
+    <ProjectReference Include="..\HB.Localization\HB.Localization.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Saraff.IoC" />
+  </ItemGroup>
+</Project>

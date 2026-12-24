@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>HB.Abstracts</RootNamespace>
+    <AssemblyName>HB.Abstracts</AssemblyName>
+  </PropertyGroup>
+</Project>

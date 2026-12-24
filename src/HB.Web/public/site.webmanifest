@@ -1,0 +1,30 @@
+{
+  "name": "Домашняя бухгалтерия HB",
+  "short_name": "HB",
+  "description": "Домашняя бухгалтерия — учёт расходов, доходов и балансов",
+  "lang": "ru",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c1f3d",
+  "theme_color": "#0c1f3d",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

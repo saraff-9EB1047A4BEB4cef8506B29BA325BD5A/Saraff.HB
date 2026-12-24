@@ -1,0 +1,138 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+  color-scheme: light dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+.hb-layout {
+  min-height: 100vh;
+}
+
+.hb-sider-logo {
+  padding: 16px 12px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hb-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 56px;
+  line-height: normal;
+}
+
+.hb-header-spacer {
+  flex: 1 1 auto;
+}
+
+.hb-brand {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hb-content {
+  padding: 20px;
+  overflow: auto;
+}
+
+.hb-center {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hb-center-block {
+  display: flex;
+  justify-content: center;
+  padding: 32px;
+}
+
+.hb-card {
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+  margin-top: 10vh;
+}
+
+.hb-card-lang {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.hb-card-mark {
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.hb-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hb-tree-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 260px;
+}
+
+.hb-tree-sum {
+  color: rgba(128, 128, 128, 1);
+  font-variant-numeric: tabular-nums;
+}
+
+.hb-full-width {
+  width: 100%;
+}
+
+.hb-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 767.98px) {
+  .hb-ledger-modal .ant-modal {
+    top: 0;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .hb-ledger-modal .ant-modal .ant-modal-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .hb-ledger-modal .ant-modal-body {
+    flex: 1;
+  }
+}

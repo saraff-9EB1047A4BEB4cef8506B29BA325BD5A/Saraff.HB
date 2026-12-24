@@ -1,0 +1,264 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Домашняя бухгалтерия HB 3.0"
+           Manufacturer="SARAFF SOFTWARE"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="{7A1F0F7C-5E1B-4C2A-9A0D-6B2F3E4D5C10}"
+           Language="1049"
+           Codepage="65001"
+           Scope="perMachine"
+           InstallerVersion="500">
+    <SummaryInformation Description="HB 3.0 Installer" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  MigrateFeatures="yes"
+                  DowngradeErrorMessage="Более новая версия HB 3.0 уже установлена." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+
+    <Property Id="TRANSPORT" Value="inproc" />
+    <Property Id="SERVER_HOST" Value="localhost" />
+    <Property Id="SERVER_PORT" Value="5000" />
+    <Property Id="WEB_PORT" Value="8080" />
+    <Property Id="ADMIN_USER" Value="admin" />
+    <Property Id="ADMIN_PASSWORD" Secure="yes" />
+    <Property Id="INSTALL_CLIENT" Value="1" />
+    <Property Id="REMOVE_DATA" Value="0" />
+    <Property Id="PARAMS_OK" Value="0" />
+    <Property Id="DISABLEADVTSHORTCUTS" Value="1" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="COMPANYFOLDER" Name="SARAFF">
+        <Directory Id="INSTALLDIR" Name="HB 3.0">
+          <Directory Id="CLIENTDIR" Name="Client" />
+          <Directory Id="SERVERDIR" Name="Server">
+            <Directory Id="TOOLSDIR" Name="Tools" />
+          </Directory>
+          <Directory Id="WEBDIR" Name="Web" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="PROGRAMDATAFOLDER" Name="SARAFF">
+        <Directory Id="HBDATAROOT" Name="HB 3.0" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="APPLICATIONFOLDER" Name="HB 3.0" />
+    </StandardDirectory>
+
+    <Feature Id="Client"
+             Title="Клиент (настольное приложение)"
+             Description="WinForms-клиент HB 3.0 (HB.Client.Tree)."
+             Level="1"
+             InstallDefault="local"
+             AllowAbsent="yes">
+      <ComponentGroupRef Id="ClientComponents" />
+      <ComponentGroupRef Id="ToolsComponents" />
+    </Feature>
+
+    <Feature Id="Server"
+             Title="Сервер (HTTP API, служба Windows)"
+             Description="HB.Server как служба Windows от NT AUTHORITY\NETWORK SERVICE с LocalDB HomeBuhServer."
+             Level="2">
+      <ComponentGroupRef Id="ServerComponents" />
+      <ComponentGroupRef Id="ToolsComponents" />
+      <ComponentRef Id="ServerServiceControlComponent" />
+    </Feature>
+
+    <Feature Id="WebUI"
+             Title="Web UI (Docker)"
+             Description="Веб-клиент HomeBuh (React/Ant Design) в Docker-контейнере."
+             Level="2">
+      <ComponentGroupRef Id="WebComponents" />
+      <ComponentGroupRef Id="ToolsComponents" />
+    </Feature>
+
+    <Component Id="ServerServiceControlComponent" Guid="{D4A1E7B0-5A2C-4F1B-8E3A-222222222222}" Directory="SERVERDIR">
+      <RegistryValue Root="HKLM" Key="Software\SARAFF\HomeBuh\3.0" Name="ServerInstalled" Type="integer" Value="1" KeyPath="yes" />
+      <ServiceControl Id="HomeBuhServerControl"
+                      Name="HBSvc"
+                      Start="install"
+                      Stop="both"
+                      Remove="uninstall"
+                      Wait="yes" />
+    </Component>
+
+    <Launch Condition="Installed OR VersionNT64" Message="HB 3.0 поддерживается только в 64-разрядной Windows." />
+
+    <CustomAction Id="PrepareDirs"
+                  FileRef="SetupExe"
+                  ExeCommand="prepare --data-dir &quot;[HBDATAROOT]Data&quot; --user-sid &quot;[UserSID]&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+    <CustomAction Id="ConfigureBase"
+                  FileRef="SetupExe"
+                  ExeCommand="configure --data-dir &quot;[HBDATAROOT]Data&quot; --transport &quot;[TRANSPORT]&quot; --server-host &quot;[SERVER_HOST]&quot; --server-port &quot;[SERVER_PORT]&quot; --web-port &quot;[WEB_PORT]&quot; --installation-json &quot;[HBDATAROOT]installation.json&quot; --user-sid &quot;[UserSID]&quot; --preserve-existing"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+    <CustomAction Id="ConfigureServer"
+                  FileRef="SetupExe"
+                  ExeCommand="configure-server --install-dir &quot;[INSTALLDIR].&quot; --data-dir &quot;[HBDATAROOT]Data&quot; --installation-json &quot;[HBDATAROOT]installation.json&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+    <CustomAction Id="ConfigureWeb"
+                  FileRef="SetupExe"
+                  ExeCommand="configure-web --data-dir &quot;[HBDATAROOT]Data&quot; --installation-json &quot;[HBDATAROOT]installation.json&quot; --web-dir &quot;[INSTALLDIR]Web&quot; --server-config &quot;[INSTALLDIR]Server\appsettings.Production.json&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+    <CustomAction Id="InitServiceDb"
+                  FileRef="SetupExe"
+                  ExeCommand="run-service-init --data-dir &quot;[HBDATAROOT]Data&quot; --password &quot;[ADMIN_PASSWORD]&quot; --admin &quot;[ADMIN_USER]&quot;"
+                  HideTarget="yes"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+    <CustomAction Id="InitUserDb"
+                  FileRef="SetupExe"
+                  ExeCommand="init --data-root &quot;[HBDATAROOT]Data&quot; --password &quot;[ADMIN_PASSWORD]&quot; --admin &quot;[ADMIN_USER]&quot;"
+                  HideTarget="yes"
+                  Execute="deferred"
+                  Impersonate="yes"
+                  Return="check" />
+    <CustomAction Id="DeployWeb"
+                  FileRef="SetupExe"
+                  ExeCommand="web-deploy --web-dir &quot;[INSTALLDIR]Web&quot;"
+                  Execute="deferred"
+                  Impersonate="yes"
+                  Return="ignore" />
+    <CustomAction Id="CleanupData"
+                  FileRef="SetupExe"
+                  ExeCommand="run-service-cleanup --data-dir &quot;[HBDATAROOT]Data&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+    <CustomAction Id="RemoveFirewallRule"
+                  FileRef="SetupExe"
+                  ExeCommand="firewall-remove"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+    <CustomAction Id="CleanupFiles"
+                  FileRef="SetupExe"
+                  ExeCommand="cleanup-files --server-config &quot;[INSTALLDIR]Server\appsettings.Production.json&quot; --web-dir &quot;[INSTALLDIR]Web&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+    <CustomAction Id="AddFirewallRule"
+                  FileRef="SetupExe"
+                  ExeCommand="firewall-add --host &quot;[SERVER_HOST]&quot; --port &quot;[SERVER_PORT]&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+    <CustomAction Id="AddWebFirewallRule"
+                  FileRef="SetupExe"
+                  ExeCommand="firewall-add --web-port &quot;[WEB_PORT]&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="PrepareDirs" After="InstallFiles" Condition="NOT (REMOVE = &quot;ALL&quot;)" />
+      <Custom Action="ConfigureBase" After="PrepareDirs" Condition="NOT (REMOVE = &quot;ALL&quot;)" />
+      <Custom Action="ConfigureServer" After="ConfigureBase" Condition="NOT (REMOVE = &quot;ALL&quot;) AND &amp;Server = 3" />
+      <Custom Action="ConfigureWeb" After="ConfigureServer" Condition="NOT (REMOVE = &quot;ALL&quot;) AND &amp;WebUI = 3" />
+      <Custom Action="InitServiceDb" After="ConfigureWeb" Condition="NOT (REMOVE = &quot;ALL&quot;) AND &amp;Server = 3" />
+      <Custom Action="AddFirewallRule" After="InitServiceDb" Condition="NOT (REMOVE = &quot;ALL&quot;) AND &amp;Server = 3" />
+      <Custom Action="AddWebFirewallRule" After="AddFirewallRule" Condition="NOT (REMOVE = &quot;ALL&quot;) AND &amp;WebUI = 3" />
+      <Custom Action="InitUserDb" After="AddWebFirewallRule" Condition="NOT (REMOVE = &quot;ALL&quot;) AND &amp;Client = 3 AND TRANSPORT = &quot;inproc&quot; AND ADMIN_PASSWORD &lt;&gt; &quot;&quot;" />
+      <Custom Action="DeployWeb" After="InitUserDb" Condition="NOT (REMOVE = &quot;ALL&quot;) AND &amp;WebUI = 3" />
+      <Custom Action="CleanupData" Before="RemoveFiles" Condition="REMOVE = &quot;ALL&quot; AND REMOVE_DATA = &quot;1&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="RemoveFirewallRule" After="CleanupData" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="CleanupFiles" After="RemoveFirewallRule" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <UIRef Id="WixUI_Common" />
+    <UI>
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+      <Dialog Id="OptionsDlg" Width="430" Height="310" Title="HB 3.0 — параметры установки">
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="400" Height="15" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Установка HB 3.0" />
+        <Control Id="ComponentsLabel" Type="Text" X="20" Y="32" Width="390" Height="12" Text="Компоненты:" />
+        <Control Id="ClientCheck" Type="CheckBox" X="20" Y="48" Width="390" Height="14" Property="INSTALL_CLIENT" CheckBoxValue="1" Text="Клиент (настольное приложение HB.Client.Tree)" />
+        <Control Id="ServerCheck" Type="CheckBox" X="20" Y="64" Width="390" Height="14" Property="INSTALL_SERVER" CheckBoxValue="1" Text="Сервер (HTTP API, служба Windows от NETWORK SERVICE)" />
+        <Control Id="WebCheck" Type="CheckBox" X="20" Y="80" Width="390" Height="14" Property="INSTALL_WEB" CheckBoxValue="1" Text="Web UI (Docker-контейнер)" />
+
+        <Control Id="TransportLabel" Type="Text" X="20" Y="104" Width="390" Height="12" Text="Транспорт клиента:" />
+        <Control Id="TransportGroup" Type="RadioButtonGroup" X="20" Y="118" Width="200" Height="34" Property="TRANSPORT">
+          <RadioButtonGroup Property="TRANSPORT">
+            <RadioButton X="0" Y="0" Width="190" Height="14" Text="Локальный режим (in-proc)" Value="inproc" />
+            <RadioButton X="0" Y="18" Width="190" Height="14" Text="HTTP-сервер" Value="http" />
+          </RadioButtonGroup>
+        </Control>
+
+        <Control Id="HostLabel" Type="Text" X="230" Y="104" Width="80" Height="12" Text="Хост:" />
+        <Control Id="HostEdit" Type="Edit" X="230" Y="118" Width="180" Height="16" Property="SERVER_HOST" />
+        <Control Id="PortLabel" Type="Text" X="230" Y="138" Width="55" Height="12" Text="Порт:" />
+        <Control Id="PortEdit" Type="Edit" X="285" Y="136" Width="60" Height="16" Property="SERVER_PORT" />
+        <Control Id="WebPortLabel" Type="Text" X="350" Y="138" Width="45" Height="12" Text="Web:" />
+        <Control Id="WebPortEdit" Type="Edit" X="385" Y="136" Width="30" Height="16" Property="WEB_PORT" />
+
+        <Control Id="AdminLabel" Type="Text" X="20" Y="164" Width="390" Height="12" Text="Администратор БД (для инициализации локальной БД):" />
+        <Control Id="AdminUserLabel" Type="Text" X="20" Y="182" Width="90" Height="12" Text="Пользователь:" />
+        <Control Id="AdminUserEdit" Type="Edit" X="115" Y="178" Width="120" Height="16" Property="ADMIN_USER" />
+        <Control Id="AdminPasswordLabel" Type="Text" X="245" Y="182" Width="55" Height="12" Text="Пароль:" />
+        <Control Id="AdminPasswordEdit" Type="Edit" X="305" Y="178" Width="110" Height="16" Property="ADMIN_PASSWORD" Password="yes" />
+
+        <Control Id="HintText" Type="Text" X="20" Y="210" Width="395" Height="48" Text="Сервер слушает 0.0.0.0 и доступен с внешних адресов (API и Web UI); правило брандмауэра добавляется автоматически. Хост — адрес сервера для клиентов и Web UI. In-proc клиент и служба сервера используют раздельные БД. Для Web UI требуется установленный Docker. Пароль администратора не пустой." />
+
+        <Control Id="Next" Type="PushButton" X="300" Y="278" Width="60" Height="17" Default="yes" Text="Установить">
+          <Publish Event="AddLocal" Value="Client" Condition="INSTALL_CLIENT = 1" />
+          <Publish Event="Remove" Value="Client" Condition="INSTALL_CLIENT &lt;&gt; 1" />
+          <Publish Event="AddLocal" Value="Server" Condition="INSTALL_SERVER = 1" />
+          <Publish Event="Remove" Value="Server" Condition="INSTALL_SERVER &lt;&gt; 1" />
+          <Publish Event="AddLocal" Value="WebUI" Condition="INSTALL_WEB = 1" />
+          <Publish Event="Remove" Value="WebUI" Condition="INSTALL_WEB &lt;&gt; 1" />
+          <Publish Event="[PARAMS_OK]" Value="1" />
+          <Publish Event="[PARAMS_OK]" Value="0" Condition="NOT (INSTALL_CLIENT = 1 OR INSTALL_SERVER = 1 OR INSTALL_WEB = 1)" />
+          <Publish Event="[PARAMS_OK]" Value="0" Condition="ADMIN_PASSWORD = &quot;&quot; AND (INSTALL_SERVER = 1 OR (INSTALL_CLIENT = 1 AND TRANSPORT = &quot;inproc&quot;))" />
+          <Publish Event="[PARAMS_OK]" Value="0" Condition="TRANSPORT &lt;&gt; &quot;inproc&quot; AND TRANSPORT &lt;&gt; &quot;http&quot;" />
+          <Publish Event="[PARAMS_OK]" Value="0" Condition="TRANSPORT = &quot;http&quot; AND INSTALL_SERVER &lt;&gt; 1 AND (SERVER_HOST = &quot;localhost&quot; OR SERVER_HOST = &quot;127.0.0.1&quot;)" />
+          <Publish Event="[PARAMS_OK]" Value="0" Condition="SERVER_HOST = &quot;&quot; AND (INSTALL_SERVER = 1 OR INSTALL_WEB = 1 OR (INSTALL_CLIENT = 1 AND TRANSPORT = &quot;http&quot;))" />
+          <Publish Event="[PARAMS_OK]" Value="0" Condition="SERVER_PORT = &quot;&quot; AND (INSTALL_SERVER = 1 OR (INSTALL_CLIENT = 1 AND TRANSPORT = &quot;http&quot;))" />
+          <Publish Event="[PARAMS_OK]" Value="0" Condition="WEB_PORT = &quot;&quot; AND INSTALL_WEB = 1" />
+          <Publish Event="SpawnDialog" Value="ValidationError" Condition="PARAMS_OK = 0" />
+          <Publish Event="EndDialog" Value="Return" Condition="PARAMS_OK = 1" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="364" Y="278" Width="56" Height="17" Cancel="yes" Text="Отмена">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="ValidationError" Width="300" Height="140" Title="Проверка параметров">
+        <Control Id="Message" Type="Text" X="15" Y="18" Width="270" Height="70" Text="Проверьте параметры: выберите хотя бы один компонент; укажите непустой пароль администратора; транспорт inproc или http; непустые хост и порты (целые 1..65535); для HTTP на localhost выберите компонент «Сервер» или укажите удалённый хост." />
+        <Control Id="Ok" Type="PushButton" X="120" Y="102" Width="56" Height="17" Default="yes" Text="ОК">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+      </Dialog>
+
+      <DialogRef Id="CancelDlg" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ExitDialog" />
+
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" />
+
+      <InstallUISequence>
+        <Show Dialog="OptionsDlg" Before="ExecuteAction" Condition="NOT Installed AND NOT WIX_UPGRADE_DETECTED" />
+      </InstallUISequence>
+    </UI>
+  </Package>
+</Wix>

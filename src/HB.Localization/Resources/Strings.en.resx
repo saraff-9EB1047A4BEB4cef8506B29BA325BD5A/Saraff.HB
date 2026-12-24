@@ -1,0 +1,1298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Common.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common.Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common.More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Common.Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Product.Name" xml:space="preserve">
+    <value>HomeBuh</value>
+  </data>
+  <data name="Product.MainTitle" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="Product.LoginTitle" xml:space="preserve">
+    <value>Sign in — {0} {1}</value>
+  </data>
+  <data name="Product.TreeTitle" xml:space="preserve">
+    <value>{0} {1} — tree</value>
+  </data>
+  <data name="Tree.Menu.File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Tree.Menu.View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Tree.Menu.Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Tree.Menu.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Tree.Menu.ChangePassword" xml:space="preserve">
+    <value>Change password…</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Language.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Language.Russian" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="Language.English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Language.RestartRequired" xml:space="preserve">
+    <value>The interface language will change after restarting the application.</value>
+  </data>
+  <data name="Language.Title" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Errors.Account.NameTooLong" xml:space="preserve">
+    <value>The name must not exceed 256 characters.</value>
+  </data>
+  <data name="Errors.Account.NotFound" xml:space="preserve">
+    <value>Account not found.</value>
+  </data>
+  <data name="Errors.Account.Immutable" xml:space="preserve">
+    <value>The account code, kind, or group cannot be changed.</value>
+  </data>
+  <data name="Errors.Account.DuplicateName" xml:space="preserve">
+    <value>Such a name already exists.</value>
+  </data>
+  <data name="Errors.Account.CurrencyCodeFormat" xml:space="preserve">
+    <value>The currency code must consist of three Latin letters, e.g. BYN.</value>
+  </data>
+  <data name="Errors.Account.CurrencyCodeRequired" xml:space="preserve">
+    <value>Specify the currency code (three Latin letters).</value>
+  </data>
+  <data name="Errors.Account.CurrencyCodeDuplicate" xml:space="preserve">
+    <value>A currency with this code already exists.</value>
+  </data>
+  <data name="Errors.Account.CurrencyCodeInUse" xml:space="preserve">
+    <value>The currency code cannot be changed: the account is used in transactions.</value>
+  </data>
+  <data name="Errors.Account.DeleteHasChildren" xml:space="preserve">
+    <value>The group cannot be deleted: it contains nested items.</value>
+  </data>
+  <data name="Errors.Account.DeleteInUse" xml:space="preserve">
+    <value>The item cannot be deleted: it is used in transactions or deposit interest.</value>
+  </data>
+  <data name="Errors.Account.MergeSelf" xml:space="preserve">
+    <value>An item cannot be merged with itself.</value>
+  </data>
+  <data name="Errors.Account.MergeOnlyExpense" xml:space="preserve">
+    <value>Only expense items can be merged.</value>
+  </data>
+  <data name="Errors.Account.MergeHasChildren" xml:space="preserve">
+    <value>The item cannot be merged: it contains nested items.</value>
+  </data>
+  <data name="Errors.Account.MergeUsedAsDebit" xml:space="preserve">
+    <value>The item cannot be merged: it is used as a debit account in transactions.</value>
+  </data>
+  <data name="Errors.Account.MergeUsedInDepositProfits" xml:space="preserve">
+    <value>The item cannot be merged: it is used in deposit interest.</value>
+  </data>
+  <data name="Errors.Account.MergePairExists" xml:space="preserve">
+    <value>The items cannot be merged: transactions exist between the source and destination items.</value>
+  </data>
+  <data name="Errors.Account.MoveOnlyExpense" xml:space="preserve">
+    <value>Only expense items can be moved.</value>
+  </data>
+  <data name="Errors.Account.MoveTargetNotGroup" xml:space="preserve">
+    <value>The destination account must be an expense group.</value>
+  </data>
+  <data name="Errors.Account.MoveSameGroup" xml:space="preserve">
+    <value>The item is already in this group.</value>
+  </data>
+  <data name="Errors.Account.MoveIntoChild" xml:space="preserve">
+    <value>The item cannot be moved into its nested group.</value>
+  </data>
+  <data name="Errors.Account.MoveDuplicateName" xml:space="preserve">
+    <value>An item with this name already exists in the selected group.</value>
+  </data>
+  <data name="Errors.Account.MoveNoFreeCode" xml:space="preserve">
+    <value>Could not find a free item code for the selected group.</value>
+  </data>
+  <data name="Errors.GroupNotFound" xml:space="preserve">
+    <value>Group not found.</value>
+  </data>
+  <data name="Errors.Auth.InvalidCredentials" xml:space="preserve">
+    <value>Invalid user name or password.</value>
+  </data>
+  <data name="Errors.Auth.UserNotFound" xml:space="preserve">
+    <value>User not found.</value>
+  </data>
+  <data name="Errors.Auth.WrongCurrentPassword" xml:space="preserve">
+    <value>The current password is incorrect.</value>
+  </data>
+  <data name="Errors.Auth.NewPasswordEmpty" xml:space="preserve">
+    <value>The new password cannot be empty.</value>
+  </data>
+  <data name="Errors.Auth.ChangeOwnOnly" xml:space="preserve">
+    <value>You can only change the password of the current user.</value>
+  </data>
+  <data name="Errors.Auth.ChangePasswordFailed" xml:space="preserve">
+    <value>Failed to change the password.</value>
+  </data>
+  <data name="Errors.Admin.PermissionsRequired" xml:space="preserve">
+    <value>Specify access permissions.</value>
+  </data>
+  <data name="Errors.Admin.SubjectNotFound" xml:space="preserve">
+    <value>Subject not found.</value>
+  </data>
+  <data name="Errors.Admin.TablespaceNotFound" xml:space="preserve">
+    <value>Tablespace not found.</value>
+  </data>
+  <data name="Errors.Admin.SelfMembership" xml:space="preserve">
+    <value>A group cannot be a member of itself.</value>
+  </data>
+  <data name="Errors.Admin.MembershipCycle" xml:space="preserve">
+    <value>Cycles in group membership are not allowed.</value>
+  </data>
+  <data name="Errors.Admin.TablespaceConnectionInvalid" xml:space="preserve">
+    <value>Invalid tablespace connection string: {0}</value>
+  </data>
+  <data name="Errors.Admin.DeleteSystemDatabase" xml:space="preserve">
+    <value>The system database cannot be deleted.</value>
+  </data>
+  <data name="Errors.Admin.DropDatabaseFailed" xml:space="preserve">
+    <value>Failed to delete database &quot;{0}&quot;: {1}</value>
+  </data>
+  <data name="Errors.RoleRequired" xml:space="preserve">
+    <value>Insufficient permissions: group &quot;{0}&quot; role is required.</value>
+  </data>
+  <data name="Errors.TablespaceUnavailable" xml:space="preserve">
+    <value>The tablespace is unavailable or does not exist.</value>
+  </data>
+  <data name="Errors.Server.InvalidToken" xml:space="preserve">
+    <value>Invalid token.</value>
+  </data>
+  <data name="Errors.Server.SessionStale" xml:space="preserve">
+    <value>The session is outdated. Please sign in again.</value>
+  </data>
+  <data name="Errors.Server.SessionExpired" xml:space="preserve">
+    <value>The session has expired. Please sign in again.</value>
+  </data>
+  <data name="Errors.Server.TablespaceHeaderMissing" xml:space="preserve">
+    <value>Tablespace is not specified (X-Hb-Tablespace).</value>
+  </data>
+  <data name="Errors.Report.StartAfterEnd" xml:space="preserve">
+    <value>The period start date cannot be later than the period end date.</value>
+  </data>
+  <data name="Currency.Provider.Cbr" xml:space="preserve">
+    <value>Central Bank of Russia</value>
+  </data>
+  <data name="Currency.Provider.Nbrb" xml:space="preserve">
+    <value>National Bank of the Republic of Belarus</value>
+  </data>
+  <data name="Reports.Tree.Expenses" xml:space="preserve">
+    <value>Expenses</value>
+  </data>
+  <data name="Reports.Tree.Profits" xml:space="preserve">
+    <value>Income</value>
+  </data>
+  <data name="Reports.Tree.Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Reports.Tree.Buy" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="Reports.Tree.Sell" xml:space="preserve">
+    <value>Sale</value>
+  </data>
+  <data name="Reports.Tree.Denomination" xml:space="preserve">
+    <value>Denomination</value>
+  </data>
+  <data name="Reports.Tree.DenominationOut" xml:space="preserve">
+    <value>Given</value>
+  </data>
+  <data name="Reports.Tree.DenominationIn" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="Reports.Tree.Deposits" xml:space="preserve">
+    <value>Deposits</value>
+  </data>
+  <data name="Reports.Tree.DepositTopUp" xml:space="preserve">
+    <value>Transferred to deposits</value>
+  </data>
+  <data name="Reports.Tree.DepositWithdrawal" xml:space="preserve">
+    <value>Withdrawn from deposits</value>
+  </data>
+  <data name="Reports.Tree.DepositBalance" xml:space="preserve">
+    <value>Deposit balance</value>
+  </data>
+  <data name="Reports.Tree.DepositInterest" xml:space="preserve">
+    <value>Deposit interest</value>
+  </data>
+  <data name="Reports.Tree.Remainder" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="Reports.Tree.Liabilities" xml:space="preserve">
+    <value>Liabilities</value>
+  </data>
+  <data name="Reports.Tree.Receivable" xml:space="preserve">
+    <value>Receivable</value>
+  </data>
+  <data name="Reports.Tree.ReceivableRepayment" xml:space="preserve">
+    <value>Receivable repayment</value>
+  </data>
+  <data name="Reports.Tree.Payable" xml:space="preserve">
+    <value>Payable</value>
+  </data>
+  <data name="Reports.Tree.PayableRepayment" xml:space="preserve">
+    <value>Payable repayment</value>
+  </data>
+  <data name="Reports.Tree.ReceivableEnd" xml:space="preserve">
+    <value>Receivable</value>
+  </data>
+  <data name="Reports.Tree.PayableEnd" xml:space="preserve">
+    <value>Payable</value>
+  </data>
+  <data name="Reports.Tree.Ungrouped" xml:space="preserve">
+    <value>Ungrouped</value>
+  </data>
+  <data name="Olap.Report.Expenses" xml:space="preserve">
+    <value>Expenses</value>
+  </data>
+  <data name="Olap.Report.Profits" xml:space="preserve">
+    <value>Income</value>
+  </data>
+  <data name="Olap.Report.Ratio" xml:space="preserve">
+    <value>Expense-to-income ratio</value>
+  </data>
+  <data name="Olap.Report.CashBalance" xml:space="preserve">
+    <value>Daily balances</value>
+  </data>
+  <data name="Olap.Report.Deposits" xml:space="preserve">
+    <value>Deposits</value>
+  </data>
+  <data name="Olap.Report.DepositMovement" xml:space="preserve">
+    <value>Transfers to deposits</value>
+  </data>
+  <data name="Olap.Report.DepositInterest" xml:space="preserve">
+    <value>Deposit interest</value>
+  </data>
+  <data name="Olap.Field.Year" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="Olap.Field.Quarter" xml:space="preserve">
+    <value>Quarter</value>
+  </data>
+  <data name="Olap.Field.Month" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="Olap.Field.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Olap.Field.Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Olap.Field.ExpenseCategory" xml:space="preserve">
+    <value>Expense category</value>
+  </data>
+  <data name="Olap.Field.IncomeName" xml:space="preserve">
+    <value>Income name</value>
+  </data>
+  <data name="Olap.Field.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Olap.Field.Deposit" xml:space="preserve">
+    <value>Deposit</value>
+  </data>
+  <data name="Olap.Field.Balance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="Olap.Field.Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Olap.Category.Profit" xml:space="preserve">
+    <value>Income</value>
+  </data>
+  <data name="Olap.Category.Expenses" xml:space="preserve">
+    <value>Expenses</value>
+  </data>
+  <data name="Tree.RootTitle" xml:space="preserve">
+    <value>Tree</value>
+  </data>
+  <data name="Tree.ChangePassword.Title" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="Tree.ChangePassword.Success" xml:space="preserve">
+    <value>Password changed.</value>
+  </data>
+  <data name="Errors.Auth.ChangeServiceUnavailable" xml:space="preserve">
+    <value>The password change service is unavailable.</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Client.Login.User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Client.Login.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Client.Login.Tablespace" xml:space="preserve">
+    <value>Tablespace</value>
+  </data>
+  <data name="Client.Login.SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Client.Login.ErrorTitle" xml:space="preserve">
+    <value>Sign in error</value>
+  </data>
+  <data name="Client.Main.DataTab" xml:space="preserve">
+    <value>Accounts and transactions</value>
+  </data>
+  <data name="Client.Main.AccountsGroup" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="Client.Main.TransactionsGroup" xml:space="preserve">
+    <value>Transactions</value>
+  </data>
+  <data name="Client.Main.ReportsTab" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="Client.Main.Period" xml:space="preserve">
+    <value>Period…</value>
+  </data>
+  <data name="Client.Main.ReportBuildFailed" xml:space="preserve">
+    <value>Failed to build the report</value>
+  </data>
+  <data name="Client.Main.ReportOpenNodeFailed" xml:space="preserve">
+    <value>Failed to open the report row</value>
+  </data>
+  <data name="Reports.EmptyPeriod" xml:space="preserve">
+    <value>No data for the selected period</value>
+  </data>
+  <data name="Common.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Common.Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Errors.SessionContextMissing" xml:space="preserve">
+    <value>Session context is not available.</value>
+  </data>
+  <data name="Tree.Node.RootTitle" xml:space="preserve">
+    <value>HomeBuh — {0}</value>
+  </data>
+  <data name="Tree.Node.Tablespaces" xml:space="preserve">
+    <value>Tablespaces</value>
+  </data>
+  <data name="Tree.Node.Expenses" xml:space="preserve">
+    <value>Expenses</value>
+  </data>
+  <data name="Tree.Node.Profits" xml:space="preserve">
+    <value>Income</value>
+  </data>
+  <data name="Tree.Node.CurrencyOperations" xml:space="preserve">
+    <value>Currency operations</value>
+  </data>
+  <data name="Tree.Node.Purchase" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="Tree.Node.Sale" xml:space="preserve">
+    <value>Sale</value>
+  </data>
+  <data name="Tree.Node.Denomination" xml:space="preserve">
+    <value>Denomination</value>
+  </data>
+  <data name="Tree.Node.Conversion" xml:space="preserve">
+    <value>Conversion</value>
+  </data>
+  <data name="Tree.Node.Deposits" xml:space="preserve">
+    <value>Deposits</value>
+  </data>
+  <data name="Tree.Node.Deposit" xml:space="preserve">
+    <value>Deposit</value>
+  </data>
+  <data name="Tree.Node.Liabilities" xml:space="preserve">
+    <value>Liabilities</value>
+  </data>
+  <data name="Tree.Node.Counterparty" xml:space="preserve">
+    <value>Counterparty</value>
+  </data>
+  <data name="Tree.Node.Reports" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="Tree.Node.OlapReports" xml:space="preserve">
+    <value>OLAP Reports</value>
+  </data>
+  <data name="Tree.Node.Balances" xml:space="preserve">
+    <value>Balances</value>
+  </data>
+  <data name="Tree.Node.BalanceComment" xml:space="preserve">
+    <value>balance</value>
+  </data>
+  <data name="Tree.Node.Currencies" xml:space="preserve">
+    <value>Currencies</value>
+  </data>
+  <data name="Tree.Node.ProvidersUnavailable" xml:space="preserve">
+    <value>Currency providers are unavailable</value>
+  </data>
+  <data name="Tree.Node.ErrorPrefix" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="Tree.Node.RateComment" xml:space="preserve">
+    <value>per {0} unit(s), {1}</value>
+  </data>
+  <data name="Tree.Node.Administration" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="Tree.Node.AdministrationUnavailable" xml:space="preserve">
+    <value>Administration is unavailable</value>
+  </data>
+  <data name="Tree.Node.Users" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="Tree.Node.Roles" xml:space="preserve">
+    <value>roles: {0}</value>
+  </data>
+  <data name="Tree.Node.Groups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="Tree.Node.Members" xml:space="preserve">
+    <value>members: {0}</value>
+  </data>
+  <data name="Tree.Node.GroupLower" xml:space="preserve">
+    <value>group</value>
+  </data>
+  <data name="Tree.Node.UserLower" xml:space="preserve">
+    <value>user</value>
+  </data>
+  <data name="Tree.Node.Acl" xml:space="preserve">
+    <value>Access rights (ACL)</value>
+  </data>
+  <data name="Tree.Node.Allowed" xml:space="preserve">
+    <value>allowed</value>
+  </data>
+  <data name="Tree.Node.Denied" xml:space="preserve">
+    <value>denied</value>
+  </data>
+  <data name="Tree.Node.CurrencyProviders" xml:space="preserve">
+    <value>Currency providers</value>
+  </data>
+  <data name="Tree.Node.ProvidersCatalogUnavailable" xml:space="preserve">
+    <value>The provider catalog is unavailable</value>
+  </data>
+  <data name="Tree.Node.Providers" xml:space="preserve">
+    <value>Providers</value>
+  </data>
+  <data name="Tree.Node.Enabled" xml:space="preserve">
+    <value>enabled</value>
+  </data>
+  <data name="Tree.Node.Disabled" xml:space="preserve">
+    <value>disabled</value>
+  </data>
+  <data name="Tree.Node.BaseCurrencyEnabled" xml:space="preserve">
+    <value>enabled</value>
+  </data>
+  <data name="Tree.Node.BaseCurrencyDisabled" xml:space="preserve">
+    <value>disabled</value>
+  </data>
+  <data name="Tree.Node.BaseCurrency" xml:space="preserve">
+    <value>Base currency</value>
+  </data>
+  <data name="Tree.Node.NoTablespaces" xml:space="preserve">
+    <value>No tablespaces</value>
+  </data>
+  <data name="Tree.Node.SessionUnavailable" xml:space="preserve">
+    <value>Session is unavailable</value>
+  </data>
+  <data name="Tree.Node.BaseAccountNotFound" xml:space="preserve">
+    <value>Account &quot;1&quot; not found</value>
+  </data>
+  <data name="Tree.Node.NoBaseCurrencySubaccounts" xml:space="preserve">
+    <value>No base currency subaccounts</value>
+  </data>
+  <data name="Tree.Node.Active" xml:space="preserve">
+    <value>active</value>
+  </data>
+  <data name="Tree.Node.Debtors" xml:space="preserve">
+    <value>Debtors</value>
+  </data>
+  <data name="Tree.Node.Creditors" xml:space="preserve">
+    <value>Creditors</value>
+  </data>
+  <data name="Tree.Node.NoCode" xml:space="preserve">
+    <value>(no code)</value>
+  </data>
+  <data name="Tree.Column.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Tree.Column.Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Tree.Column.Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Tree.Context.CopyFullPath" xml:space="preserve">
+    <value>Copy full path</value>
+  </data>
+  <data name="Tree.Context.OpenInNewWindow" xml:space="preserve">
+    <value>Open in new window</value>
+  </data>
+  <data name="Tree.Period.Today" xml:space="preserve">
+    <value>today</value>
+  </data>
+  <data name="Tree.Period.Yesterday" xml:space="preserve">
+    <value>yesterday</value>
+  </data>
+  <data name="Tree.Period.DayBeforeYesterday" xml:space="preserve">
+    <value>day before yesterday</value>
+  </data>
+  <data name="Tree.Period.CurrentMonth" xml:space="preserve">
+    <value>current month</value>
+  </data>
+  <data name="Tree.Period.PreviousMonth" xml:space="preserve">
+    <value>previous month</value>
+  </data>
+  <data name="Tree.Period.MonthBeforeLast" xml:space="preserve">
+    <value>month before last</value>
+  </data>
+  <data name="Tree.Period.CurrentQuarter" xml:space="preserve">
+    <value>current quarter</value>
+  </data>
+  <data name="Tree.Period.PreviousQuarter" xml:space="preserve">
+    <value>previous quarter</value>
+  </data>
+  <data name="Tree.Period.QuarterBeforeLast" xml:space="preserve">
+    <value>quarter before last</value>
+  </data>
+  <data name="Tree.Period.CurrentYear" xml:space="preserve">
+    <value>current year</value>
+  </data>
+  <data name="Tree.Period.PreviousYear" xml:space="preserve">
+    <value>previous year</value>
+  </data>
+  <data name="Tree.Period.YearBeforeLast" xml:space="preserve">
+    <value>year before last</value>
+  </data>
+  <data name="Tree.Period.Custom" xml:space="preserve">
+    <value>Custom period</value>
+  </data>
+  <data name="Tree.Period.CurrentMenu" xml:space="preserve">
+    <value>Current…</value>
+  </data>
+  <data name="Tree.Period.PreviousMenu" xml:space="preserve">
+    <value>Previous…</value>
+  </data>
+  <data name="Tree.Period.BeforeLastMenu" xml:space="preserve">
+    <value>Before last…</value>
+  </data>
+  <data name="Tree.Period.CustomMenu" xml:space="preserve">
+    <value>Custom…</value>
+  </data>
+  <data name="Tree.PeriodDialog.Title" xml:space="preserve">
+    <value>Report period</value>
+  </data>
+  <data name="Tree.PeriodDialog.Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Tree.PeriodDialog.From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Tree.PeriodDialog.To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Tree.PeriodDialog.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Tree.PeriodDialog.StartAfterEnd" xml:space="preserve">
+    <value>The start date cannot be later than the end date.</value>
+  </data>
+  <data name="Tree.Find.Title" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Tree.Find.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Tree.Find.Article" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Tree.Find.NoGroup" xml:space="preserve">
+    <value>(no group)</value>
+  </data>
+  <data name="Tree.Login.User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Tree.Login.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Tree.Login.SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Tree.Login.ErrorTitle" xml:space="preserve">
+    <value>Sign in error</value>
+  </data>
+  <data name="Tree.ChangePassword.CurrentRequired" xml:space="preserve">
+    <value>Enter the current password.</value>
+  </data>
+  <data name="Tree.ChangePassword.NewRequired" xml:space="preserve">
+    <value>Enter the new password.</value>
+  </data>
+  <data name="Tree.ChangePassword.Mismatch" xml:space="preserve">
+    <value>The entered passwords do not match.</value>
+  </data>
+  <data name="Tree.ChangePassword.Current" xml:space="preserve">
+    <value>Current password</value>
+  </data>
+  <data name="Tree.ChangePassword.New" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="Tree.ChangePassword.Confirm" xml:space="preserve">
+    <value>Confirm new password</value>
+  </data>
+  <data name="Tree.Prompt.NewExpenseGroup" xml:space="preserve">
+    <value>New expense group</value>
+  </data>
+  <data name="Tree.Prompt.ExpenseGroupName" xml:space="preserve">
+    <value>Expense group name</value>
+  </data>
+  <data name="Tree.Prompt.ExpenseName" xml:space="preserve">
+    <value>Expense name</value>
+  </data>
+  <data name="Tree.Prompt.CurrencyName" xml:space="preserve">
+    <value>Currency name</value>
+  </data>
+  <data name="Tree.Prompt.CurrencyCode" xml:space="preserve">
+    <value>Currency code (e.g. {0})</value>
+  </data>
+  <data name="Tree.Prompt.UserName" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="Tree.Prompt.GroupName" xml:space="preserve">
+    <value>Group name</value>
+  </data>
+  <data name="Tree.Prompt.TablespaceName" xml:space="preserve">
+    <value>Tablespace name</value>
+  </data>
+  <data name="Tree.Prompt.SubAccountCode" xml:space="preserve">
+    <value>Subaccount code (e.g. 1.3)</value>
+  </data>
+  <data name="Tree.Prompt.NewExpenseArticle" xml:space="preserve">
+    <value>New expense item</value>
+  </data>
+  <data name="Tree.Prompt.NewProfit" xml:space="preserve">
+    <value>New income</value>
+  </data>
+  <data name="Tree.Prompt.IncomeName" xml:space="preserve">
+    <value>Income name</value>
+  </data>
+  <data name="Tree.Prompt.NewDeposit" xml:space="preserve">
+    <value>New deposit</value>
+  </data>
+  <data name="Tree.Prompt.DepositName" xml:space="preserve">
+    <value>Deposit name</value>
+  </data>
+  <data name="Tree.Prompt.NewCurrency" xml:space="preserve">
+    <value>New currency</value>
+  </data>
+  <data name="Tree.Prompt.CurrencyTitle" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Tree.Prompt.NewDebtor" xml:space="preserve">
+    <value>New debtor</value>
+  </data>
+  <data name="Tree.Prompt.NewCreditor" xml:space="preserve">
+    <value>New creditor</value>
+  </data>
+  <data name="Tree.Prompt.CounterpartyName" xml:space="preserve">
+    <value>Counterparty name</value>
+  </data>
+  <data name="Tree.Prompt.Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Tree.Prompt.RenameGroup" xml:space="preserve">
+    <value>Rename group</value>
+  </data>
+  <data name="Tree.Error.UiUnhandled" xml:space="preserve">
+    <value>Unhandled UI error</value>
+  </data>
+  <data name="Tree.Error.AppUnhandled" xml:space="preserve">
+    <value>Unhandled application error</value>
+  </data>
+  <data name="Tree.Error.Unknown" xml:space="preserve">
+    <value>Unknown error</value>
+  </data>
+  <data name="Tree.Error.DetailsSavedTo" xml:space="preserve">
+    <value>Details saved to: </value>
+  </data>
+  <data name="Tree.Error.DialogTitle" xml:space="preserve">
+    <value>HomeBuh — error</value>
+  </data>
+  <data name="Tree.Error.NameStartsWithDot" xml:space="preserve">
+    <value>The name must not start with a dot.</value>
+  </data>
+  <data name="Tree.Error.NameAndCodeStartWithDot" xml:space="preserve">
+    <value>The name and code must not start with a dot.</value>
+  </data>
+  <data name="Tree.Error.EnterCurrencyCodeExample" xml:space="preserve">
+    <value>Enter a three-letter currency code, e.g. BYN.</value>
+  </data>
+  <data name="Tree.Error.CurrencyAccountsNotFound" xml:space="preserve">
+    <value>Currency accounts of the operation were not found.</value>
+  </data>
+  <data name="Tree.Error.CurrencyCodeUsedByBase" xml:space="preserve">
+    <value>This code is already used by the base currency.</value>
+  </data>
+  <data name="Tree.Error.UnknownPropertyType" xml:space="preserve">
+    <value>Unknown property type.</value>
+  </data>
+  <data name="Tree.Error.GroupNameExists" xml:space="preserve">
+    <value>A group with this name already exists.</value>
+  </data>
+  <data name="Tree.Error.ArticleNameExistsInGroup" xml:space="preserve">
+    <value>An item with this name already exists in the group.</value>
+  </data>
+  <data name="Tree.Error.ProfitNameExists" xml:space="preserve">
+    <value>An income with this name already exists.</value>
+  </data>
+  <data name="Tree.Error.DepositNameExists" xml:space="preserve">
+    <value>A deposit with this name already exists.</value>
+  </data>
+  <data name="Tree.Error.CurrencyNameExists" xml:space="preserve">
+    <value>A currency with this name already exists.</value>
+  </data>
+  <data name="Tree.Error.CounterpartyNameExists" xml:space="preserve">
+    <value>A counterparty with this name already exists in the group.</value>
+  </data>
+  <data name="Tree.Error.NameEmpty" xml:space="preserve">
+    <value>The name cannot be empty.</value>
+  </data>
+  <data name="Tree.Error.EnterName" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Tree.Error.AdministrationUnavailable" xml:space="preserve">
+    <value>Administration is unavailable.</value>
+  </data>
+  <data name="Tree.Error.SubAccountCodePrefix" xml:space="preserve">
+    <value>The subaccount code must start with &quot;1.&quot;</value>
+  </data>
+  <data name="Tree.Error.DepositNameStartsWithDot" xml:space="preserve">
+    <value>The deposit name must not start with a dot.</value>
+  </data>
+  <data name="Tree.Error.NameAndCurrencyCodeStartWithDot" xml:space="preserve">
+    <value>The name and currency code must not start with a dot.</value>
+  </data>
+  <data name="Tree.Error.CounterpartyNameStartsWithDot" xml:space="preserve">
+    <value>The counterparty name must not start with a dot.</value>
+  </data>
+  <data name="Tree.Command.AddExpenseGroup" xml:space="preserve">
+    <value>Add expense group</value>
+  </data>
+  <data name="Tree.Command.AddExpense" xml:space="preserve">
+    <value>Add expense</value>
+  </data>
+  <data name="Tree.Command.EditExpense" xml:space="preserve">
+    <value>Edit expense…</value>
+  </data>
+  <data name="Tree.Command.DeleteExpense" xml:space="preserve">
+    <value>Delete expense…</value>
+  </data>
+  <data name="Tree.Command.DeleteExpenseCaption" xml:space="preserve">
+    <value>Delete expense</value>
+  </data>
+  <data name="Tree.Command.DeleteExpenseConfirm" xml:space="preserve">
+    <value>Delete expense &quot;{0}&quot; dated {1} for {2}?</value>
+  </data>
+  <data name="Tree.Command.ExpenseSavedTreeOutdated" xml:space="preserve">
+    <value>The expense was saved, but the tree was not refreshed</value>
+  </data>
+  <data name="Tree.Command.Period" xml:space="preserve">
+    <value>Period…</value>
+  </data>
+  <data name="Tree.Command.AddProfit" xml:space="preserve">
+    <value>Add income…</value>
+  </data>
+  <data name="Tree.Command.EditProfit" xml:space="preserve">
+    <value>Edit income…</value>
+  </data>
+  <data name="Tree.Command.DeleteProfit" xml:space="preserve">
+    <value>Delete income…</value>
+  </data>
+  <data name="Tree.Command.DeleteProfitConfirm" xml:space="preserve">
+    <value>Delete income &quot;{0}&quot; dated {1} for {2}?</value>
+  </data>
+  <data name="Tree.Command.AddProfitCaption" xml:space="preserve">
+    <value>Add income</value>
+  </data>
+  <data name="Tree.Command.EditProfitCaption" xml:space="preserve">
+    <value>Edit income</value>
+  </data>
+  <data name="Tree.Command.AddCurrencyOperation" xml:space="preserve">
+    <value>Add currency operation…</value>
+  </data>
+  <data name="Tree.Command.EditCurrencyOperation" xml:space="preserve">
+    <value>Edit currency operation…</value>
+  </data>
+  <data name="Tree.Command.DeleteCurrencyOperation" xml:space="preserve">
+    <value>Delete currency operation…</value>
+  </data>
+  <data name="Tree.Command.DeleteCurrencyOperationConfirm" xml:space="preserve">
+    <value>Delete operation dated {0}: {1} {2}?</value>
+  </data>
+  <data name="Tree.Command.AddCurrencyOperationCaption" xml:space="preserve">
+    <value>Add currency operation</value>
+  </data>
+  <data name="Tree.Command.EditCurrencyOperationCaption" xml:space="preserve">
+    <value>Edit currency operation</value>
+  </data>
+  <data name="Tree.Command.AddDepositOperation" xml:space="preserve">
+    <value>Add deposit operation…</value>
+  </data>
+  <data name="Tree.Command.EditDepositOperation" xml:space="preserve">
+    <value>Edit deposit operation…</value>
+  </data>
+  <data name="Tree.Command.DeleteDepositOperation" xml:space="preserve">
+    <value>Delete deposit operation…</value>
+  </data>
+  <data name="Tree.Command.DeleteDepositOperationConfirm" xml:space="preserve">
+    <value>Delete operation &quot;{0}&quot; for deposit &quot;{1}&quot; dated {2} for {3}?</value>
+  </data>
+  <data name="Tree.Command.AddDepositOperationCaption" xml:space="preserve">
+    <value>Add deposit operation</value>
+  </data>
+  <data name="Tree.Command.EditDepositOperationCaption" xml:space="preserve">
+    <value>Edit deposit operation</value>
+  </data>
+  <data name="Tree.Command.AddLiabilityOperation" xml:space="preserve">
+    <value>Add liability operation…</value>
+  </data>
+  <data name="Tree.Command.EditLiabilityOperation" xml:space="preserve">
+    <value>Edit liability operation…</value>
+  </data>
+  <data name="Tree.Command.DeleteLiabilityOperation" xml:space="preserve">
+    <value>Delete liability operation…</value>
+  </data>
+  <data name="Tree.Command.DeleteLiabilityOperationConfirm" xml:space="preserve">
+    <value>Delete operation &quot;{0}&quot; dated {1}: {2}, {3}?</value>
+  </data>
+  <data name="Tree.Command.AddLiabilityOperationCaption" xml:space="preserve">
+    <value>Add liability operation</value>
+  </data>
+  <data name="Tree.Command.EditLiabilityOperationCaption" xml:space="preserve">
+    <value>Edit liability operation</value>
+  </data>
+  <data name="Tree.Command.OperationDeletedTreeOutdated" xml:space="preserve">
+    <value>The operation was deleted, but the tree was not refreshed</value>
+  </data>
+  <data name="Tree.Command.OperationSavedTreeOutdated" xml:space="preserve">
+    <value>The operation was saved, but the tree was not refreshed</value>
+  </data>
+  <data name="Tree.Command.OlapByYears" xml:space="preserve">
+    <value>by years</value>
+  </data>
+  <data name="Tree.Command.OlapByQuarters" xml:space="preserve">
+    <value>by quarters</value>
+  </data>
+  <data name="Tree.Command.OlapByMonths" xml:space="preserve">
+    <value>by months</value>
+  </data>
+  <data name="Tree.Command.OlapDetailLevel" xml:space="preserve">
+    <value>Detail level</value>
+  </data>
+  <data name="Tree.Command.ViewReport" xml:space="preserve">
+    <value>View report…</value>
+  </data>
+  <data name="Tree.Command.CreateUser" xml:space="preserve">
+    <value>Create user</value>
+  </data>
+  <data name="Tree.Command.CreateGroup" xml:space="preserve">
+    <value>Create group</value>
+  </data>
+  <data name="Tree.Command.ResetPassword" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Tree.Command.AddToGroup" xml:space="preserve">
+    <value>Add to group…</value>
+  </data>
+  <data name="Tree.Command.AddMember" xml:space="preserve">
+    <value>Add member…</value>
+  </data>
+  <data name="Tree.Command.RemoveFromGroup" xml:space="preserve">
+    <value>Remove from group</value>
+  </data>
+  <data name="Tree.Command.GrantAccess" xml:space="preserve">
+    <value>Grant access…</value>
+  </data>
+  <data name="Tree.Command.GrantAccessButton" xml:space="preserve">
+    <value>Grant access</value>
+  </data>
+  <data name="Tree.Command.RevokeAccess" xml:space="preserve">
+    <value>Revoke access</value>
+  </data>
+  <data name="Tree.Command.CreateTablespace" xml:space="preserve">
+    <value>Create tablespace</value>
+  </data>
+  <data name="Tree.Command.Disable" xml:space="preserve">
+    <value>Disable</value>
+  </data>
+  <data name="Tree.Command.Enable" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="Tree.Command.EnableAll" xml:space="preserve">
+    <value>Enable all</value>
+  </data>
+  <data name="Tree.Command.DisableAll" xml:space="preserve">
+    <value>Disable all</value>
+  </data>
+  <data name="Tree.Command.SetBaseCurrency" xml:space="preserve">
+    <value>Set new base currency</value>
+  </data>
+  <data name="Tree.Command.Properties" xml:space="preserve">
+    <value>Properties</value>
+  </data>
+  <data name="Tree.Command.AddGroup" xml:space="preserve">
+    <value>Add group…</value>
+  </data>
+  <data name="Tree.Command.AddArticle" xml:space="preserve">
+    <value>Add item…</value>
+  </data>
+  <data name="Tree.Command.AddDeposit" xml:space="preserve">
+    <value>Add deposit…</value>
+  </data>
+  <data name="Tree.Command.AddCurrency" xml:space="preserve">
+    <value>Add currency…</value>
+  </data>
+  <data name="Tree.Command.AddCounterparty" xml:space="preserve">
+    <value>Add counterparty…</value>
+  </data>
+  <data name="Tree.Command.MoveToGroup" xml:space="preserve">
+    <value>Move to group…</value>
+  </data>
+  <data name="Tree.Command.Merge" xml:space="preserve">
+    <value>Merge…</value>
+  </data>
+  <data name="Tree.Command.MergeConfirm" xml:space="preserve">
+    <value>Merge &quot;{0}&quot; with &quot;{1}&quot;?
+All transactions will be moved and the source item will be deleted.</value>
+  </data>
+  <data name="Tree.Command.Rename" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="Tree.Command.Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Tree.Command.Hide" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="Tree.Command.Edit" xml:space="preserve">
+    <value>Edit…</value>
+  </data>
+  <data name="Tree.Command.Delete" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="Tree.Command.DeleteConfirm" xml:space="preserve">
+    <value>Delete &quot;{0}&quot;?</value>
+  </data>
+  <data name="Tree.Admin.GroupOption" xml:space="preserve">
+    <value>Group: {0}</value>
+  </data>
+  <data name="Tree.Admin.UserOption" xml:space="preserve">
+    <value>User: {0}</value>
+  </data>
+  <data name="Tree.Admin.NoGroups" xml:space="preserve">
+    <value>No available groups.</value>
+  </data>
+  <data name="Tree.Admin.NoMembers" xml:space="preserve">
+    <value>No available members.</value>
+  </data>
+  <data name="Tree.Admin.MembershipCaption" xml:space="preserve">
+    <value>Group membership</value>
+  </data>
+  <data name="Tree.Admin.AddToGroupTitle" xml:space="preserve">
+    <value>Add to group</value>
+  </data>
+  <data name="Tree.Admin.AddMemberTitle" xml:space="preserve">
+    <value>Add member</value>
+  </data>
+  <data name="Tree.Admin.GroupLabel" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Tree.Admin.MemberLabel" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Tree.Admin.RemoveMembershipConfirm" xml:space="preserve">
+    <value>Remove &quot;{0}&quot; from group &quot;{1}&quot;?</value>
+  </data>
+  <data name="Tree.Admin.NoAclTargets" xml:space="preserve">
+    <value>No available subjects or tablespaces.</value>
+  </data>
+  <data name="Tree.Admin.AccessAlreadyGranted" xml:space="preserve">
+    <value>Access has already been granted.</value>
+  </data>
+  <data name="Tree.Admin.AclCaption" xml:space="preserve">
+    <value>Access rights</value>
+  </data>
+  <data name="Tree.Admin.RevokeAccessConfirm" xml:space="preserve">
+    <value>Revoke access &quot;{0}&quot; to tablespace &quot;{1}&quot;?</value>
+  </data>
+  <data name="Tree.Admin.TablespacesCaption" xml:space="preserve">
+    <value>Tablespaces</value>
+  </data>
+  <data name="Tree.Admin.DeleteTablespaceConfirm" xml:space="preserve">
+    <value>Delete tablespace &quot;{0}&quot;? The database and all its data will be permanently deleted.</value>
+  </data>
+  <data name="Tree.Admin.BaseCurrencyCaption" xml:space="preserve">
+    <value>Base currency</value>
+  </data>
+  <data name="Tree.Admin.Subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="Tree.Admin.Tablespace" xml:space="preserve">
+    <value>Tablespace</value>
+  </data>
+  <data name="Tree.Admin.NoOtherGroups" xml:space="preserve">
+    <value>No other groups available for moving.</value>
+  </data>
+  <data name="Tree.Admin.NoArticlesToMerge" xml:space="preserve">
+    <value>No available items for merging.</value>
+  </data>
+  <data name="Tree.Form.ExpenseAddTitle" xml:space="preserve">
+    <value>Add expense</value>
+  </data>
+  <data name="Tree.Form.ExpenseEditTitle" xml:space="preserve">
+    <value>Edit expense</value>
+  </data>
+  <data name="Tree.Form.ProfitAddTitle" xml:space="preserve">
+    <value>Add income</value>
+  </data>
+  <data name="Tree.Form.ProfitEditTitle" xml:space="preserve">
+    <value>Edit income</value>
+  </data>
+  <data name="Tree.Form.CurrencyOperationAddTitle" xml:space="preserve">
+    <value>Add currency operation</value>
+  </data>
+  <data name="Tree.Form.CurrencyOperationEditTitle" xml:space="preserve">
+    <value>Edit currency operation</value>
+  </data>
+  <data name="Tree.Form.DepositOperationAddTitle" xml:space="preserve">
+    <value>Add deposit operation</value>
+  </data>
+  <data name="Tree.Form.DepositOperationEditTitle" xml:space="preserve">
+    <value>Edit deposit operation</value>
+  </data>
+  <data name="Tree.Form.LiabilityOperationAddTitle" xml:space="preserve">
+    <value>Add liability operation</value>
+  </data>
+  <data name="Tree.Form.LiabilityOperationEditTitle" xml:space="preserve">
+    <value>Edit liability operation</value>
+  </data>
+  <data name="Tree.Form.ExpenseName" xml:space="preserve">
+    <value>Expense name</value>
+  </data>
+  <data name="Tree.Form.IncomeName" xml:space="preserve">
+    <value>Income name</value>
+  </data>
+  <data name="Tree.Form.Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Tree.Form.Find" xml:space="preserve">
+    <value>Find…</value>
+  </data>
+  <data name="Tree.Form.FindCategoryByName" xml:space="preserve">
+    <value>Find expense category by name</value>
+  </data>
+  <data name="Tree.Form.CreateAccessible" xml:space="preserve">
+    <value>Create: {0}</value>
+  </data>
+  <data name="Tree.Form.CreateCategoryAccessible" xml:space="preserve">
+    <value>Create: Expense category</value>
+  </data>
+  <data name="Tree.Form.CreateExpenseNameAccessible" xml:space="preserve">
+    <value>Create: Expense name</value>
+  </data>
+  <data name="Tree.Form.CreateCurrencyAccessible" xml:space="preserve">
+    <value>Create: Currency</value>
+  </data>
+  <data name="Tree.Form.CreateGiveAccessible" xml:space="preserve">
+    <value>Create: Give</value>
+  </data>
+  <data name="Tree.Form.CreateReceiveAccessible" xml:space="preserve">
+    <value>Create: Receive</value>
+  </data>
+  <data name="Tree.Form.OperationType" xml:space="preserve">
+    <value>Operation type</value>
+  </data>
+  <data name="Tree.Form.Give" xml:space="preserve">
+    <value>Give</value>
+  </data>
+  <data name="Tree.Form.Receive" xml:space="preserve">
+    <value>Receive</value>
+  </data>
+  <data name="Tree.Form.GiveCurrencyAccessible" xml:space="preserve">
+    <value>Give: currency</value>
+  </data>
+  <data name="Tree.Form.ReceiveCurrencyAccessible" xml:space="preserve">
+    <value>Receive: currency</value>
+  </data>
+  <data name="Tree.Form.GiveAmountAccessible" xml:space="preserve">
+    <value>Give: amount</value>
+  </data>
+  <data name="Tree.Form.ReceiveAmountAccessible" xml:space="preserve">
+    <value>Receive: amount</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintType" xml:space="preserve">
+    <value>Select an operation type.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintNoBase" xml:space="preserve">
+    <value>The base currency is not configured in the tablespace.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintTwoBaseAccounts" xml:space="preserve">
+    <value>Two base currency accounts (1.x) with different codes are required.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintSelectCurrencies" xml:space="preserve">
+    <value>Add or select the operation currencies.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintTwoDifferentBaseAccounts" xml:space="preserve">
+    <value>Two different base currency accounts (1.x) are required.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintBaseCodesDiffer" xml:space="preserve">
+    <value>Base accounts 1.x must have different currency codes (old and new).</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintChooseTwoCurrencies" xml:space="preserve">
+    <value>Select two different currencies.</value>
+  </data>
+  <data name="Tree.Form.CurrencyHintTwoPositiveAmounts" xml:space="preserve">
+    <value>Enter two positive amounts (up to 4 decimal places).</value>
+  </data>
+  <data name="Tree.Form.OperationKindLabel" xml:space="preserve">
+    <value>Operation kind</value>
+  </data>
+  <data name="Tree.Form.Operation" xml:space="preserve">
+    <value>Operation</value>
+  </data>
+  <data name="Tree.Form.Deposit" xml:space="preserve">
+    <value>Deposit</value>
+  </data>
+  <data name="Tree.Form.LiabilityMissingAccountsHint" xml:space="preserve">
+    <value>The old record does not specify counterparty or currency accounts. Select the missing values.</value>
+  </data>
+  <data name="Tree.Operation.DepositTopUp" xml:space="preserve">
+    <value>Top-up</value>
+  </data>
+  <data name="Tree.Operation.DepositWithdrawal" xml:space="preserve">
+    <value>Withdrawal</value>
+  </data>
+  <data name="Tree.Operation.DepositInterest" xml:space="preserve">
+    <value>Interest accrual</value>
+  </data>
+  <data name="Tree.Operation.Receivable" xml:space="preserve">
+    <value>Receivable</value>
+  </data>
+  <data name="Tree.Operation.ReceivableRepayment" xml:space="preserve">
+    <value>Receivable repayment</value>
+  </data>
+  <data name="Tree.Operation.Payable" xml:space="preserve">
+    <value>Payable</value>
+  </data>
+  <data name="Tree.Operation.PayableRepayment" xml:space="preserve">
+    <value>Payable repayment</value>
+  </data>
+  <data name="Tree.Form.ChoiceAccessible" xml:space="preserve">
+    <value>Selection</value>
+  </data>
+  <data name="Tree.Form.CurrencyName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Tree.Form.CurrencyCode" xml:space="preserve">
+    <value>Currency code</value>
+  </data>
+  <data name="Tree.Form.MergeDialogTitle" xml:space="preserve">
+    <value>Merge expense names</value>
+  </data>
+  <data name="Tree.Form.SourceArticle" xml:space="preserve">
+    <value>Source item</value>
+  </data>
+  <data name="Tree.Form.TargetArticle" xml:space="preserve">
+    <value>Destination item</value>
+  </data>
+  <data name="Tree.Form.MergeHint" xml:space="preserve">
+    <value>Transactions of the source item will be moved to the selected item. The source item will be deleted.</value>
+  </data>
+  <data name="Tree.Form.MoveDialogTitle" xml:space="preserve">
+    <value>Move item</value>
+  </data>
+  <data name="Tree.Form.Article" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="Tree.Form.CurrentGroup" xml:space="preserve">
+    <value>Current group</value>
+  </data>
+  <data name="Tree.Form.NewGroup" xml:space="preserve">
+    <value>New group</value>
+  </data>
+  <data name="Tree.Form.TargetGroup" xml:space="preserve">
+    <value>Destination group</value>
+  </data>
+  <data name="Tree.Olap.ColumnsMismatch" xml:space="preserve">
+    <value>The number of values in a row does not match the report fields.</value>
+  </data>
+  <data name="Tree.Olap.OpenInExcel" xml:space="preserve">
+    <value>Open in Excel…</value>
+  </data>
+  <data name="Tree.Olap.EmptyPeriodDetail" xml:space="preserve">
+    <value>No data for the selected period. Choose another period in the tree.</value>
+  </data>
+  <data name="Tree.Olap.RowsCount" xml:space="preserve">
+    <value>Rows: {0}</value>
+  </data>
+  <data name="Tree.Olap.NoData" xml:space="preserve">
+    <value>No data for the selected period.</value>
+  </data>
+  <data name="Tree.Olap.ExcelRequired" xml:space="preserve">
+    <value>Install Microsoft Excel to open the pivot report.</value>
+  </data>
+  <data name="Tree.Olap.SheetLimit" xml:space="preserve">
+    <value>The data exceeds the Excel worksheet limit. Choose a shorter period.</value>
+  </data>
+  <data name="Tree.Olap.SheetData" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="Tree.Olap.SheetSummary" xml:space="preserve">
+    <value>Pivot</value>
+  </data>
+  <data name="Tree.Olap.SheetChart" xml:space="preserve">
+    <value>Chart</value>
+  </data>
+  <data name="Tree.Olap.UnknownFunction" xml:space="preserve">
+    <value>Unknown pivot report function.</value>
+  </data>
+  <data name="Tree.Olap.PivotMeasureSuffix" xml:space="preserve">
+    <value> (pivot)</value>
+  </data>
+  <data name="Common.OkLatin" xml:space="preserve">
+    <value>OK</value>
+  </data>
+</root>
