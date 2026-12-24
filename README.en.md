@@ -10,6 +10,12 @@
 
 This is a from-scratch 3.0 rewrite (evolution of the legacy "HomeBuh 2.0" solution): a .NET 10 core, a WinForms tree client, an ASP.NET Core HTTP server, a thin React web client, and an MSI installer built with WiX Toolset v6.
 
+## Screenshots
+
+| Russian UI | English UI |
+|---|---|
+| ![HomeBuh HB — Russian UI](docs/images/hb.ru.png) | ![HomeBuh HB — English UI](docs/images/hb.en.png) |
+
 ## Features
 
 - Accounts, categories, groups, and operations (income, expenses, transfers, currency operations, deposits, liabilities).
