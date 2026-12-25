@@ -41,6 +41,12 @@
       <Component Id="cmp_55d8a7c9127c598f" Guid="{2CF3F7D1-9599-D954-8A4F-3D939A26DC32}">
         <File Id="fil_55d8a7c9127c598f" KeyPath="yes" Source="$(var.PayloadDir)\client\HB.Application.pdb" />
       </Component>
+      <Component Id="cmp_cea2cc3b8fa54b77" Guid="{625A5EBC-F31C-D453-B8AC-32D0F054E48B}">
+        <File Id="fil_cea2cc3b8fa54b77" KeyPath="yes" Source="$(var.PayloadDir)\client\HB.Backup.dll" />
+      </Component>
+      <Component Id="cmp_0d6ebb494cc631ba" Guid="{CCD0393E-F93D-2A5D-92E2-8E1BE0A6A3D2}">
+        <File Id="fil_0d6ebb494cc631ba" KeyPath="yes" Source="$(var.PayloadDir)\client\HB.Backup.pdb" />
+      </Component>
       <Component Id="cmp_455701e566af9c21" Guid="{BFA207D5-DA71-6656-AC24-99FC7853B17D}">
         <File Id="fil_455701e566af9c21" KeyPath="yes" Source="$(var.PayloadDir)\client\HB.Bootstrap.dll" />
       </Component>
@@ -1055,6 +1061,8 @@
       <ComponentRef Id="cmp_91f4727457d29488" />
       <ComponentRef Id="cmp_8ad1821545307fac" />
       <ComponentRef Id="cmp_55d8a7c9127c598f" />
+      <ComponentRef Id="cmp_cea2cc3b8fa54b77" />
+      <ComponentRef Id="cmp_0d6ebb494cc631ba" />
       <ComponentRef Id="cmp_455701e566af9c21" />
       <ComponentRef Id="cmp_6f9c84ad6a487488" />
       <ComponentRef Id="cmp_9ced5d9629e28435" />
@@ -1414,6 +1422,12 @@
       </Component>
       <Component Id="cmp_85a033b1e0913747" Guid="{E1EE802B-E318-B052-BB63-909DA049A124}">
         <File Id="fil_85a033b1e0913747" KeyPath="yes" Source="$(var.PayloadDir)\server\HB.Application.pdb" />
+      </Component>
+      <Component Id="cmp_64adbd6ab98733ec" Guid="{A85F63B6-C117-D75A-8A9C-0C8778130180}">
+        <File Id="fil_64adbd6ab98733ec" KeyPath="yes" Source="$(var.PayloadDir)\server\HB.Backup.dll" />
+      </Component>
+      <Component Id="cmp_c19d97f94e345169" Guid="{AD23B695-E14A-9751-9026-33B5A66FD18C}">
+        <File Id="fil_c19d97f94e345169" KeyPath="yes" Source="$(var.PayloadDir)\server\HB.Backup.pdb" />
       </Component>
       <Component Id="cmp_7b29b42523bdd050" Guid="{CE0A47E5-AD7B-F15F-BA63-E641AF33A7E7}">
         <File Id="fil_7b29b42523bdd050" KeyPath="yes" Source="$(var.PayloadDir)\server\HB.Bootstrap.dll" />
@@ -2604,6 +2618,8 @@
       <ComponentRef Id="cmp_916496309b98a156" />
       <ComponentRef Id="cmp_dad582a6b7d424a7" />
       <ComponentRef Id="cmp_85a033b1e0913747" />
+      <ComponentRef Id="cmp_64adbd6ab98733ec" />
+      <ComponentRef Id="cmp_c19d97f94e345169" />
       <ComponentRef Id="cmp_7b29b42523bdd050" />
       <ComponentRef Id="cmp_2eaf8dc4eff6c9ec" />
       <ComponentRef Id="cmp_95da24d5530daad5" />
@@ -3022,6 +3038,12 @@
       </Component>
       <Component Id="cmp_25865ce97dbf100f" Guid="{C768D8D5-0D36-9B59-AA83-5DBB416D8346}">
         <File Id="fil_25865ce97dbf100f" KeyPath="yes" Source="$(var.PayloadDir)\server\tools\HB.Application.pdb" />
+      </Component>
+      <Component Id="cmp_2ba0c93b8ce18129" Guid="{BC356026-98CD-6353-BCCA-4A494E6080E6}">
+        <File Id="fil_2ba0c93b8ce18129" KeyPath="yes" Source="$(var.PayloadDir)\server\tools\HB.Backup.dll" />
+      </Component>
+      <Component Id="cmp_b6dbd18c6d07674d" Guid="{AB505AF1-BEE2-9D55-9527-86C00888ADD2}">
+        <File Id="fil_b6dbd18c6d07674d" KeyPath="yes" Source="$(var.PayloadDir)\server\tools\HB.Backup.pdb" />
       </Component>
       <Component Id="cmp_d115758eb2d2a1d2" Guid="{FFC881AD-D4DE-0E55-AF3B-C58C22D4B1D0}">
         <File Id="fil_d115758eb2d2a1d2" KeyPath="yes" Source="$(var.PayloadDir)\server\tools\HB.Bootstrap.dll" />
@@ -3864,6 +3886,8 @@
       <ComponentRef Id="cmp_c84362cea88f29d0" />
       <ComponentRef Id="cmp_755170f8d690a673" />
       <ComponentRef Id="cmp_25865ce97dbf100f" />
+      <ComponentRef Id="cmp_2ba0c93b8ce18129" />
+      <ComponentRef Id="cmp_b6dbd18c6d07674d" />
       <ComponentRef Id="cmp_d115758eb2d2a1d2" />
       <ComponentRef Id="cmp_3b12bc8c129ad133" />
       <ComponentRef Id="cmp_2101611068147fbe" />

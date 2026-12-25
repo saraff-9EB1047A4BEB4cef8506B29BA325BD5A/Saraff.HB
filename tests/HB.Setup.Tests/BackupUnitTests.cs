@@ -335,6 +335,56 @@ namespace HB.Setup.Tests
         }
 
         [Fact]
+        public void ConfigureBackup_NormalizesTrailingSeparatorDotSegment_AndKeepsOwnerAccess()
+        {
+            var dataRoot = Path.Combine(_root, "AppData");
+            Directory.CreateDirectory(dataRoot);
+            var installation = Path.Combine(dataRoot, "installation.json");
+            File.WriteAllText(installation, "{}");
+            var backupDir = Path.Combine(_root, "Backups");
+            Directory.CreateDirectory(backupDir);
+            var msiStyleDirectory = backupDir + Path.DirectorySeparatorChar + ".";
+
+            var code = SetupOperations.ConfigureBackup(
+                installation,
+                null,
+                msiStyleDirectory,
+                "02:00",
+                14,
+                enabled: true,
+                includeSecrets: null,
+                includeLogs: null,
+                preserveExisting: false,
+                userSid: SetupOperations.CurrentUserSid());
+
+            Assert.Equal(0, code);
+            var install = JsonNode.Parse(File.ReadAllText(installation))!.AsObject();
+            Assert.Equal(Path.GetFullPath(backupDir), install["backup"]!["directory"]!.GetValue<string>());
+            Assert.True(Directory.Exists(Path.Combine(backupDir, BackupPaths.UsersSubdirectoryName)));
+
+            var probe = Path.Combine(backupDir, "owner-probe.tmp");
+            File.WriteAllText(probe, "ok");
+            Assert.True(File.Exists(probe));
+
+            code = SetupOperations.ConfigureBackup(
+                installation,
+                null,
+                backupDir + Path.DirectorySeparatorChar,
+                "03:00",
+                7,
+                enabled: true,
+                includeSecrets: null,
+                includeLogs: null,
+                preserveExisting: false,
+                userSid: SetupOperations.CurrentUserSid());
+
+            Assert.Equal(0, code);
+            var updated = JsonNode.Parse(File.ReadAllText(installation))!.AsObject();
+            Assert.Equal(Path.GetFullPath(backupDir), updated["backup"]!["directory"]!.GetValue<string>());
+            Assert.Equal("03:00", updated["backup"]!["dailyTime"]!.GetValue<string>());
+        }
+
+        [Fact]
         public void ConfigureBackup_RejectsInvalidInput()
         {
             var dataRoot = Path.Combine(_root, "AppData");

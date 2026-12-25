@@ -277,17 +277,10 @@ namespace HB.Setup
             Directory.CreateDirectory(usersDir);
             Directory.CreateDirectory(logs);
 
-            RunIcacls(dataRoot, "/inheritance:r");
-            Grant(dataRoot, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-32-545:(X)");
-
-            RunIcacls(serviceDir, "/inheritance:r");
-            Grant(serviceDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
-
-            RunIcacls(usersDir, "/inheritance:r");
-            Grant(usersDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-3-0:(OI)(CI)F", "*S-1-5-32-545:(X,AD)");
-
-            RunIcacls(logs, "/inheritance:r");
-            Grant(logs, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
+            ResetDirectoryAcl(dataRoot, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-32-545:(X)");
+            ResetDirectoryAcl(serviceDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
+            ResetDirectoryAcl(usersDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-3-0:(OI)(CI)F", "*S-1-5-32-545:(X,AD)");
+            ResetDirectoryAcl(logs, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
 
             if (!string.IsNullOrWhiteSpace(userSid))
             {
@@ -594,8 +587,7 @@ namespace HB.Setup
             var tempDir = Path.Combine(Path.GetDirectoryName(root.TrimEnd(Path.DirectorySeparatorChar)) ?? root, "Temp");
             Directory.CreateDirectory(tempDir);
             Directory.CreateDirectory(serviceDir);
-            RunIcacls(tempDir, "/inheritance:r");
-            Grant(tempDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
+            ResetDirectoryAcl(tempDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
 
             var configPath = Path.Combine(tempDir, "init.json");
             var statusPath = Path.Combine(tempDir, "init-status.json");
@@ -624,8 +616,7 @@ namespace HB.Setup
             var root = Path.GetFullPath(dataRoot);
             var tempDir = Path.Combine(Path.GetDirectoryName(root.TrimEnd(Path.DirectorySeparatorChar)) ?? root, "Temp");
             Directory.CreateDirectory(tempDir);
-            RunIcacls(tempDir, "/inheritance:r");
-            Grant(tempDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
+            ResetDirectoryAcl(tempDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
 
             var configPath = Path.Combine(tempDir, "cleanup.json");
             var statusPath = Path.Combine(tempDir, "cleanup-status.json");
@@ -1112,7 +1103,8 @@ namespace HB.Setup
             bool? enabled,
             bool? includeSecrets,
             bool? includeLogs,
-            bool preserveExisting)
+            bool preserveExisting,
+            string? userSid = null)
         {
             if (string.IsNullOrWhiteSpace(installationJsonPath))
             {
@@ -1152,7 +1144,8 @@ namespace HB.Setup
             string fullDirectory;
             if (preservedExisting)
             {
-                fullDirectory = Path.GetFullPath(Environment.ExpandEnvironmentVariables(existingDirectory!.Trim()));
+                fullDirectory = Path.TrimEndingDirectorySeparator(
+                    Path.GetFullPath(Environment.ExpandEnvironmentVariables(existingDirectory!.Trim())));
             }
             else
             {
@@ -1163,7 +1156,7 @@ namespace HB.Setup
                 }
 
                 fullDirectory = BackupPaths.PrepareBackupDirectory(targetDirectory, dataRoot);
-                PrepareBackupDirectoryAcl(fullDirectory);
+                PrepareBackupDirectoryAcl(fullDirectory, userSid);
             }
 
             string timeText;
@@ -1628,27 +1621,25 @@ namespace HB.Setup
             return request;
         }
 
-        private static void PrepareBackupDirectoryAcl(string directory)
+        private static void PrepareBackupDirectoryAcl(string directory, string? userSid)
         {
             try
             {
                 Directory.CreateDirectory(directory);
-                var usersDirectory = Path.Combine(directory, BackupPaths.UsersSubdirectoryName);
-                Directory.CreateDirectory(usersDirectory);
-                var currentSid = CurrentUserSid();
-                var ownerPrincipal = currentSid.StartsWith("S-", StringComparison.OrdinalIgnoreCase) ? "*" + currentSid : currentSid;
+                var ownerSid = string.IsNullOrWhiteSpace(userSid) ? CurrentUserSid() : userSid!.Trim();
+                var ownerPrincipal = ownerSid.StartsWith("S-", StringComparison.OrdinalIgnoreCase) ? "*" + ownerSid : ownerSid;
                 var ownerGrant = ownerPrincipal + ":(OI)(CI)F";
 
-                RunIcacls(directory, "/inheritance:r");
-                Grant(directory,
+                ResetDirectoryAcl(directory,
                     ownerGrant,
                     "*S-1-5-32-544:(OI)(CI)F",
                     "*S-1-5-18:(OI)(CI)F",
                     "*S-1-5-20:(OI)(CI)M",
                     "*S-1-5-32-545:(X)");
 
-                RunIcacls(usersDirectory, "/inheritance:r");
-                Grant(usersDirectory,
+                var usersDirectory = Path.Combine(directory, BackupPaths.UsersSubdirectoryName);
+                Directory.CreateDirectory(usersDirectory);
+                ResetDirectoryAcl(usersDirectory,
                     ownerGrant,
                     "*S-1-5-32-544:(OI)(CI)F",
                     "*S-1-5-18:(OI)(CI)F",
@@ -1664,8 +1655,7 @@ namespace HB.Setup
         private static void EnsureServiceTempDirectory(string tempDir)
         {
             Directory.CreateDirectory(tempDir);
-            RunIcacls(tempDir, "/inheritance:r");
-            Grant(tempDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
+            ResetDirectoryAcl(tempDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
         }
 
         private static ServiceController? TryOpenService(string name, out bool installed)
@@ -1856,6 +1846,28 @@ namespace HB.Setup
             var args = new List<string> { "/grant:r" };
             args.AddRange(grants);
             RunIcacls(path, args.ToArray());
+        }
+
+        private static void ResetDirectoryAcl(string path, params string[] grants)
+        {
+            try
+            {
+                Grant(path, grants);
+            }
+            catch
+            {
+                try
+                {
+                    RunProcess("takeown.exe", new[] { "/F", path });
+                }
+                catch
+                {
+                }
+
+                Grant(path, grants);
+            }
+
+            RunIcacls(path, "/inheritance:r");
         }
     }
 }

@@ -170,7 +170,7 @@
                   Return="ignore" />
     <CustomAction Id="ConfigureBackup"
                   FileRef="SetupExe"
-                  ExeCommand="configure-backup --installation-json &quot;[HBDATAROOT]installation.json&quot; --server-config &quot;[INSTALLDIR]Server\appsettings.Production.json&quot; --backup-dir &quot;[BACKUP_DIR]&quot; --daily-time &quot;[BACKUP_TIME]&quot; --keep &quot;[BACKUP_KEEP]&quot; --preserve-existing"
+                  ExeCommand="configure-backup --installation-json &quot;[HBDATAROOT]installation.json&quot; --server-config &quot;[INSTALLDIR]Server\appsettings.Production.json&quot; --backup-dir &quot;[BACKUP_DIR]\.&quot; --daily-time &quot;[BACKUP_TIME]&quot; --keep &quot;[BACKUP_KEEP]&quot; --user-sid &quot;[UserSID]&quot;"
                   Execute="deferred"
                   Impersonate="no"
                   Return="check" />

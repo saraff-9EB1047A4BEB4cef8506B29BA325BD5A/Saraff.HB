@@ -119,7 +119,8 @@ namespace HB.Setup
                             enabled,
                             includeSecrets,
                             includeLogs,
-                            reader.Has("preserve-existing"));
+                            reader.Has("preserve-existing"),
+                            reader.Get("user-sid"));
                     }
                     case "backup":
                         return SetupOperations.Backup(new BackupCommandOptions
@@ -226,7 +227,7 @@ namespace HB.Setup
             Console.WriteLine("  cleanup-files [--server-config <path>] [--web-dir <dir>]");
             Console.WriteLine("  firewall-add [--host <host> --port <port>] [--web-port <port>]");
             Console.WriteLine("  firewall-remove");
-            Console.WriteLine("  configure-backup --installation-json <path> [--server-config <path>] --backup-dir <dir> [--daily-time HH:mm] [--keep <n>] [--enabled|--disabled] [--include-secrets] [--include-logs] [--preserve-existing]");
+            Console.WriteLine("  configure-backup --installation-json <path> [--server-config <path>] --backup-dir <dir> [--daily-time HH:mm] [--keep <n>] [--enabled|--disabled] [--include-secrets] [--include-logs] [--user-sid <sid>] [--preserve-existing]");
             Console.WriteLine("  backup [--scope user|service|all] [--installation-json <path>] [--backup-dir <dir>] [--keep <n>] [--include-secrets] [--include-logs] [--data-dir <dir>] [--instance <name>] [--user-sid <sid>]");
             Console.WriteLine("  verify-backup --archive <zip> [--instance <name>]");
             Console.WriteLine("  restore --archive <zip> --scope user|service [--installation-json <path>] [--data-dir <dir>] [--instance <name>] [--no-safety-backup] [--include-secrets] [--user-sid <sid>]");

@@ -109,7 +109,8 @@ namespace HB.Backup
         public static string PrepareBackupDirectory(string? backupDirectory, string? dataRoot)
         {
             ValidateBackupDirectory(backupDirectory, dataRoot);
-            var full = Path.GetFullPath(Environment.ExpandEnvironmentVariables(backupDirectory!.Trim()));
+            var full = Path.TrimEndingDirectorySeparator(
+                Path.GetFullPath(Environment.ExpandEnvironmentVariables(backupDirectory!.Trim())));
             Directory.CreateDirectory(full);
             return full;
         }
