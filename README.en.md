@@ -25,6 +25,7 @@ This is a from-scratch 3.0 rewrite (evolution of the legacy "HomeBuh 2.0" soluti
 - `HB.Web` thin web client (React 19 + TypeScript + Vite + Ant Design) packaged for Docker.
 - UI and server message localization: Russian (default) and English.
 - x64 MSI installer with component selection (client, server, Web UI), transport selection, and silent install via `msiexec /qn`.
+- Backup and restore (`HB.Backup`, `HB.Setup backup/restore/configure-backup`): daily consistent `BACKUP DATABASE` for service and in-proc user databases into a ZIP with a SHA-256 manifest, retention, verification and restore.
 - `HB.Import` ETL utility for migrating data from legacy MS Access databases.
 
 ## Repository layout

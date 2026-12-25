@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using HB.Backup;
 
 namespace HB.Setup
 {
@@ -104,6 +105,71 @@ namespace HB.Setup
                             status,
                             _ => SetupOperations.RunCleanupCatching(SetupOperations.ReadCleanupOptions(config)));
                     }
+                    case "configure-backup":
+                    {
+                        var enabled = reader.Has("disabled") ? false : reader.Has("enabled") ? true : (bool?)null;
+                        var includeSecrets = reader.Has("include-secrets") ? true : (bool?)null;
+                        var includeLogs = reader.Has("include-logs") ? true : (bool?)null;
+                        return SetupOperations.ConfigureBackup(
+                            reader.Get("installation-json") ?? BackupPaths.DefaultInstallationJson,
+                            reader.Get("server-config") ?? BackupPaths.DefaultServerConfig,
+                            reader.Get("backup-dir") ?? string.Empty,
+                            reader.Get("daily-time"),
+                            reader.Has("keep") ? reader.GetIntStrict("keep", 14) : null,
+                            enabled,
+                            includeSecrets,
+                            includeLogs,
+                            reader.Has("preserve-existing"));
+                    }
+                    case "backup":
+                        return SetupOperations.Backup(new BackupCommandOptions
+                        {
+                            Scope = reader.Get("scope", "user"),
+                            InstallationJsonPath = reader.Get("installation-json") ?? BackupPaths.DefaultInstallationJson,
+                            ServerConfigPath = reader.Get("server-config"),
+                            BackupDirectory = reader.Get("backup-dir"),
+                            Keep = reader.Has("keep") ? reader.GetIntStrict("keep", 14) : null,
+                            IncludeSecrets = reader.Has("include-secrets"),
+                            IncludeLogs = reader.Has("include-logs"),
+                            DataDir = reader.Get("data-dir"),
+                            Instance = reader.Get("instance"),
+                            UserSid = reader.Get("user-sid")
+                        });
+                    case "verify-backup":
+                        return SetupOperations.VerifyBackup(reader.Get("archive") ?? string.Empty, reader.Get("instance"));
+                    case "restore":
+                        return SetupOperations.Restore(new RestoreCommandOptions
+                        {
+                            ArchivePath = reader.Get("archive") ?? string.Empty,
+                            Scope = reader.Get("scope", "user"),
+                            InstallationJsonPath = reader.Get("installation-json") ?? BackupPaths.DefaultInstallationJson,
+                            ServerConfigPath = reader.Get("server-config"),
+                            DataDir = reader.Get("data-dir"),
+                            Instance = reader.Get("instance"),
+                            NoSafetyBackup = reader.Has("no-safety-backup"),
+                            IncludeSecrets = reader.Has("include-secrets"),
+                            UserSid = reader.Get("user-sid")
+                        });
+                    case "service-backup":
+                    {
+                        var config = reader.Get("config") ?? throw new InvalidOperationException("Не задан --config.");
+                        var status = reader.Get("status") ?? throw new InvalidOperationException("Не задан --status.");
+                        return await SetupServiceHost.RunAsync(
+                            "HomeBuhBackup",
+                            config,
+                            status,
+                            _ => SetupOperations.RunServiceBackupCatching(SetupOperations.ReadBackupRequest(config)));
+                    }
+                    case "service-restore":
+                    {
+                        var config = reader.Get("config") ?? throw new InvalidOperationException("Не задан --config.");
+                        var status = reader.Get("status") ?? throw new InvalidOperationException("Не задан --status.");
+                        return await SetupServiceHost.RunAsync(
+                            "HomeBuhRestore",
+                            config,
+                            status,
+                            _ => SetupOperations.RunServiceRestoreCatching(SetupOperations.ReadRestoreRequest(config)));
+                    }
                     default:
                         Console.Error.WriteLine("Неизвестная команда: " + command);
                         PrintUsage();
@@ -160,8 +226,14 @@ namespace HB.Setup
             Console.WriteLine("  cleanup-files [--server-config <path>] [--web-dir <dir>]");
             Console.WriteLine("  firewall-add [--host <host> --port <port>] [--web-port <port>]");
             Console.WriteLine("  firewall-remove");
+            Console.WriteLine("  configure-backup --installation-json <path> [--server-config <path>] --backup-dir <dir> [--daily-time HH:mm] [--keep <n>] [--enabled|--disabled] [--include-secrets] [--include-logs] [--preserve-existing]");
+            Console.WriteLine("  backup [--scope user|service|all] [--installation-json <path>] [--backup-dir <dir>] [--keep <n>] [--include-secrets] [--include-logs] [--data-dir <dir>] [--instance <name>] [--user-sid <sid>]");
+            Console.WriteLine("  verify-backup --archive <zip> [--instance <name>]");
+            Console.WriteLine("  restore --archive <zip> --scope user|service [--installation-json <path>] [--data-dir <dir>] [--instance <name>] [--no-safety-backup] [--include-secrets] [--user-sid <sid>]");
             Console.WriteLine("  service-init --config <init.json> --status <status.json>");
             Console.WriteLine("  service-cleanup --config <cleanup.json> --status <status.json>");
+            Console.WriteLine("  service-backup --config <backup.json> --status <status.json>");
+            Console.WriteLine("  service-restore --config <restore.json> --status <status.json>");
         }
     }
 }

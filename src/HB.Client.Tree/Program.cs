@@ -102,6 +102,11 @@ namespace HB.Client.Tree
             var themeOverridden = TryParseTheme(themeArg, out var overrideTheme);
             var themePreference = themeOverridden ? overrideTheme : settingsService.Load().Theme;
 
+            if (!args.Contains("--demo") && !args.Contains("--selftest") && !args.Contains("--currency"))
+            {
+                UserBackup.Schedule(effective, installationSettings.Backup, configPath);
+            }
+
             ApplicationConfiguration.Initialize();
             HbThemeManager.Apply(themePreference);
 

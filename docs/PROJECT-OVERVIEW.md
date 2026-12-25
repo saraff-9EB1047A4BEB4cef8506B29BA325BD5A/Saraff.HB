@@ -548,13 +548,13 @@ powershell -ExecutionPolicy Bypass -File build/installer.ps1
 Результат на момент фиксации:
 
 - сборка `HB.Migration.sln` — 0 ошибок (предупреждения NU1902/NU1903 по транзитивному `System.Security.Cryptography.Pkcs`); `HB.Web` собирается отдельно (`tsc --noEmit && vite build`, 0 ошибок); инсталлятор собирается `build/installer.ps1` (WiX v6, `artifacts/HomeBuh-3.0.0-x64.msi`);
-- тесты — 230 из 230:
+- тесты — 268 из 268:
   - `HB.Infrastructure.Data.Tests` — 5 тестов (`AccountsAndTransactions_RoundTrip`, `Transactions_UpdateAndDelete`, `Accounts_UpdateDeleteAndReferenceCheck`, `Accounts_UsageAndMergeReassignsCredits`, `Accounts_MergeRollsBackWhenDeleteFails`);
   - `HB.Localization.Tests` — 51 тест (паритет ключей и подстановок `.resx`, загрузка `en`-саттелита, разрешение `System`/`ru`/`en`, разбор `Accept-Language`, `TryParse`, неизменность `CurrentCulture` при `Apply`, `HbText.Get/Format`);
   - `HB.Bootstrap.Tests` — 30 тестов (открытие сессии, отчёты, неверный пароль, ACL grant/revoke, членство в группах и циклы, группы, очистка при удалении субъекта, валидация, CRUD счетов, слияние/перемещение статей расходов, удаление табличных пространств, смена пароля, локализация ошибок/отчётов/OLAP, каталог данных ТП);
-  - `HB.Server.Tests` — 49 тестов (HTTP-адаптер, админ-операции, членство и ACL по HTTP, редактирование/удаление, гейт `root`, CRUD счетов и merge/move по HTTP, удаление табличных пространств, смена пароля по HTTP, коды 400/403 для `X-Hb-Tablespace`, refresh-токен и истечение access-токена, отзыв токенов при смене пароля/удалении пользователя/снятии роли, обязательный `Jwt:Key`, локализация по `Accept-Language`, стабильный OLAP `code`, 8 тестов CORS: preflight/разрешённый и запрещённый origin/пустой список/fail-fast, `ServerOptions`/`ListenUrls`, извлечение имени LocalDB);
-  - `HB.Client.Tree.Tests` — 86 тестов (настройки темы и языка, палитра/иконки, переключение темы и пересборка докинга, создание форм в тёмной теме, узлы ACL и членства, диалоги, деревья «Свойств», команды/диалоги слияния и перемещения расходов, диалог смены пароля и обновление `HbTreeContext`, английские строки/формы/команды, форматы по культуре ОС, вёрстка английских форм, выбор языка с перезапуском, `installation.json` и приоритет CLI);
-  - `HB.Setup.Tests` — 9 тестов (`configure`/`configure-server`/`configure-web`, сохранение `Jwt:Key`, CORS/ListenUrls, compose/скрипты Web UI, отказ очистки `MSSQLLocalDB`);
+  - `HB.Server.Tests` — 60 тестов (HTTP-адаптер, админ-операции, членство и ACL по HTTP, редактирование/удаление, гейт `root`, CRUD счетов и merge/move по HTTP, удаление табличных пространств, смена пароля по HTTP, коды 400/403 для `X-Hb-Tablespace`, refresh-токен и истечение access-токена, отзыв токенов при смене пароля/удалении пользователя/снятии роли, обязательный `Jwt:Key`, локализация по `Accept-Language`, стабильный OLAP `code`, 8 тестов CORS: preflight/разрешённый и запрещённый origin/пустой список/fail-fast, `ServerOptions`/`ListenUrls`, извлечение имени LocalDB, `BackupOptions`/`ServerBackup`);
+  - `HB.Client.Tree.Tests` — 89 тестов (настройки темы и языка, палитра/иконки, переключение темы и пересборка докинга, создание форм в тёмной теме, узлы ACL и членства, диалоги, деревья «Свойств», команды/диалоги слияния и перемещения расходов, диалог смены пароля и обновление `HbTreeContext`, английские строки/формы/команды, форматы по культуре ОС, вёрстка английских форм, выбор языка с перезапуском, `installation.json`, секция `backup` и приоритет CLI);
+  - `HB.Setup.Tests` — 31 модульный + 2 интеграционных теста (`configure`/`configure-server`/`configure-web`, сохранение `Jwt:Key` и секций `backup`/`Backup`, CORS/ListenUrls, compose/скрипты Web UI, отказ очистки `MSSQLLocalDB`, манифест/SHA-256/защита архива и записей, санитизация секретов, retention, расписание, `configure-backup` с пустым/сохраняемым каталогом, `backup`/`verify-backup`/`restore` и проверка scope/`RestoreInstallationJson` на изолированном экземпляре LocalDB);
   - `HB.Web` (Vitest) — 25 тестов (паритет ключей/подстановок ru/en и бренд, резолвер языка `system|ru|en`, мгновенное переключение и `hb.lang`, `http.ts`: заголовки `Authorization`/`X-Hb-Tablespace`/`Accept-Language`, single-flight refresh и повтор, отсутствие разлогина на доменный 401, локализованные fallback-ошибки; `tokenStore`/JWT; `nextArticleCode`; форматирование по региональным настройкам браузера независимо от языка UI);
   - Docker-смоук `hb-web:3.0`: `/healthz` → 200, `/config.js` из `HB_API_BASE_URL`, CSP `connect-src` с origin API, deep-link `/reports` и `immutable`-кэш ассетов; ручной Playwright-прогон против `HB.Server` (вход, выбор ТП, добавление расхода с новой статьёй, ru↔en, OLAP `code=expenses`, админка, тёмная тема);
 - `--selftest`:
@@ -576,18 +576,20 @@ reports=5, olap=7, balances=1, activeBase=BYN,
 admin: users=1, groups=1, tablespaces=1, acl=0, isRoot=True (transport=inproc)
 ```
 
-Состав решения `HB.Migration.sln` (21 проект; `HB.Web` — отдельный Node-проект вне решения):
+Состав решения `HB.Migration.sln` (22 проекта; `HB.Web` — отдельный Node-проект вне решения):
 
 ```
 src/HB.Contracts, src/HB.Abstracts, src/HB.Localization, src/HB.Domain, src/HB.Application,
 src/HB.Infrastructure.Data, src/HB.Infrastructure.Reports, src/HB.Infrastructure.Currency,
-src/HB.Infrastructure.Remote, src/HB.Bootstrap, src/HB.Server, src/HB.Client,
+src/HB.Infrastructure.Remote, src/HB.Bootstrap, src/HB.Backup, src/HB.Server, src/HB.Client,
 src/HB.Client.Tree, src/HB.Import, src/HB.Setup,
 tests/HB.Infrastructure.Data.Tests, tests/HB.Localization.Tests, tests/HB.Bootstrap.Tests,
 tests/HB.Server.Tests, tests/HB.Client.Tree.Tests, tests/HB.Setup.Tests
 ```
 
-Инсталлятор (ADR-0037): `installer/HomeBuh.Setup` (WiX Toolset v6, `HomeBuh-3.0-x64.msi`) собирается скриптом `build/installer.ps1`; `msiexec`-свойства `TRANSPORT`, `SERVER_HOST`, `SERVER_PORT`, `WEB_PORT`, `ADMIN_USER`, `ADMIN_PASSWORD`, `ADDLOCAL`, `REMOVE_DATA`. Служба `HBSvc` (отображаемое имя `HB 3.0 Service`) работает от `NETWORK SERVICE` с LocalDB-экземпляром `HomeBuhServer` (файлы в `%ProgramData%\SARAFF\HB 3.0\Data\Service`); in-proc клиент хранит БД в `Data\Users\<SID>` (раздельные БД).
+Инсталлятор (ADR-0037): `installer/HomeBuh.Setup` (WiX Toolset v6, `HomeBuh-3.0-x64.msi`) собирается скриптом `build/installer.ps1`; `msiexec`-свойства `TRANSPORT`, `SERVER_HOST`, `SERVER_PORT`, `WEB_PORT`, `ADMIN_USER`, `ADMIN_PASSWORD`, `BACKUP_DIR`, `BACKUP_TIME`, `BACKUP_KEEP`, `ADDLOCAL`, `REMOVE_DATA`. Служба `HBSvc` (отображаемое имя `HB 3.0 Service`) работает от `NETWORK SERVICE` с LocalDB-экземпляром `HomeBuhServer` (файлы в `%ProgramData%\SARAFF\HB 3.0\Data\Service`); in-proc клиент хранит БД в `Data\Users\<SID>` (раздельные БД).
+
+Резервное копирование (ADR-0038): библиотека `src/HB.Backup` выполняет `BACKUP DATABASE ... WITH COPY_ONLY, CHECKSUM` и `RESTORE VERIFYONLY`, упаковывает `databases/*.bak`, `installation.json`, санитизированный `appsettings.Production.json` и `manifest.json` (SHA-256) в `HB-backup-<scope>-<yyyyMMdd-HHmmss>.zip`; проверка и распаковка идут одним проходом с отклонением записей не из манифеста и имён БД не `HB_*`; `HB.Setup` — команды `configure-backup`, `backup`, `verify-backup`, `restore`, `service-backup`, `service-restore`, пользовательские архивы в `<backup-dir>\users\<SID>`, `installation.json` восстанавливается только для `service`; `HB.Server` — секция `Backup`, `BackupScheduler`, фоновый `ManualBackupRunner`, `POST /api/admin/backup` (202/409), `GET /api/admin/backup` и `GET /api/admin/backups`; `HB.Client.Tree` — фоновый бэкап in-proc при запуске (не более одного архива в сутки).
 
 ---
 
@@ -648,3 +650,4 @@ tests/HB.Server.Tests, tests/HB.Client.Tree.Tests, tests/HB.Setup.Tests
 | 0035 | Тонкий веб-клиент HB.Web (React + TypeScript + Vite + Ant Design, Docker, ru/en) |
 | 0036 | Локализация интерфейса и сообщений (русский и английский) |
 | 0037 | Инсталлятор HomeBuh 3.0 (WiX MSI, служба `HomeBuhServer`, выбор транспорта и компонентов) |
+| 0038 | Резервное копирование и восстановление данных (`HB.Backup`, `HB.Setup`, расписание службы и клиента) |

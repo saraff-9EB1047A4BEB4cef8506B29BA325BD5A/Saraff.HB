@@ -163,5 +163,52 @@ namespace HB.Client.Tree.Tests
             Assert.Equal("http", effective.Transport);
             Assert.Equal("http://localhost:6001", effective.ServerUrl);
         }
+
+        [Fact]
+        public void Load_ReadsBackupSettings()
+        {
+            var path = NewTempPath("installation.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, """
+            {
+              "transport": "inproc",
+              "backup": {
+                "enabled": true,
+                "directory": "D:\\Backups\\SARAFF\\HB 3.0",
+                "dailyTime": "03:15",
+                "keep": 7,
+                "includeSecrets": false,
+                "includeLogs": true
+              }
+            }
+            """);
+
+            var settings = new InstallationSettingsService(path).Load();
+
+            Assert.True(settings.Backup.IsConfigured);
+            Assert.Equal("D:\\Backups\\SARAFF\\HB 3.0", settings.Backup.Directory);
+            Assert.Equal("03:15", settings.Backup.DailyTime);
+            Assert.Equal(7, settings.Backup.Keep);
+            Assert.False(settings.Backup.IncludeSecrets);
+            Assert.True(settings.Backup.IncludeLogs);
+        }
+
+        [Fact]
+        public void Load_InvalidBackupSettings_FallBackToDefaults()
+        {
+            var path = NewTempPath("installation.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, """
+            {
+              "backup": { "dailyTime": "bad", "keep": 0 }
+            }
+            """);
+
+            var settings = new InstallationSettingsService(path).Load();
+
+            Assert.False(settings.Backup.IsConfigured);
+            Assert.Equal("02:00", settings.Backup.DailyTime);
+            Assert.Equal(14, settings.Backup.Keep);
+        }
     }
 }

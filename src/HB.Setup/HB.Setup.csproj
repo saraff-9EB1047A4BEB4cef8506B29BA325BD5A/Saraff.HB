@@ -8,6 +8,7 @@
     <ApplicationIcon>..\HB.Client.Tree\Resources\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\HB.Backup\HB.Backup.csproj" />
     <ProjectReference Include="..\HB.Infrastructure.Data\HB.Infrastructure.Data.csproj" />
     <ProjectReference Include="..\HB.Bootstrap\HB.Bootstrap.csproj" />
   </ItemGroup>

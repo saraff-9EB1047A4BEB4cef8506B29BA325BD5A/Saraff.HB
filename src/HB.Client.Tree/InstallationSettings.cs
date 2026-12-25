@@ -1,5 +1,6 @@
 using System.Security.Principal;
 using System.Text.Json;
+using HB.Backup;
 
 namespace HB.Client.Tree
 {
@@ -10,6 +11,8 @@ namespace HB.Client.Tree
         public ServerSettings Server { get; set; } = new();
 
         public DatabaseSettings Database { get; set; } = new();
+
+        public BackupSettings Backup { get; set; } = new();
     }
 
     public sealed class ServerSettings
@@ -219,6 +222,8 @@ namespace HB.Client.Tree
             settings.Database.TenantDatabase = string.IsNullOrWhiteSpace(settings.Database.TenantDatabase) ? "HB_Primary_Work" : settings.Database.TenantDatabase.Trim();
             settings.Database.Tablespace = string.IsNullOrWhiteSpace(settings.Database.Tablespace) ? "primary" : settings.Database.Tablespace.Trim();
             settings.Database.DataDirectory = string.IsNullOrWhiteSpace(settings.Database.DataDirectory) ? null : settings.Database.DataDirectory!.Trim();
+            settings.Backup ??= new BackupSettings();
+            settings.Backup.Normalize();
             return settings;
         }
     }

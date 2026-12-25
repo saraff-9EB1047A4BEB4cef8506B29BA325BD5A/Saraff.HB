@@ -648,28 +648,81 @@ $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 
 Другие команды: `init`, `init-tablespace`, `configure`, `configure-server`,
 `configure-web`, `prepare`, `web-deploy`, `firewall-add`, `firewall-remove`,
-`service-init`, `service-cleanup`. Полный список параметров выводит
-`HB.Setup.exe --help`.
+`configure-backup`, `backup`, `verify-backup`, `restore`, `service-init`,
+`service-cleanup`. Полный список параметров выводит `HB.Setup.exe --help`.
 
 ### 10.2. Резервное копирование
 
-- Для локального (in-proc) клиента: остановите клиент и скопируйте каталог
-  `%ProgramData%\SARAFF\HB 3.0\Data\Users\<SID>` (файлы MDF/LDF LocalDB),
-  предварительно корректно остановив экземпляр LocalDB или службу.
-- Для серверной установки: остановите службу **HBSvc** («HB 3.0 Service») и
-  скопируйте каталог `%ProgramData%\SARAFF\HB 3.0\Data\Service` вместе с
-  `installation.json` и `Jwt:Key` из конфигурации сервера.
-- Дополнительно сохраните `%ProgramData%\SARAFF\HB 3.0\installation.json` —
-  в нём транспорт, адреса и параметры баз.
+Резервное копирование настраивается в мастере установки (поля «Резервные копии
+(каталог)», время и число хранимых копий) или командой:
 
-Перед копированием убедитесь, что служба/приложение не выполняют запись, иначе
-файлы LocalDB могут оказаться несогласованными.
+```powershell
+& "C:\Program Files\SARAFF\HB 3.0\Tools\HB.Setup.exe" configure-backup `
+  --installation-json "$env:ProgramData\SARAFF\HB 3.0\installation.json" `
+  --server-config "C:\Program Files\SARAFF\HB 3.0\Server\appsettings.Production.json" `
+  --backup-dir "D:\Backups\SARAFF\HB 3.0" --daily-time 02:00 --keep 14
+```
+
+- Каталог резервных копий обязателен для расписания, должен находиться вне
+  `%ProgramData%\SARAFF\HB 3.0` (другой диск, внешний носитель или сетевая
+  папка) и быть доступен для записи. Пустое поле «Резервные копии (каталог)» в
+  мастере оставляет бэкап ненастроенным. Права настраивает мастер или
+  `configure-backup`: Administrators/SYSTEM — полный доступ, `NETWORK SERVICE` —
+  изменение в корне каталога (архивы службы и страховочные копии); пользовательские
+  архивы хранятся в подкаталоге `users\<SID>`, где `Users` может создать свою
+  папку и получает полный доступ только к ней.
+- Служба **HBSvc** ежедневно в указанное время (по умолчанию 02:00) снимает
+  согласованную копию баз `HB_*` экземпляра `HomeBuhServer` (`BACKUP DATABASE`
+  в архив `HB-backup-service-<ГГГГММДД-ЧЧММСС>.zip`) и хранит последние `keep`
+  архивов (по умолчанию 14). Пропущенный при выключенном компьютере бэкап
+  выполняется при старте службы. Ручной запуск:
+  `POST /api/admin/backup` (роль `root`; возвращает `202 Accepted` и выполняет
+  копию в фоне, повторный запуск — `409`, статус — `GET /api/admin/backup`,
+  список архивов — `GET /api/admin/backups`) или
+  `HB.Setup backup --scope service` от администратора.
+- Локальный (in-proc) клиент при запуске сам создаёт не более одного архива
+  в сутки `users\<SID>\HB-backup-user-<SID>-<...>.zip` для текущего
+  пользователя Windows. Вручную: `HB.Setup backup --scope user` (без прав
+  администратора). Бэкап баз другого пользователя выполняется при его входе в
+  клиент или от его имени.
+- В архив входят `.bak` баз, `installation.json`, `appsettings.Production.json`
+  (без `Jwt:Key` и других секретов, если не указан `--include-secrets`) и
+  `manifest.json` с контрольными суммами SHA-256. Каталог `Temp` и `logs` по
+  умолчанию не копируются (`logs` — только с `--include-logs`).
+- Проверка архива: `HB.Setup verify-backup --archive <zip> [--instance <name>]`.
+- Восстановление выполняется только при закрытом клиенте/остановленной службе
+  (для `service` остановка и запуск `HBSvc` выполняются автоматически):
+
+```powershell
+HB.Setup restore --archive "D:\Backups\SARAFF\HB 3.0\HB-backup-service-....zip" --scope service
+HB.Setup restore --archive "D:\Backups\SARAFF\HB 3.0\users\<SID>\HB-backup-user-<SID>-....zip" --scope user
+```
+
+  Перед восстановлением проверяются контрольные суммы и `RESTORE VERIFYONLY`,
+  затем создаётся страховочный архив `HB-backup-pre-restore-...`. Архив должен
+  соответствовать тому же `--scope`, а имена баз в манифесте — начинаться с
+  `HB_`. Для `--scope service` `installation.json` восстанавливается из архива
+  (старый сохраняется как `installation.json.pre-restore-<метка>`) от
+  администратора; пользовательское восстановление общий `installation.json` не
+  перезаписывает. Серверный `appsettings.Production.json` и `Jwt:Key` не
+  перезаписываются.
+- Настройки хранятся в `%ProgramData%\SARAFF\HB 3.0\installation.json` (секция
+  `backup`: `enabled`, `directory`, `dailyTime`, `keep`, `includeSecrets`,
+  `includeLogs`) и в `appsettings.Production.json` (секция `Backup`).
+
+Аварийный ручной способ (если штатный бэкап не настроен): остановите службу
+**HBSvc** и клиент, корректно остановите LocalDB (`sqllocaldb stop MSSQLLocalDB`
+под пользователем), скопируйте `Data\Service` (или `Data\Users\<SID>`) и
+`installation.json`. Копирование «живых» MDF/LDF недопустимо — файлы могут
+оказаться несогласованными.
 
 ### 10.3. Резервная копия и перенос между компьютерами
 
-Для переноса скопируйте каталоги данных и `installation.json` на новый
-компьютер с установленной HomeBuh HB той же версии; при необходимости
-исправьте пути/порты в `installation.json` и перезапустите службу или клиент.
+Установите HomeBuh HB той же версии на новый компьютер, остановите службу и
+выполните `HB.Setup restore --archive <архив> --scope service` (или `--scope user`
+при закрытом клиенте). При необходимости исправьте пути/порты в
+`installation.json` и перезапустите службу или клиент. `Jwt:Key` на новом
+компьютере остаётся своим — при необходимости пользователи выполняют вход заново.
 
 ### 10.4. Миграция из HomeBuh 2.0
 

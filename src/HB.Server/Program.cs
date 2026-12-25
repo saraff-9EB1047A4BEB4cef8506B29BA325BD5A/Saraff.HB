@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Globalization;
 using HB.Application;
+using HB.Backup;
 using HB.Bootstrap;
 using HB.Contracts;
 using HB.Domain;
@@ -43,6 +44,14 @@ namespace HB.Server
             if (serverOptions.HasListenUrls && string.IsNullOrWhiteSpace(builder.Configuration["urls"]))
             {
                 builder.WebHost.UseUrls(serverOptions.ListenUrls!);
+            }
+
+            var backupOptions = BackupOptions.FromConfiguration(builder.Configuration);
+            builder.Services.AddSingleton(backupOptions);
+            builder.Services.AddSingleton<ManualBackupRunner>();
+            if (backupOptions.IsConfigured)
+            {
+                builder.Services.AddHostedService<BackupScheduler>();
             }
 
             var logDirectory = builder.Configuration["LogDirectory"];
@@ -711,6 +720,60 @@ namespace HB.Server
                 {
                     return Results.BadRequest(new { error = ex.Message });
                 }
+            });
+
+            adminGroup.MapPost("/backup", (BackupOptions options, IConfiguration configuration, ManualBackupRunner runner, ILogger<ManualBackupRunner> logger) =>
+            {
+                if (!options.IsConfigured)
+                {
+                    return Results.BadRequest(new { error = "Резервное копирование не настроено (Backup:Directory)." });
+                }
+
+                BackupRequest request;
+                try
+                {
+                    request = ServerBackup.CreateRequest(configuration, options);
+                }
+                catch (Exception ex)
+                {
+                    return Results.BadRequest(new { error = ex.Message });
+                }
+
+                if (!runner.TryStart(request, logger))
+                {
+                    return Results.Conflict(new { error = "Резервное копирование уже выполняется." });
+                }
+
+                return Results.Accepted("/api/admin/backup", new { status = "started" });
+            });
+
+            adminGroup.MapGet("/backup", (ManualBackupRunner runner) => Results.Ok(runner.GetStatus()));
+
+            adminGroup.MapGet("/backups", (BackupOptions options) =>
+            {
+                if (!options.IsConfigured)
+                {
+                    return Results.Ok(Array.Empty<object>());
+                }
+
+                var directory = options.ResolveDirectory();
+                if (!Directory.Exists(directory))
+                {
+                    return Results.Ok(Array.Empty<object>());
+                }
+
+                var prefix = BackupPaths.ArchivePrefix(BackupPaths.ScopeService);
+                var items = Directory.EnumerateFiles(directory, prefix + "*.zip", SearchOption.TopDirectoryOnly)
+                    .Select(path => new FileInfo(path))
+                    .OrderByDescending(file => file.Name, StringComparer.OrdinalIgnoreCase)
+                    .Select(file => new
+                    {
+                        name = file.Name,
+                        sizeBytes = file.Length,
+                        modifiedUtc = new DateTimeOffset(file.LastWriteTimeUtc, TimeSpan.Zero)
+                    })
+                    .ToArray();
+                return Results.Ok(items);
             });
         }
 

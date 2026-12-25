@@ -635,28 +635,79 @@ $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 
 Other commands: `init`, `init-tablespace`, `configure`, `configure-server`,
 `configure-web`, `prepare`, `web-deploy`, `firewall-add`, `firewall-remove`,
-`service-init`, `service-cleanup`. `HB.Setup.exe --help` prints the full
-option list.
+`configure-backup`, `backup`, `verify-backup`, `restore`, `service-init`,
+`service-cleanup`. `HB.Setup.exe --help` prints the full option list.
 
 ### 10.2. Backup
 
-- For the local (in-proc) client: stop the client, then copy
-  `%ProgramData%\SARAFF\HB 3.0\Data\Users\<SID>` (LocalDB MDF/LDF files)
-  after cleanly stopping the LocalDB instance or the service.
-- For the server installation: stop the **HBSvc** ("HB 3.0 Service") service
-  and copy `%ProgramData%\SARAFF\HB 3.0\Data\Service` together with
-  `installation.json` and the `Jwt:Key` from the server configuration.
-- Also keep `%ProgramData%\SARAFF\HB 3.0\installation.json` — it stores the
-  transport, addresses and database settings.
+Backup is configured in the setup wizard ("Backup directory", time and number
+of archives) or with the command:
 
-Make sure the service/application is not writing while copying; otherwise the
-LocalDB files may be inconsistent.
+```powershell
+& "C:\Program Files\SARAFF\HB 3.0\Tools\HB.Setup.exe" configure-backup `
+  --installation-json "$env:ProgramData\SARAFF\HB 3.0\installation.json" `
+  --server-config "C:\Program Files\SARAFF\HB 3.0\Server\appsettings.Production.json" `
+  --backup-dir "D:\Backups\SARAFF\HB 3.0" --daily-time 02:00 --keep 14
+```
+
+- The backup directory is required for scheduling, must be outside
+  `%ProgramData%\SARAFF\HB 3.0` (another drive, external media or a network
+  share) and writable. Leaving the "Backup directory" field empty in the setup
+  wizard keeps backup unconfigured. ACLs are configured by the wizard or
+  `configure-backup`: Administrators/SYSTEM full control, `NETWORK SERVICE`
+  modify on the root directory (service archives and safety backups); user
+  archives are stored in `users\<SID>`, where `Users` may create its own folder
+  and gets full control only over that folder.
+- The **HBSvc** service runs a consistent `BACKUP DATABASE` backup of the
+  `HB_*` databases on the `HomeBuhServer` instance daily at the configured
+  time (02:00 by default), stores `HB-backup-service-<yyyyMMdd-HHmmss>.zip`
+  and keeps the latest `keep` archives (14 by default). A missed backup runs
+  when the service starts. Manual run: `POST /api/admin/backup` (role `root`;
+  returns `202 Accepted` and runs the backup in the background, a repeated call
+  returns `409`, status is `GET /api/admin/backup`, archive list is
+  `GET /api/admin/backups`) or `HB.Setup backup --scope service` as
+  administrator.
+- The local (in-proc) client creates at most one user archive per day
+  `users\<SID>\HB-backup-user-<SID>-<...>.zip` for the current Windows user at
+  startup. Manual run: `HB.Setup backup --scope user` (no administrator
+  rights). Each user's database is backed up when that user signs in or runs
+  the command.
+- The archive contains `.bak` files, `installation.json`,
+  `appsettings.Production.json` (without `Jwt:Key` and other secrets unless
+  `--include-secrets` is passed) and `manifest.json` with SHA-256 checksums.
+  `Temp` is never backed up; `logs` only with `--include-logs`.
+- Verify an archive: `HB.Setup verify-backup --archive <zip> [--instance <name>]`.
+- Restore only while the client is closed / the service is stopped (for
+  `service`, `HB.Setup` stops and restarts `HBSvc` automatically):
+
+```powershell
+HB.Setup restore --archive "D:\Backups\SARAFF\HB 3.0\HB-backup-service-....zip" --scope service
+HB.Setup restore --archive "D:\Backups\SARAFF\HB 3.0\users\<SID>\HB-backup-user-<SID>-....zip" --scope user
+```
+
+  Checksums and `RESTORE VERIFYONLY` are verified first, then a safety archive
+  `HB-backup-pre-restore-...` is created. The archive must match the requested
+  `--scope`, and database names in the manifest must start with `HB_`. For
+  `--scope service`, `installation.json` is restored from the archive (the old
+  one is kept as `installation.json.pre-restore-<ts>`) by the administrator;
+  a user restore does not overwrite the shared `installation.json`. The server
+  `appsettings.Production.json` and `Jwt:Key` are not overwritten.
+- Settings are stored in `%ProgramData%\SARAFF\HB 3.0\installation.json`
+  (`backup`: `enabled`, `directory`, `dailyTime`, `keep`, `includeSecrets`,
+  `includeLogs`) and in `appsettings.Production.json` (`Backup`).
+
+Emergency manual method (when built-in backup is not configured): stop the
+**HBSvc** service and the client, stop LocalDB cleanly (`sqllocaldb stop
+MSSQLLocalDB` as the user), then copy `Data\Service` (or `Data\Users\<SID>`)
+and `installation.json`. Copying live MDF/LDF files is unsafe.
 
 ### 10.3. Moving to another computer
 
-Copy the data directories and `installation.json` to the new computer with
-the same HomeBuh HB version installed; adjust paths/ports in
-`installation.json` if needed, and restart the service or the client.
+Install the same HomeBuh HB version on the new computer, stop the service and
+run `HB.Setup restore --archive <archive> --scope service` (or `--scope user`
+with the client closed). Adjust paths/ports in `installation.json` if needed,
+then restart the service or the client. `Jwt:Key` stays local to the new
+machine — users may need to sign in again.
 
 ### 10.4. Migrating from HomeBuh 2.0
 

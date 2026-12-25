@@ -6,6 +6,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\HB.Backup\HB.Backup.csproj" />
     <ProjectReference Include="..\..\src\HB.Setup\HB.Setup.csproj" />
   </ItemGroup>
   <ItemGroup>

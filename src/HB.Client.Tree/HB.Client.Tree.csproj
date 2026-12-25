@@ -21,6 +21,7 @@
     <InternalsVisibleTo Include="HB.Client.Tree.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\HB.Backup\HB.Backup.csproj" />
     <ProjectReference Include="..\HB.Contracts\HB.Contracts.csproj" />
     <ProjectReference Include="..\HB.Domain\HB.Domain.csproj" />
     <ProjectReference Include="..\HB.Application\HB.Application.csproj" />

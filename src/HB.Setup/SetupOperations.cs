@@ -1,9 +1,11 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Security.Principal;
+using System.ServiceProcess;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using HB.Backup;
 using HB.Bootstrap;
 using HB.Infrastructure.Data.Migration;
 using Microsoft.Data.SqlClient;
@@ -28,71 +30,48 @@ namespace HB.Setup
         public string DataDir { get; set; } = string.Empty;
     }
 
+    public sealed class BackupCommandOptions
+    {
+        public string Scope { get; set; } = "user";
+        public string InstallationJsonPath { get; set; } = BackupPaths.DefaultInstallationJson;
+        public string? ServerConfigPath { get; set; }
+        public string? BackupDirectory { get; set; }
+        public int? Keep { get; set; }
+        public bool IncludeSecrets { get; set; }
+        public bool IncludeLogs { get; set; }
+        public string? DataDir { get; set; }
+        public string? Instance { get; set; }
+        public string? UserSid { get; set; }
+    }
+
+    public sealed class RestoreCommandOptions
+    {
+        public string ArchivePath { get; set; } = string.Empty;
+        public string Scope { get; set; } = "user";
+        public string InstallationJsonPath { get; set; } = BackupPaths.DefaultInstallationJson;
+        public string? ServerConfigPath { get; set; }
+        public string? DataDir { get; set; }
+        public string? Instance { get; set; }
+        public bool NoSafetyBackup { get; set; }
+        public bool IncludeSecrets { get; set; }
+        public string? UserSid { get; set; }
+    }
+
     public static class LocalDb
     {
-        public const string Prefix = @"(localdb)\";
+        public const string Prefix = LocalDbInstance.Prefix;
 
-        public static string NormalizeInstance(string value)
-        {
-            var trimmed = (value ?? string.Empty).Trim();
-            if (trimmed.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase))
-            {
-                trimmed = trimmed[Prefix.Length..].Trim();
-            }
+        public static string NormalizeInstance(string value) => LocalDbInstance.NormalizeInstance(value);
 
-            if (trimmed.Length == 0)
-            {
-                throw new ArgumentException("Имя экземпляра LocalDB не задано.");
-            }
+        public static string MasterConnectionString(string instance) => LocalDbInstance.MasterConnectionString(instance);
 
-            return trimmed;
-        }
+        public static string DatabaseConnectionString(string instance, string database) => LocalDbInstance.DatabaseConnectionString(instance, database);
 
-        public static string MasterConnectionString(string instance)
-            => $"Server={Prefix}{NormalizeInstance(instance)};Integrated Security=true;TrustServerCertificate=true";
+        public static void EnsureStarted(string instance) => LocalDbInstance.EnsureStarted(instance);
 
-        public static string DatabaseConnectionString(string instance, string database)
-            => $"Server={Prefix}{NormalizeInstance(instance)};Database={database};Integrated Security=true;TrustServerCertificate=true";
+        public static bool InstanceExists(string instance) => LocalDbInstance.InstanceExists(instance);
 
-        public static void EnsureStarted(string instance)
-        {
-            instance = NormalizeInstance(instance);
-            if (!InstanceExists(instance))
-            {
-                var created = RunSqlLocalDb($"create \"{Escape(instance)}\" -s");
-                if (!InstanceExists(instance))
-                {
-                    throw new InvalidOperationException($"Не удалось создать экземпляр LocalDB «{instance}»: {created.Output}".Trim());
-                }
-            }
-
-            var started = RunSqlLocalDb($"start \"{Escape(instance)}\"");
-            if (!started.Success && !started.Output.Contains("already", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidOperationException($"Не удалось запустить экземпляр LocalDB «{instance}»: {started.Output}".Trim());
-            }
-        }
-
-        public static bool InstanceExists(string instance)
-        {
-            var normalized = NormalizeInstance(instance);
-            var result = RunSqlLocalDb("info");
-            if (!result.Success)
-            {
-                return false;
-            }
-
-            return result.Output
-                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                .Any(line => string.Equals(line.Trim(), normalized, StringComparison.OrdinalIgnoreCase));
-        }
-
-        public static void StopAndDelete(string instance)
-        {
-            instance = NormalizeInstance(instance);
-            RunSqlLocalDb($"stop \"{Escape(instance)}\" -k");
-            RunSqlLocalDb($"delete \"{Escape(instance)}\"");
-        }
+        public static void StopAndDelete(string instance) => LocalDbInstance.StopAndDelete(instance);
 
         public static bool TableExists(string masterConnectionString, string database, string table)
         {
@@ -114,38 +93,6 @@ namespace HB.Setup
             }
         }
 
-        private static (bool Success, string Output) RunSqlLocalDb(string arguments)
-        {
-            var startInfo = new ProcessStartInfo
-            {
-                FileName = "sqllocaldb",
-                Arguments = arguments,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            using var process = Process.Start(startInfo)
-                ?? throw new InvalidOperationException("Не удалось запустить sqllocaldb.");
-            var output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
-            if (!process.WaitForExit(30000))
-            {
-                try
-                {
-                    process.Kill(entireProcessTree: true);
-                }
-                catch
-                {
-                }
-
-                return (false, "sqllocaldb не завершился за 30 с.");
-            }
-
-            return (process.ExitCode == 0, output);
-        }
-
-        private static string Escape(string value) => value.Replace("\"", string.Empty);
     }
 
     public static class SetupOperations
@@ -403,6 +350,7 @@ namespace HB.Setup
             var logsDir = Path.Combine(Path.GetDirectoryName(data.TrimEnd(Path.DirectorySeparatorChar)) ?? data, "logs");
 
             JsonObject? existingDatabase = null;
+            JsonNode? existingBackup = null;
             string? existingServerUrl = null;
             string? existingWebOrigin = null;
             if (preserveExisting && File.Exists(installationJsonPath))
@@ -438,6 +386,7 @@ namespace HB.Setup
                         existingServerUrl = existing["server"]?["url"]?.GetValue<string>();
                         existingWebOrigin = existing["web"]?["origin"]?.GetValue<string>();
                         existingDatabase = existing["database"]?.DeepClone() as JsonObject;
+                        existingBackup = existing["backup"]?.DeepClone();
                     }
                 }
                 catch
@@ -469,6 +418,11 @@ namespace HB.Setup
                     ["origin"] = string.IsNullOrWhiteSpace(existingWebOrigin) ? $"http://{host}:{webPort}" : existingWebOrigin!.Trim()
                 }
             };
+            if (existingBackup is not null)
+            {
+                installation["backup"] = existingBackup;
+            }
+
             WriteJson(installationJsonPath, installation);
 
             if (includeServer && !string.IsNullOrWhiteSpace(serverConfigPath))
@@ -486,6 +440,7 @@ namespace HB.Setup
                     }
                 }
 
+                var existingServerBackup = existing?["Backup"]?.DeepClone();
                 var jwt = existing?["Jwt"]?.DeepClone() as JsonObject ?? new JsonObject();
                 if (string.IsNullOrWhiteSpace(jwt["Key"]?.GetValue<string>()))
                 {
@@ -528,6 +483,11 @@ namespace HB.Setup
                     ["Jwt"] = jwt,
                     ["Cors"] = new JsonObject { ["AllowedOrigins"] = origins, ["AllowAnyOrigin"] = true }
                 };
+                if (existingServerBackup is not null)
+                {
+                    serverConfig["Backup"] = existingServerBackup;
+                }
+
                 WriteJson(serverConfigPath, serverConfig);
             }
 
@@ -927,7 +887,7 @@ namespace HB.Setup
                 Encoding.ASCII);
         }
 
-        private static int RunOneShotService(string serviceName, string command, string configPath, string statusPath, string tempDir)
+        private static int RunOneShotService(string serviceName, string command, string configPath, string statusPath, string tempDir, string label = "SERVICE INIT", TimeSpan? timeout = null)
         {
             var exe = Environment.ProcessPath ?? throw new InvalidOperationException("Не удалось определить путь HB.Setup.exe.");
             var binPath = $"\"{exe}\" {command} --config \"{configPath}\" --status \"{statusPath}\"";
@@ -945,7 +905,7 @@ namespace HB.Setup
                     throw new InvalidOperationException("Не удалось запустить временную службу " + serviceName + ": " + start.Output);
                 }
 
-                var deadline = DateTime.UtcNow.AddSeconds(120);
+                var deadline = DateTime.UtcNow.Add(timeout ?? TimeSpan.FromSeconds(120));
                 while (DateTime.UtcNow < deadline)
                 {
                     if (File.Exists(statusPath))
@@ -957,11 +917,11 @@ namespace HB.Setup
                             var message = node?["message"]?.GetValue<string>() ?? string.Empty;
                             if (success)
                             {
-                                Console.WriteLine($"SERVICE INIT OK: {serviceName}: {message}");
+                                Console.WriteLine($"{label} OK: {serviceName}: {message}");
                                 return 0;
                             }
 
-                            Console.Error.WriteLine($"SERVICE INIT FAIL: {serviceName}: {message}");
+                            Console.Error.WriteLine($"{label} FAIL: {serviceName}: {message}");
                             return 1;
                         }
                         catch
@@ -972,7 +932,7 @@ namespace HB.Setup
                     Thread.Sleep(500);
                 }
 
-                Console.Error.WriteLine($"SERVICE INIT FAIL: {serviceName}: таймаут ожидания статуса.");
+                Console.Error.WriteLine($"{label} FAIL: {serviceName}: таймаут ожидания статуса.");
                 return 1;
             }
             finally
@@ -1141,6 +1101,717 @@ namespace HB.Setup
                 : string.Equals(trimmed, "inproc", StringComparison.OrdinalIgnoreCase)
                     ? "inproc"
                     : null;
+        }
+
+        public static int ConfigureBackup(
+            string installationJsonPath,
+            string? serverConfigPath,
+            string backupDirectory,
+            string? dailyTime,
+            int? keep,
+            bool? enabled,
+            bool? includeSecrets,
+            bool? includeLogs,
+            bool preserveExisting)
+        {
+            if (string.IsNullOrWhiteSpace(installationJsonPath))
+            {
+                throw new InvalidOperationException("Путь installation.json не задан (--installation-json).");
+            }
+
+            var installationPath = Path.GetFullPath(installationJsonPath);
+            JsonObject installation;
+            if (File.Exists(installationPath))
+            {
+                try
+                {
+                    installation = JsonNode.Parse(File.ReadAllText(installationPath)) as JsonObject ?? new JsonObject();
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException("Не удалось прочитать installation.json: " + ex.Message, ex);
+                }
+            }
+            else
+            {
+                installation = new JsonObject();
+            }
+
+            var dataRoot = Path.GetDirectoryName(installationPath) ?? BackupPaths.DefaultDataRoot;
+            var existing = installation["backup"] as JsonObject;
+            var existingDirectory = TryGetString(existing?["directory"]);
+            var hasExisting = !string.IsNullOrWhiteSpace(existingDirectory);
+
+            if (preserveExisting && string.IsNullOrWhiteSpace(backupDirectory) && !hasExisting)
+            {
+                Console.WriteLine("CONFIGURE BACKUP OK: skipped (backup directory not configured).");
+                return 0;
+            }
+
+            var preservedExisting = preserveExisting && hasExisting && string.IsNullOrWhiteSpace(backupDirectory);
+            string fullDirectory;
+            if (preservedExisting)
+            {
+                fullDirectory = Path.GetFullPath(Environment.ExpandEnvironmentVariables(existingDirectory!.Trim()));
+            }
+            else
+            {
+                var targetDirectory = string.IsNullOrWhiteSpace(backupDirectory) ? existingDirectory : backupDirectory;
+                if (string.IsNullOrWhiteSpace(targetDirectory))
+                {
+                    throw new InvalidOperationException("Каталог резервных копий не задан (--backup-dir).");
+                }
+
+                fullDirectory = BackupPaths.PrepareBackupDirectory(targetDirectory, dataRoot);
+                PrepareBackupDirectoryAcl(fullDirectory);
+            }
+
+            string timeText;
+            if (!preservedExisting && !string.IsNullOrWhiteSpace(dailyTime))
+            {
+                timeText = BackupSchedule.ParseDailyTime(dailyTime).ToString(@"hh\:mm");
+            }
+            else
+            {
+                timeText = BackupSchedule.NormalizeDailyTime(TryGetString(existing?["dailyTime"]));
+            }
+
+            int effectiveKeep;
+            if (!preservedExisting && keep.HasValue)
+            {
+                if (keep.Value is < 1 or > 3650)
+                {
+                    throw new InvalidOperationException("Параметр --keep должен быть в диапазоне 1..3650.");
+                }
+
+                effectiveKeep = keep.Value;
+            }
+            else
+            {
+                var existingKeep = TryGetInt(existing?["keep"]);
+                effectiveKeep = existingKeep is >= 1 and <= 3650 ? existingKeep!.Value : 14;
+            }
+
+            var effectiveEnabled = (preservedExisting ? null : enabled) ?? TryGetBool(existing?["enabled"]) ?? true;
+            var effectiveSecrets = (preservedExisting ? null : includeSecrets) ?? TryGetBool(existing?["includeSecrets"]) ?? false;
+            var effectiveLogs = (preservedExisting ? null : includeLogs) ?? TryGetBool(existing?["includeLogs"]) ?? false;
+
+            installation["backup"] = new JsonObject
+            {
+                ["enabled"] = effectiveEnabled,
+                ["directory"] = fullDirectory,
+                ["dailyTime"] = timeText,
+                ["keep"] = effectiveKeep,
+                ["includeSecrets"] = effectiveSecrets,
+                ["includeLogs"] = effectiveLogs
+            };
+            WriteJson(installationPath, installation);
+
+            if (!string.IsNullOrWhiteSpace(serverConfigPath) && File.Exists(serverConfigPath))
+            {
+                try
+                {
+                    if (JsonNode.Parse(File.ReadAllText(serverConfigPath)) is JsonObject config)
+                    {
+                        config["Backup"] = new JsonObject
+                        {
+                            ["Enabled"] = effectiveEnabled,
+                            ["Directory"] = fullDirectory,
+                            ["DailyTime"] = timeText,
+                            ["Keep"] = effectiveKeep,
+                            ["IncludeSecrets"] = effectiveSecrets,
+                            ["IncludeLogs"] = effectiveLogs
+                        };
+                        WriteJson(serverConfigPath, config);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine("Configure backup warning: не удалось обновить конфигурацию сервера: " + ex.Message);
+                }
+            }
+
+            Console.WriteLine($"CONFIGURE BACKUP OK: directory={fullDirectory}, dailyTime={timeText}, keep={effectiveKeep}, installation={installationPath}");
+            return 0;
+        }
+
+        public static int Backup(BackupCommandOptions options)
+        {
+            var scope = (options.Scope ?? "user").Trim().ToLowerInvariant();
+            if (scope is not ("user" or "service" or "all"))
+            {
+                throw new InvalidOperationException("Параметр --scope должен быть user, service или all.");
+            }
+
+            var code = 0;
+            if (scope is "service" or "all")
+            {
+                try
+                {
+                    code |= RunServiceBackupCommand(options);
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine("BACKUP FAIL (service): " + ex.Message);
+                    code = 1;
+                }
+            }
+
+            if (scope is "user" or "all")
+            {
+                try
+                {
+                    code |= RunUserBackupCommand(options);
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine("BACKUP FAIL (user): " + ex.Message);
+                    code = 1;
+                }
+            }
+
+            return code;
+        }
+
+        public static int VerifyBackup(string archivePath, string? instance)
+        {
+            if (string.IsNullOrWhiteSpace(archivePath))
+            {
+                throw new InvalidOperationException("Не задан путь к архиву резервной копии (--archive).");
+            }
+
+            BackupService.VerifyArchive(Path.GetFullPath(archivePath), instance);
+            Console.WriteLine("VERIFY BACKUP OK: " + archivePath);
+            return 0;
+        }
+
+        public static int Restore(RestoreCommandOptions options)
+        {
+            var scope = (options.Scope ?? "user").Trim().ToLowerInvariant();
+            if (scope == "service")
+            {
+                return RunServiceRestoreCommand(options);
+            }
+
+            if (scope == "user")
+            {
+                return RunUserRestoreCommand(options);
+            }
+
+            throw new InvalidOperationException("Параметр --scope должен быть user или service.");
+        }
+
+        private static int RunUserBackupCommand(BackupCommandOptions options)
+        {
+            var installationPath = string.IsNullOrWhiteSpace(options.InstallationJsonPath)
+                ? BackupPaths.DefaultInstallationJson
+                : options.InstallationJsonPath;
+            var info = ReadInstallationBackupInfo(installationPath);
+            var sid = string.IsNullOrWhiteSpace(options.UserSid) ? CurrentUserSid() : options.UserSid!.Trim();
+            var backupDirectory = !string.IsNullOrWhiteSpace(options.BackupDirectory)
+                ? options.BackupDirectory!
+                : info.Backup.Directory ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(backupDirectory))
+            {
+                throw new InvalidOperationException("Каталог резервных копий не задан: укажите --backup-dir или настройте backup.directory в installation.json.");
+            }
+
+            var instance = options.Instance;
+            if (string.IsNullOrWhiteSpace(instance))
+            {
+                instance = LocalDbInstance.TryGetInstanceName(info.Master)
+                    ?? LocalDbInstance.NormalizeInstance(string.IsNullOrWhiteSpace(info.Instance) ? "MSSQLLocalDB" : info.Instance!);
+            }
+
+            var dataDir = options.DataDir;
+            if (string.IsNullOrWhiteSpace(dataDir))
+            {
+                var usersRoot = string.IsNullOrWhiteSpace(info.DataDirectory)
+                    ? Path.Combine(BackupPaths.DefaultDataRoot, "Data", "Users")
+                    : Path.GetFullPath(Environment.ExpandEnvironmentVariables(info.DataDirectory!));
+                dataDir = Path.Combine(usersRoot, sid);
+            }
+
+            var keep = options.Keep ?? info.Backup.Keep;
+            if (keep is < 1 or > 3650)
+            {
+                throw new InvalidOperationException("Параметр --keep должен быть в диапазоне 1..3650.");
+            }
+
+            var dataRoot = BackupPaths.ResolveDataRoot(null, installationPath);
+            var serverConfigPath = string.IsNullOrWhiteSpace(options.ServerConfigPath)
+                ? BackupPaths.DefaultServerConfig
+                : options.ServerConfigPath!;
+            var request = new BackupRequest
+            {
+                Scope = BackupPaths.ScopeUser(sid),
+                Instance = instance!,
+                DataDirectory = dataDir!,
+                DataRoot = dataRoot,
+                BackupDirectory = BackupPaths.UserBackupDirectory(backupDirectory, sid),
+                Keep = keep,
+                IncludeSecrets = options.IncludeSecrets || info.Backup.IncludeSecrets,
+                IncludeLogs = options.IncludeLogs || info.Backup.IncludeLogs,
+                InstallationJsonPath = File.Exists(installationPath) ? installationPath : null,
+                ServerConfigPath = File.Exists(serverConfigPath) ? serverConfigPath : null,
+                LogsDirectory = Path.Combine(dataRoot, "logs"),
+                ProductVersion = HbProductInfo.VersionShort
+            };
+
+            var result = BackupService.Create(request, Console.WriteLine);
+            Console.WriteLine($"BACKUP OK: {result.Summary}");
+            return 0;
+        }
+
+        private static int RunServiceBackupCommand(BackupCommandOptions options)
+        {
+            var installationPath = string.IsNullOrWhiteSpace(options.InstallationJsonPath)
+                ? BackupPaths.DefaultInstallationJson
+                : options.InstallationJsonPath;
+            var info = ReadInstallationBackupInfo(installationPath);
+            var serverConfigPath = string.IsNullOrWhiteSpace(options.ServerConfigPath)
+                ? BackupPaths.DefaultServerConfig
+                : options.ServerConfigPath!;
+            var server = ReadServerBackupInfo(serverConfigPath);
+            var backupDirectory = !string.IsNullOrWhiteSpace(options.BackupDirectory)
+                ? options.BackupDirectory!
+                : info.Backup.Directory ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(backupDirectory))
+            {
+                throw new InvalidOperationException("Каталог резервных копий не задан: укажите --backup-dir или настройте backup.directory в installation.json.");
+            }
+
+            var dataRoot = BackupPaths.ResolveDataRoot(null, installationPath);
+            var instance = options.Instance
+                ?? LocalDbInstance.TryGetInstanceName(server.SystemConnectionString)
+                ?? "HomeBuhServer";
+            var dataDir = !string.IsNullOrWhiteSpace(options.DataDir)
+                ? options.DataDir!
+                : !string.IsNullOrWhiteSpace(server.DataDirectory)
+                    ? server.DataDirectory!
+                    : Path.Combine(dataRoot, "Data", "Service");
+            var keep = options.Keep ?? info.Backup.Keep;
+            if (keep is < 1 or > 3650)
+            {
+                throw new InvalidOperationException("Параметр --keep должен быть в диапазоне 1..3650.");
+            }
+
+            var request = new BackupRequest
+            {
+                Scope = BackupPaths.ScopeService,
+                Instance = instance,
+                DataDirectory = dataDir,
+                DataRoot = dataRoot,
+                BackupDirectory = backupDirectory,
+                Keep = keep,
+                IncludeSecrets = options.IncludeSecrets || info.Backup.IncludeSecrets,
+                IncludeLogs = options.IncludeLogs || info.Backup.IncludeLogs,
+                InstallationJsonPath = File.Exists(installationPath) ? installationPath : null,
+                ServerConfigPath = File.Exists(serverConfigPath) ? serverConfigPath : null,
+                LogsDirectory = !string.IsNullOrWhiteSpace(server.LogDirectory) ? server.LogDirectory! : Path.Combine(dataRoot, "logs"),
+                StagingRoot = Path.Combine(dataRoot, "Temp"),
+                ProductVersion = HbProductInfo.VersionShort
+            };
+
+            var tempDir = Path.Combine(dataRoot, "Temp");
+            EnsureServiceTempDirectory(tempDir);
+            var configPath = Path.Combine(tempDir, "backup.json");
+            var statusPath = Path.Combine(tempDir, "backup-status.json");
+            WriteJson(configPath, JsonSerializer.SerializeToNode(request, Json)!);
+            TryDelete(statusPath);
+            var code = RunOneShotService("HomeBuhBackup", "service-backup", configPath, statusPath, tempDir, "SERVICE BACKUP", TimeSpan.FromMinutes(60));
+            if (code == 0)
+            {
+                Console.WriteLine("BACKUP OK: scope=service");
+            }
+
+            return code;
+        }
+
+        private static int RunUserRestoreCommand(RestoreCommandOptions options)
+        {
+            if (string.IsNullOrWhiteSpace(options.ArchivePath))
+            {
+                throw new InvalidOperationException("Не задан путь к архиву резервной копии (--archive).");
+            }
+
+            var installationPath = string.IsNullOrWhiteSpace(options.InstallationJsonPath)
+                ? BackupPaths.DefaultInstallationJson
+                : options.InstallationJsonPath;
+            if (Process.GetProcessesByName("HB.Client.Tree").Length > 0)
+            {
+                throw new InvalidOperationException("Закройте настольный клиент HB перед восстановлением.");
+            }
+
+            var info = ReadInstallationBackupInfo(installationPath);
+            var sid = string.IsNullOrWhiteSpace(options.UserSid) ? CurrentUserSid() : options.UserSid!.Trim();
+            var instance = options.Instance;
+            if (string.IsNullOrWhiteSpace(instance))
+            {
+                instance = LocalDbInstance.TryGetInstanceName(info.Master)
+                    ?? LocalDbInstance.NormalizeInstance(string.IsNullOrWhiteSpace(info.Instance) ? "MSSQLLocalDB" : info.Instance!);
+            }
+
+            var dataDir = options.DataDir;
+            if (string.IsNullOrWhiteSpace(dataDir))
+            {
+                var usersRoot = string.IsNullOrWhiteSpace(info.DataDirectory)
+                    ? Path.Combine(BackupPaths.DefaultDataRoot, "Data", "Users")
+                    : Path.GetFullPath(Environment.ExpandEnvironmentVariables(info.DataDirectory!));
+                dataDir = Path.Combine(usersRoot, sid);
+            }
+
+            var dataRoot = BackupPaths.ResolveDataRoot(null, installationPath);
+            var request = new RestoreRequest
+            {
+                ArchivePath = Path.GetFullPath(options.ArchivePath),
+                Scope = BackupPaths.ScopeUser(sid),
+                Instance = instance!,
+                DataDirectory = dataDir!,
+                DataRoot = dataRoot,
+                InstallationJsonPath = File.Exists(installationPath) ? installationPath : null,
+                SafetyBackupDirectory = string.IsNullOrWhiteSpace(info.Backup.Directory)
+                    ? null
+                    : BackupPaths.UserBackupDirectory(info.Backup.Directory!, sid),
+                NoSafetyBackup = options.NoSafetyBackup,
+                RestoreInstallationJson = false,
+                IncludeSecrets = options.IncludeSecrets,
+                ProductVersion = HbProductInfo.VersionShort
+            };
+
+            var result = RestoreService.Restore(request, Console.WriteLine);
+            Console.WriteLine($"RESTORE OK: {result.Summary}");
+            return 0;
+        }
+
+        private static int RunServiceRestoreCommand(RestoreCommandOptions options)
+        {
+            if (string.IsNullOrWhiteSpace(options.ArchivePath))
+            {
+                throw new InvalidOperationException("Не задан путь к архиву резервной копии (--archive).");
+            }
+
+            var installationPath = string.IsNullOrWhiteSpace(options.InstallationJsonPath)
+                ? BackupPaths.DefaultInstallationJson
+                : options.InstallationJsonPath;
+            var info = ReadInstallationBackupInfo(installationPath);
+            var serverConfigPath = string.IsNullOrWhiteSpace(options.ServerConfigPath)
+                ? BackupPaths.DefaultServerConfig
+                : options.ServerConfigPath!;
+            var server = ReadServerBackupInfo(serverConfigPath);
+            var dataRoot = BackupPaths.ResolveDataRoot(null, installationPath);
+            var instance = options.Instance
+                ?? LocalDbInstance.TryGetInstanceName(server.SystemConnectionString)
+                ?? "HomeBuhServer";
+            var dataDir = !string.IsNullOrWhiteSpace(options.DataDir)
+                ? options.DataDir!
+                : !string.IsNullOrWhiteSpace(server.DataDirectory)
+                    ? server.DataDirectory!
+                    : Path.Combine(dataRoot, "Data", "Service");
+
+            var tempDir = Path.Combine(dataRoot, "Temp");
+            EnsureServiceTempDirectory(tempDir);
+            var archiveCopy = Path.Combine(tempDir, "restore-archive-" + Guid.NewGuid().ToString("N") + ".zip");
+            File.Copy(Path.GetFullPath(options.ArchivePath), archiveCopy, overwrite: true);
+
+            var request = new RestoreRequest
+            {
+                ArchivePath = archiveCopy,
+                Scope = BackupPaths.ScopeService,
+                Instance = instance,
+                DataDirectory = dataDir,
+                DataRoot = dataRoot,
+                InstallationJsonPath = File.Exists(installationPath) ? installationPath : null,
+                ServerConfigPath = File.Exists(serverConfigPath) ? serverConfigPath : null,
+                LogsDirectory = !string.IsNullOrWhiteSpace(server.LogDirectory) ? server.LogDirectory! : Path.Combine(dataRoot, "logs"),
+                SafetyBackupDirectory = string.IsNullOrWhiteSpace(info.Backup.Directory) ? null : info.Backup.Directory,
+                NoSafetyBackup = options.NoSafetyBackup,
+                RestoreInstallationJson = false,
+                IncludeSecrets = options.IncludeSecrets,
+                StagingRoot = tempDir,
+                ProductVersion = HbProductInfo.VersionShort
+            };
+
+            var configPath = Path.Combine(tempDir, "restore.json");
+            var statusPath = Path.Combine(tempDir, "restore-status.json");
+            WriteJson(configPath, JsonSerializer.SerializeToNode(request, Json)!);
+            TryDelete(statusPath);
+
+            using var service = TryOpenService("HBSvc", out var serviceInstalled);
+            var serviceWasRunning = serviceInstalled && service is not null && IsRunningState(service.Status);
+            try
+            {
+                if (serviceInstalled && service is not null)
+                {
+                    StopWindowsService(service);
+                }
+
+                var code = RunOneShotService("HomeBuhRestore", "service-restore", configPath, statusPath, tempDir, "SERVICE RESTORE", TimeSpan.FromMinutes(60));
+                if (code == 0)
+                {
+                    try
+                    {
+                        var previous = RestoreService.RestoreInstallationJson(Path.GetFullPath(options.ArchivePath), installationPath);
+                        Console.WriteLine(previous is null
+                            ? "RESTORE OK: scope=service"
+                            : $"RESTORE OK: scope=service, installation={installationPath}, previous={previous}");
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.Error.WriteLine("RESTORE FAIL: не удалось восстановить installation.json: " + ex.Message);
+                        code = 1;
+                    }
+                }
+
+                return code;
+            }
+            finally
+            {
+                TryDelete(archiveCopy);
+                if (serviceWasRunning && service is not null)
+                {
+                    StartWindowsService(service);
+                }
+            }
+        }
+
+        public static (bool Success, string Message) RunServiceBackupCatching(BackupRequest request)
+        {
+            try
+            {
+                var result = BackupService.Create(request);
+                return (true, result.Summary);
+            }
+            catch (Exception ex)
+            {
+                return (false, ex.Message);
+            }
+        }
+
+        public static (bool Success, string Message) RunServiceRestoreCatching(RestoreRequest request)
+        {
+            try
+            {
+                var result = RestoreService.Restore(request);
+                return (true, result.Summary);
+            }
+            catch (Exception ex)
+            {
+                return (false, ex.Message);
+            }
+        }
+
+        public static BackupRequest ReadBackupRequest(string path)
+        {
+            var request = JsonSerializer.Deserialize<BackupRequest>(File.ReadAllText(path), Json) ?? new BackupRequest();
+            if (string.IsNullOrWhiteSpace(request.Instance))
+            {
+                throw new InvalidOperationException("В backup.json не задан Instance.");
+            }
+
+            if (string.IsNullOrWhiteSpace(request.BackupDirectory))
+            {
+                throw new InvalidOperationException("В backup.json не задан BackupDirectory.");
+            }
+
+            return request;
+        }
+
+        public static RestoreRequest ReadRestoreRequest(string path)
+        {
+            var request = JsonSerializer.Deserialize<RestoreRequest>(File.ReadAllText(path), Json) ?? new RestoreRequest();
+            if (string.IsNullOrWhiteSpace(request.ArchivePath))
+            {
+                throw new InvalidOperationException("В restore.json не задан ArchivePath.");
+            }
+
+            return request;
+        }
+
+        private static void PrepareBackupDirectoryAcl(string directory)
+        {
+            try
+            {
+                Directory.CreateDirectory(directory);
+                var usersDirectory = Path.Combine(directory, BackupPaths.UsersSubdirectoryName);
+                Directory.CreateDirectory(usersDirectory);
+                var currentSid = CurrentUserSid();
+                var ownerPrincipal = currentSid.StartsWith("S-", StringComparison.OrdinalIgnoreCase) ? "*" + currentSid : currentSid;
+                var ownerGrant = ownerPrincipal + ":(OI)(CI)F";
+
+                RunIcacls(directory, "/inheritance:r");
+                Grant(directory,
+                    ownerGrant,
+                    "*S-1-5-32-544:(OI)(CI)F",
+                    "*S-1-5-18:(OI)(CI)F",
+                    "*S-1-5-20:(OI)(CI)M",
+                    "*S-1-5-32-545:(X)");
+
+                RunIcacls(usersDirectory, "/inheritance:r");
+                Grant(usersDirectory,
+                    ownerGrant,
+                    "*S-1-5-32-544:(OI)(CI)F",
+                    "*S-1-5-18:(OI)(CI)F",
+                    "*S-1-3-0:(OI)(CI)F",
+                    "*S-1-5-32-545:(RX,AD)");
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Не удалось настроить права на каталог резервных копий: " + ex.Message, ex);
+            }
+        }
+
+        private static void EnsureServiceTempDirectory(string tempDir)
+        {
+            Directory.CreateDirectory(tempDir);
+            RunIcacls(tempDir, "/inheritance:r");
+            Grant(tempDir, "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "*S-1-5-20:(OI)(CI)M");
+        }
+
+        private static ServiceController? TryOpenService(string name, out bool installed)
+        {
+            var controller = new ServiceController(name);
+            try
+            {
+                _ = controller.Status;
+                installed = true;
+                return controller;
+            }
+            catch
+            {
+                controller.Dispose();
+                installed = false;
+                return null;
+            }
+        }
+
+        private static bool IsRunningState(ServiceControllerStatus status)
+            => status is ServiceControllerStatus.Running or ServiceControllerStatus.StartPending or ServiceControllerStatus.PausePending;
+
+        private static void StopWindowsService(ServiceController service)
+        {
+            try
+            {
+                if (IsRunningState(service.Status))
+                {
+                    service.Stop();
+                    service.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(30));
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Не удалось остановить службу " + service.ServiceName + ": " + ex.Message, ex);
+            }
+        }
+
+        private static void StartWindowsService(ServiceController service)
+        {
+            try
+            {
+                service.Refresh();
+                if (service.Status == ServiceControllerStatus.Stopped)
+                {
+                    service.Start();
+                    service.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(30));
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("Restore warning: не удалось запустить службу " + service.ServiceName + ": " + ex.Message);
+            }
+        }
+
+        private sealed class InstallationBackupInfo
+        {
+            public string? Instance { get; set; }
+            public string? Master { get; set; }
+            public string? DataDirectory { get; set; }
+            public BackupSettings Backup { get; set; } = new();
+        }
+
+        private sealed class InstallationDto
+        {
+            public InstallationDatabaseDto? Database { get; set; }
+            public BackupSettings? Backup { get; set; }
+        }
+
+        private sealed class InstallationDatabaseDto
+        {
+            public string? Instance { get; set; }
+            public string? Master { get; set; }
+            public string? DataDirectory { get; set; }
+        }
+
+        private sealed class ServerBackupInfo
+        {
+            public string? SystemConnectionString { get; set; }
+            public string? DataDirectory { get; set; }
+            public string? LogDirectory { get; set; }
+        }
+
+        private static InstallationBackupInfo ReadInstallationBackupInfo(string installationJsonPath)
+        {
+            var info = new InstallationBackupInfo();
+            try
+            {
+                if (File.Exists(installationJsonPath))
+                {
+                    var dto = JsonSerializer.Deserialize<InstallationDto>(File.ReadAllText(installationJsonPath), Json);
+                    if (dto is not null)
+                    {
+                        info.Instance = dto.Database?.Instance;
+                        info.Master = dto.Database?.Master;
+                        info.DataDirectory = dto.Database?.DataDirectory;
+                        info.Backup = dto.Backup ?? new BackupSettings();
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            info.Backup.Normalize();
+            return info;
+        }
+
+        private static ServerBackupInfo ReadServerBackupInfo(string serverConfigPath)
+        {
+            try
+            {
+                if (File.Exists(serverConfigPath))
+                {
+                    return JsonSerializer.Deserialize<ServerBackupInfo>(File.ReadAllText(serverConfigPath), Json) ?? new ServerBackupInfo();
+                }
+            }
+            catch
+            {
+            }
+
+            return new ServerBackupInfo();
+        }
+
+        private static string? TryGetString(JsonNode? node)
+        {
+            try
+            {
+                return node?.GetValue<string>();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static bool? TryGetBool(JsonNode? node)
+        {
+            try
+            {
+                return node?.GetValue<bool>();
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private static void WriteJson(string path, JsonNode node)

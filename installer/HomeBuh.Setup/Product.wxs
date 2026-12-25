@@ -24,6 +24,9 @@
     <Property Id="ADMIN_USER" Value="admin" />
     <Property Id="ADMIN_PASSWORD" Secure="yes" />
     <Property Id="INSTALL_CLIENT" Value="1" />
+    <Property Id="BACKUP_DIR" Secure="yes" />
+    <Property Id="BACKUP_TIME" Value="02:00" Secure="yes" />
+    <Property Id="BACKUP_KEEP" Value="14" Secure="yes" />
     <Property Id="REMOVE_DATA" Value="0" />
     <Property Id="PARAMS_OK" Value="0" />
     <Property Id="DISABLEADVTSHORTCUTS" Value="1" />
@@ -165,6 +168,12 @@
                   Execute="deferred"
                   Impersonate="no"
                   Return="ignore" />
+    <CustomAction Id="ConfigureBackup"
+                  FileRef="SetupExe"
+                  ExeCommand="configure-backup --installation-json &quot;[HBDATAROOT]installation.json&quot; --server-config &quot;[INSTALLDIR]Server\appsettings.Production.json&quot; --backup-dir &quot;[BACKUP_DIR]&quot; --daily-time &quot;[BACKUP_TIME]&quot; --keep &quot;[BACKUP_KEEP]&quot; --preserve-existing"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
 
     <InstallExecuteSequence>
       <Custom Action="PrepareDirs" After="InstallFiles" Condition="NOT (REMOVE = &quot;ALL&quot;)" />
@@ -176,6 +185,7 @@
       <Custom Action="AddWebFirewallRule" After="AddFirewallRule" Condition="NOT (REMOVE = &quot;ALL&quot;) AND &amp;WebUI = 3" />
       <Custom Action="InitUserDb" After="AddWebFirewallRule" Condition="NOT (REMOVE = &quot;ALL&quot;) AND &amp;Client = 3 AND TRANSPORT = &quot;inproc&quot; AND ADMIN_PASSWORD &lt;&gt; &quot;&quot;" />
       <Custom Action="DeployWeb" After="InitUserDb" Condition="NOT (REMOVE = &quot;ALL&quot;) AND &amp;WebUI = 3" />
+      <Custom Action="ConfigureBackup" After="DeployWeb" Condition="NOT (REMOVE = &quot;ALL&quot;) AND BACKUP_DIR &lt;&gt; &quot;&quot;" />
       <Custom Action="CleanupData" Before="RemoveFiles" Condition="REMOVE = &quot;ALL&quot; AND REMOVE_DATA = &quot;1&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="RemoveFirewallRule" After="CleanupData" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="CleanupFiles" After="RemoveFirewallRule" Condition="REMOVE = &quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
@@ -214,7 +224,14 @@
         <Control Id="AdminPasswordLabel" Type="Text" X="245" Y="182" Width="55" Height="12" Text="Пароль:" />
         <Control Id="AdminPasswordEdit" Type="Edit" X="305" Y="178" Width="110" Height="16" Property="ADMIN_PASSWORD" Password="yes" />
 
-        <Control Id="HintText" Type="Text" X="20" Y="210" Width="395" Height="48" Text="Сервер слушает 0.0.0.0 и доступен с внешних адресов (API и Web UI); правило брандмауэра добавляется автоматически. Хост — адрес сервера для клиентов и Web UI. In-proc клиент и служба сервера используют раздельные БД. Для Web UI требуется установленный Docker. Пароль администратора не пустой." />
+        <Control Id="BackupDirLabel" Type="Text" X="20" Y="200" Width="170" Height="12" Text="Резервные копии (каталог, необязательно):" />
+        <Control Id="BackupDirEdit" Type="Edit" X="195" Y="196" Width="205" Height="16" Property="BACKUP_DIR" />
+        <Control Id="BackupTimeLabel" Type="Text" X="20" Y="218" Width="80" Height="12" Text="Время (ЧЧ:ММ):" />
+        <Control Id="BackupTimeEdit" Type="Edit" X="105" Y="214" Width="45" Height="16" Property="BACKUP_TIME" />
+        <Control Id="BackupKeepLabel" Type="Text" X="165" Y="218" Width="80" Height="12" Text="Хранить копий:" />
+        <Control Id="BackupKeepEdit" Type="Edit" X="250" Y="214" Width="35" Height="16" Property="BACKUP_KEEP" />
+
+        <Control Id="HintText" Type="Text" X="20" Y="236" Width="395" Height="34" Text="Сервер слушает 0.0.0.0; хост — адрес сервера для клиентов и Web UI; для Web UI нужен Docker. In-proc и служба используют раздельные БД. Каталог резервных копий — вне ProgramData (другой диск/сетевая папка); пусто — бэкап не настроен; время по умолчанию 02:00, хранить последние 14 архивов." />
 
         <Control Id="Next" Type="PushButton" X="300" Y="278" Width="60" Height="17" Default="yes" Text="Установить">
           <Publish Event="AddLocal" Value="Client" Condition="INSTALL_CLIENT = 1" />
