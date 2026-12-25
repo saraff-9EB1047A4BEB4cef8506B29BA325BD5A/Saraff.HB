@@ -63,8 +63,9 @@ namespace HB.Client.Tree
             var serverUrl = effective.ServerUrl;
 
             var settingsService = new UiSettingsService();
+            var uiSettings = settingsService.Load();
             var languageOverridden = TryParseLanguage(langArg, out var overrideLanguage);
-            var languagePreference = languageOverridden ? overrideLanguage : settingsService.Load().Language;
+            var languagePreference = languageOverridden ? overrideLanguage : uiSettings.Language;
             HbLocalization.Apply(languagePreference);
 
             var systemCs = "Server=(localdb)\\MSSQLLocalDB;Database=" + systemDb + ";Integrated Security=true;TrustServerCertificate=true";
@@ -100,7 +101,7 @@ namespace HB.Client.Tree
             }
 
             var themeOverridden = TryParseTheme(themeArg, out var overrideTheme);
-            var themePreference = themeOverridden ? overrideTheme : settingsService.Load().Theme;
+            var themePreference = themeOverridden ? overrideTheme : uiSettings.Theme;
 
             if (!args.Contains("--demo") && !args.Contains("--selftest") && !args.Contains("--currency"))
             {
@@ -110,9 +111,16 @@ namespace HB.Client.Tree
             ApplicationConfiguration.Initialize();
             HbThemeManager.Apply(themePreference);
 
-            using var loginForm = new TreeLoginForm(factory, user, args.Contains("--demo") ? password : "");
+            var loginUser = string.IsNullOrWhiteSpace(uiSettings.LastUser) ? user : uiSettings.LastUser;
+            using var loginForm = new TreeLoginForm(factory, loginUser, args.Contains("--demo") ? password : "");
             if (loginForm.ShowDialog() == DialogResult.OK && loginForm.Login is { } loginInfo)
             {
+                var enteredUser = loginForm.UserName.Trim();
+                if (enteredUser.Length > 0)
+                {
+                    settingsService.Update(settings => settings.LastUser = enteredUser);
+                }
+
                 using var main = new TreeMainForm(
                     new HbTreeContext(factory, loginForm.UserName, loginForm.Password, loginInfo),
                     themePreference,

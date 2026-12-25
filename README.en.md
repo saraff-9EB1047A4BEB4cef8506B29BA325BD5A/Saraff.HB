@@ -41,7 +41,6 @@ This is a from-scratch 3.0 rewrite (evolution of the legacy "HomeBuh 2.0" soluti
 | `src/HB.Bootstrap` | Composition root, IoC container (`Saraff.IoC`), sessions |
 | `src/HB.Server` | ASP.NET Core Minimal API, Windows Service, JWT, CORS, localization |
 | `src/HB.Client.Tree` | Main WinForms client (tree, docking, themes) |
-| `src/HB.Client` | Early WinForms client (kept in the solution) |
 | `src/HB.Setup` | Setup/configuration utility (`init`, `configure`, `verify`, …) |
 | `src/HB.Import` | Legacy MS Access (`.mdb`) ETL |
 | `src/HB.Web` | React/TypeScript web client (separate Node/Docker project) |

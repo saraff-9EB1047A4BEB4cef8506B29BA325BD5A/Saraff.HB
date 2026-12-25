@@ -7,5 +7,7 @@ namespace HB.Client.Tree.Theming
         public HbThemePreference Theme { get; set; } = HbThemePreference.System;
 
         public HbLanguage Language { get; set; } = HbLanguage.System;
+
+        public string LastUser { get; set; } = string.Empty;
     }
 }

@@ -41,7 +41,6 @@
 | `src/HB.Bootstrap` | Composition root, IoC-контейнер (`Saraff.IoC`), сессии |
 | `src/HB.Server` | ASP.NET Core Minimal API, Windows Service, JWT, CORS, локализация |
 | `src/HB.Client.Tree` | Основной WinForms-клиент (дерево, докинг, темы) |
-| `src/HB.Client` | Ранний WinForms-клиент (оставлен в решении) |
 | `src/HB.Setup` | Утилита настройки/инициализации установки (`init`, `configure`, `verify`, …) |
 | `src/HB.Import` | ETL из legacy MS Access (`.mdb`) |
 | `src/HB.Web` | Веб-клиент React/TypeScript (отдельный Node/Docker-проект) |

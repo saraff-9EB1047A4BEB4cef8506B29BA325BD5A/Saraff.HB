@@ -175,7 +175,7 @@ balance(валюта) = Σ(кредит валютных счетов этой �
 
 - **ADR-0003.** Greenfield-strangler; legacy не модифицируется. Политика TFM:
   - `HB.Contracts`, `HB.Abstracts`, `HB.Localization` — `netstandard2.0`;
-  - `HB.Domain`, `HB.Application`, `HB.Infrastructure.*`, `HB.Bootstrap`, тесты — `net8.0`; `HB.Client` — `net8.0-windows`, `HB.Client.Tree` — `net10.0-windows` (ADR-0025);
+  - `HB.Domain`, `HB.Application`, `HB.Infrastructure.*`, `HB.Bootstrap`, тесты — `net8.0`; `HB.Client.Tree` — `net10.0-windows` (ADR-0025);
   - исполняемые/тестовые проекты — `<RollForward>Major</RollForward>` (на машине только рантайм .NET 10);
   - дата в домене/контрактах — `DateTime` (совместимость с netstandard2.0).
 - **Перехват Saraff.IoC (ADR-0029)**: пакет обновлён до 2.0.0, `IListener`/`[ProxyRequired]` работает; `HbListener` проверяет `[HbRequiresRole]` в сессионном контейнере и разворачивает `TargetInvocationException`. Проксированы сервисы Application и `IHbAdminService`; HTTP-гейт `role: root`, явные транзакции `IUnitOfWork` и синхронизация сохраняются (ADR-0003 в части отказа от перехвата уточнён).
@@ -217,7 +217,6 @@ graph TD
     Remote["HB.Infrastructure.Remote<br/>(HTTP-клиент)"]
     Bootstrap["HB.Bootstrap<br/>(DI, сессии, composition root)"]
     Server["HB.Server<br/>(ASP.NET Core Minimal API)"]
-    Client["HB.Client (WinForms)"]
     Tree["HB.Client.Tree (WinForms дерево)"]
     Import["HB.Import (ETL)"]
 
@@ -239,7 +238,6 @@ graph TD
     Bootstrap --> Contracts
     Server --> Bootstrap
     Server --> Application
-    Client --> Bootstrap
     Tree --> Bootstrap
     Tree --> Application
     Tree --> Data
@@ -366,9 +364,8 @@ JWT-аутентификация (`JwtOptions`, `JwtTokenService`), эндпои
 
 Табличное пространство передаётся заголовком `X-Hb-Tablespace` (обязателен один непустой заголовок, иначе `400`; недоступное/несуществующее ТП — `403`); сервер открывает `OpenTrusted`-сессию под именем из JWT и с каноническим именем ТП. `Jwt:Key` обязателен (минимум 32 байта; env `Jwt__Key`, user-secrets `homebuh-server` или аргументы), access-токен живёт 15 минут, refresh — 7 дней; `OnTokenValidated` перечитывает пользователя и роли из БД и сверяет `stamp` по `PasswordHash`, поэтому смена/сброс пароля, удаление пользователя и изменение членства действуют сразу; `/api/admin/*` закрыт политикой `root` (`RequireRole("root")`).
 
-### 4.11 `HB.Client` (`net8.0-windows`) и `HB.Client.Tree` (`net10.0-windows`, WinForms)
+### 4.11 `HB.Client.Tree` (`net10.0-windows`, WinForms)
 
-- `HB.Client` — первый срез WinForms-клиента (`Program`, `LoginForm`, `MainForm`, `DemoSeeder`).
 - `HB.Client.Tree` — дерево-клиент (ADR-0010/0013/0024/0025), продуктовая версия — **3.0** (ADR-0022): модель узлов, команды, контекстные меню, докинг на `Saraff.DockPanelSuite` 4.0.0 (`DockPanel` + `TreeDockContent`), светлая/тёмная/системная тема, демо-сидер и headless `--selftest`/`--currency`. Заголовки окон и метаданные сборки берутся из `HbProductInfo` (`HB.Bootstrap`).
 
 Основные элементы `HB.Client.Tree`:
@@ -576,12 +573,12 @@ reports=5, olap=7, balances=1, activeBase=BYN,
 admin: users=1, groups=1, tablespaces=1, acl=0, isRoot=True (transport=inproc)
 ```
 
-Состав решения `HB.Migration.sln` (22 проекта; `HB.Web` — отдельный Node-проект вне решения):
+Состав решения `Saraff.HB.sln` (21 проект; `HB.Web` — отдельный Node-проект вне решения):
 
 ```
 src/HB.Contracts, src/HB.Abstracts, src/HB.Localization, src/HB.Domain, src/HB.Application,
 src/HB.Infrastructure.Data, src/HB.Infrastructure.Reports, src/HB.Infrastructure.Currency,
-src/HB.Infrastructure.Remote, src/HB.Bootstrap, src/HB.Backup, src/HB.Server, src/HB.Client,
+src/HB.Infrastructure.Remote, src/HB.Bootstrap, src/HB.Backup, src/HB.Server,
 src/HB.Client.Tree, src/HB.Import, src/HB.Setup,
 tests/HB.Infrastructure.Data.Tests, tests/HB.Localization.Tests, tests/HB.Bootstrap.Tests,
 tests/HB.Server.Tests, tests/HB.Client.Tree.Tests, tests/HB.Setup.Tests
@@ -596,7 +593,7 @@ tests/HB.Server.Tests, tests/HB.Client.Tree.Tests, tests/HB.Setup.Tests
 ## 8. Ограничения и дальнейшие шаги
 
 - Ручные GUI-проверки (форма расхода, контекстные меню, узел «Базовая валюта», докинг) автоматически не покрываются `--selftest`.
-- Тёмная тема `HB.Client.Tree` (ADR-0025): стандартный `MessageBox` остаётся системным; в режиме «Как в системе» смена темы ОС применяется при следующем запуске/переключении; `HB.Client` и legacy остаются светлыми.
+- Тёмная тема `HB.Client.Tree` (ADR-0025): стандартный `MessageBox` остаётся системным; в режиме «Как в системе» смена темы ОС применяется при следующем запуске/переключении; legacy остаётся светлым.
 - HTTP-адаптер: серверные изменения не push-уведомляют клиент — обновление по команде/опросу (отдельный этап).
 - ACL (ADR-0026): модель grant-only (`Permissions != 0`, без `deny`/уровней прав); импорт `SYSACL` из Access не выполняется; новые ограничения `dbo.Acl` не мигрируются в существующие системные БД автоматически.
 - Членство в группах (ADR-0027): управление доступно в админ-ветке (локально и по HTTP), циклы запрещены; массового редактирования состава нет; новый `UNIQUE (GroupId, SubjectId)` не мигрируется в существующие системные БД автоматически.
@@ -605,7 +602,7 @@ tests/HB.Server.Tests, tests/HB.Client.Tree.Tests, tests/HB.Setup.Tests
 - Смена собственного пароля (ADR-0033, уточнено ADR-0034): проверяется только непустота нового пароля; смена/сброс пароля инвалидирует ранее выданные access- и refresh-токены благодаря `stamp`, текущий HTTP-клиент получает новую пару токенов; уже открытые сессии `inproc` продолжают работать, а для новых табличных пространств `HbTreeContext` использует обновлённый пароль.
 - JWT (ADR-0034): `Jwt:Key` теперь обязателен для запуска `HB.Server`; отдельного отзыва refresh-токенов/логаута нет (только через смену пароля/удаление пользователя/смену ключа); перепроверка пользователя и ролей выполняется по БД на каждом HTTP-запросе.
 - «Табличное пространство» = отдельная БД на LocalDB; серверный хостинг для многопользовательского режима — предмет дальнейших этапов (Вариант B/C). Установщик (ADR-0037) разворачивает `HB.Server` службой Windows от `NETWORK SERVICE` с отдельным экземпляром LocalDB `HomeBuhServer`; in-proc клиент использует пользовательский `MSSQLLocalDB` и отдельную БД в `%ProgramData%\SARAFF\HB 3.0\Data\Users\<SID>`. Проверки Docker/LocalDB до копирования файлов в мастере не выполняются; отсутствие Docker оставляет файлы Web UI с предупреждением (`Web\start-web.cmd`), отсутствие LocalDB приводит к ошибке инициализации с откатом установки.
-- Локализация (ADR-0036): смена языка в `HB.Client.Tree`/`HB.Client` применяется после перезапуска (переключателя на форме входа нет, `--lang` — отладочный override); форматы чисел/дат следуют региональным настройкам ОС, а не языку UI; пользовательские и демо-данные не переводятся; английский саттелит `en/HB.Localization.resources.dll` должен попадать в публикацию. В `HB.Web` (ADR-0035) язык переключается мгновенно (i18next, `hb.lang`, переключатель на входе и в шапке), во всех запросах передаётся `Accept-Language`, серверные подписи отчётов/OLAP перезапрашиваются при смене языка.
+- Локализация (ADR-0036): смена языка в `HB.Client.Tree` применяется после перезапуска (переключателя на форме входа нет, `--lang` — отладочный override); форматы чисел/дат следуют региональным настройкам ОС, а не языку UI; пользовательские и демо-данные не переводятся; английский саттелит `en/HB.Localization.resources.dll` должен попадать в публикацию. В `HB.Web` (ADR-0035) язык переключается мгновенно (i18next, `hb.lang`, переключатель на входе и в шапке), во всех запросах передаётся `Accept-Language`, серверные подписи отчётов/OLAP перезапрашиваются при смене языка.
 - Веб-клиент `HB.Web` (ADR-0035): отдельный хостинг в Docker (nginx non-root, порт 8080); браузерный адрес API задаётся в рантайме `HB_API_BASE_URL` (попадает в `config.js` и CSP `connect-src`), origin фронтенда должен быть указан в `Cors:AllowedOrigins` у `HB.Server`; контейнеризация `HB.Server` не выполнялась; access-токен только в памяти, refresh — в `sessionStorage` (новая вкладка требует повторного входа), «Запомнить меня» и серверного logout нет; в форме расхода создаётся только новая статья в выбранной группе (группы/валюты — в разделе «Счета»), доходы выбирают существующие статьи; нет UI валютных провайдеров/новой базовой валюты, Excel-экспорта и серверного пейджинга; доменные `401` транзакций и `500` без `{ error }` в части админ-эндпоинтов обрабатываются как обычные ошибки; пути с `#` на Windows требуют запуска Vite/Vitest через `scripts/run-vite.mjs` (`subst` + `resolve.preserveSymlinks`).
 
 ---

@@ -48,6 +48,12 @@ namespace HB.Client.Tree.Theming
                             settings.Language = ParseEnum(language, HbLanguage.System);
                         }
 
+                        if (TryGetProperty(document.RootElement, "lastUser", out var lastUser)
+                            && lastUser.ValueKind == JsonValueKind.String)
+                        {
+                            settings.LastUser = lastUser.GetString()?.Trim() ?? string.Empty;
+                        }
+
                         return settings;
                     }
                 }
@@ -101,6 +107,13 @@ namespace HB.Client.Tree.Theming
             return Enum.IsDefined(typeof(T), parsed) ? parsed : fallback;
         }
 
+        public void Update(Action<UiSettings> update)
+        {
+            var settings = Load();
+            update(settings);
+            Save(settings);
+        }
+
         public void Save(UiSettings settings)
         {
             try
@@ -111,13 +124,14 @@ namespace HB.Client.Tree.Theming
                 var language = Enum.IsDefined(typeof(HbLanguage), settings.Language)
                     ? settings.Language
                     : HbLanguage.System;
+                var lastUser = settings.LastUser?.Trim() ?? string.Empty;
                 var dir = Path.GetDirectoryName(FilePath);
                 if (!string.IsNullOrEmpty(dir))
                 {
                     Directory.CreateDirectory(dir);
                 }
 
-                File.WriteAllText(FilePath, JsonSerializer.Serialize(new UiSettings { Theme = theme, Language = language }, Json));
+                File.WriteAllText(FilePath, JsonSerializer.Serialize(new UiSettings { Theme = theme, Language = language, LastUser = lastUser }, Json));
             }
             catch
             {

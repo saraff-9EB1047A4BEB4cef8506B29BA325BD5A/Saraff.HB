@@ -129,7 +129,11 @@ namespace HB.Client.Tree
 
             _preference = preference;
             HbThemeManager.Apply(preference);
-            _settings?.Save(new UiSettings { Theme = preference, Language = _language });
+            _settings?.Update(settings =>
+            {
+                settings.Theme = preference;
+                settings.Language = _language;
+            });
             RebuildDockWorkspace();
             UpdateThemeChecks();
             _menu.Invalidate(true);
@@ -147,7 +151,11 @@ namespace HB.Client.Tree
             _language = language;
             if (_settings is not null)
             {
-                _settings.Save(new UiSettings { Theme = _preference, Language = language });
+                _settings.Update(settings =>
+                {
+                    settings.Theme = _preference;
+                    settings.Language = language;
+                });
                 UpdateLanguageChecks();
                 _menu.Invalidate(true);
                 _menu.Refresh();
