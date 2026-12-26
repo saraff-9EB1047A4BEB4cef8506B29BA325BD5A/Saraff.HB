@@ -420,7 +420,7 @@ namespace HB.Client.Tree.Tests
                     form.Show();
                     System.Windows.Forms.Application.DoEvents();
 
-                    Assert.Equal("HomeBuh 3.0 — tree", form.Text);
+                    Assert.Equal("HomeBuh 3.0", form.Text);
                     using (new CultureScope("en-US"))
                     {
                         var root = new HB.Client.Tree.Nodes.RootNode { Context = context };

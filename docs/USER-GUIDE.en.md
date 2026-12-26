@@ -237,7 +237,7 @@ Fields of the "Add expense" form:
 | **Date** | Operation date |
 | **Expense category** | Expense group; "Create" adds a group, "Find…" searches expense categories by name |
 | **Expense name** | Expense item; "Create" adds an item, "Find…" opens item search by groups |
-| **Expenses** | Amount (up to 4 decimal places) |
+| **Expenses** | Amount (up to 4 decimal places) or a simple arithmetic expression: `123*2`, `12+56-5`, parentheses, division; supports `+`, `-`, `*`, `/` |
 | **Currency** | Operation currency; "Create" adds a currency (name and a three-letter code, e.g. `BYN`) |
 
 To edit or delete an operation: context menu on the operation → "Edit

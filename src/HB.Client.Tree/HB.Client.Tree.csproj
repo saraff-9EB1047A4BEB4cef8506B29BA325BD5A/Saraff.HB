@@ -6,7 +6,7 @@
     <RollForward>Major</RollForward>
     <RootNamespace>HB.Client.Tree</RootNamespace>
     <AssemblyName>HB.Client.Tree</AssemblyName>
-    <AssemblyTitle>Домашняя бухгалтерия HB — дерево</AssemblyTitle>
+    <AssemblyTitle>Домашняя бухгалтерия HB</AssemblyTitle>
     <ApplicationIcon>Resources\app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

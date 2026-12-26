@@ -91,7 +91,7 @@ namespace HB.Client.Tree.Tests
                     var restartedMenu = Assert.Single(restarted.Controls.OfType<MenuStrip>());
                     Assert.Equal("File", Assert.IsType<ToolStripMenuItem>(restartedMenu.Items[0]).Text);
                     Assert.Equal("View", Assert.IsType<ToolStripMenuItem>(restartedMenu.Items[1]).Text);
-                    Assert.Equal("HomeBuh 3.0 — tree", restarted.Text);
+                    Assert.Equal("HomeBuh 3.0", restarted.Text);
                     var restartedLanguageMenu = Assert.IsType<ToolStripMenuItem>(
                         Assert.IsType<ToolStripMenuItem>(restartedMenu.Items[1]).DropDownItems[1]);
                     Assert.Equal("Language", restartedLanguageMenu.Text);

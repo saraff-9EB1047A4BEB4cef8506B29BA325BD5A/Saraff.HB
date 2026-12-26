@@ -65,6 +65,7 @@ namespace HB.Client.Tree
         private readonly TextBox _type = new();
         private readonly ComboBox _article = new();
         private readonly Button _ok = new();
+        private bool _suppressFilterSync;
 
         public HbExpenseFindDialog(IReadOnlyList<Account> accounts)
         {
@@ -80,8 +81,15 @@ namespace HB.Client.Tree
             _entries.AddRange(articles.Select(a => new Entry(a, groups.GetValueOrDefault(a.ParentAccountId ?? 0, HbText.Get(HbKeys.Tree.Find.NoGroup)))));
 
             BuildLayout();
-            ApplyFilter(string.Empty);
+            PopulateArticles(_entries);
             HbComboBoxSearch.Attach(_article);
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            ActiveControl = _article;
+            _article.Focus();
         }
 
         public Account? SelectedArticle => (_article.SelectedItem as Entry)?.Article;
@@ -95,20 +103,28 @@ namespace HB.Client.Tree
             MinimizeBox = false;
             ClientSize = new Size(356, 160);
 
-            var filterLabel = new Label { Text = HbText.Get(HbKeys.Tree.Find.Filter), Left = 16, Top = 20, Width = 90, TextAlign = ContentAlignment.MiddleLeft };
+            var filterText = HbText.Get(HbKeys.Tree.Find.Filter);
+            var filterLabel = new Label { Text = filterText, Left = 16, Top = 20, Width = 90, TextAlign = ContentAlignment.MiddleLeft };
             _filter.Location = new Point(110, 17);
             _filter.Width = 230;
+            _filter.ReadOnly = true;
+            _filter.TabStop = false;
+            _filter.AccessibleName = filterText;
 
-            var typeLabel = new Label { Text = HbText.Get(HbKeys.Olap.Field.ExpenseCategory), Left = 8, Top = 52, Width = 100, TextAlign = ContentAlignment.MiddleLeft };
+            var typeText = HbText.Get(HbKeys.Olap.Field.ExpenseCategory);
+            var typeLabel = new Label { Text = typeText, Left = 8, Top = 52, Width = 100, TextAlign = ContentAlignment.MiddleLeft };
             _type.Location = new Point(110, 49);
             _type.Width = 230;
             _type.ReadOnly = true;
+            _type.TabStop = false;
+            _type.AccessibleName = typeText;
 
-            var articleLabel = new Label { Text = HbText.Get(HbKeys.Tree.Find.Article), Left = 16, Top = 84, Width = 90, TextAlign = ContentAlignment.MiddleLeft };
-            _article.DropDownStyle = ComboBoxStyle.DropDownList;
+            var articleText = HbText.Get(HbKeys.Tree.Find.Article);
+            var articleLabel = new Label { Text = articleText, Left = 16, Top = 84, Width = 90, TextAlign = ContentAlignment.MiddleLeft };
+            _article.DropDownStyle = ComboBoxStyle.DropDown;
             _article.Location = new Point(110, 81);
             _article.Width = 230;
-            _article.DisplayMember = nameof(Entry.Display);
+            _article.AccessibleName = articleText;
 
             _ok.Text = HbText.Get(HbKeys.Common.Ok);
             _ok.DialogResult = DialogResult.OK;
@@ -119,7 +135,13 @@ namespace HB.Client.Tree
 
             var cancel = new Button { Text = HbText.Get(HbKeys.Common.Cancel), DialogResult = DialogResult.Cancel, Left = 240, Top = 120, Width = 100 };
 
-            _filter.TextChanged += (_, _) => ApplyFilter(_filter.Text);
+            _article.TextChanged += (_, _) =>
+            {
+                if (!_suppressFilterSync)
+                {
+                    _filter.Text = _article.Text;
+                }
+            };
             _article.SelectedIndexChanged += (_, _) =>
             {
                 var entry = _article.SelectedItem as Entry;
@@ -140,21 +162,31 @@ namespace HB.Client.Tree
             Controls.Add(cancel);
         }
 
-        private void ApplyFilter(string filter)
+        private void PopulateArticles(IReadOnlyList<Entry> items)
         {
-            var term = filter.Trim();
-            var items = string.IsNullOrEmpty(term)
-                ? _entries
-                : _entries.Where(e => e.Display.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
-            _article.BeginUpdate();
+            _suppressFilterSync = true;
             try
             {
-                _article.Items.Clear();
-                _article.Items.AddRange(items.Cast<object>().ToArray());
+                _article.BeginUpdate();
+                try
+                {
+                    _article.Items.Clear();
+                    _article.Items.AddRange(items.Cast<object>().ToArray());
+                }
+                finally
+                {
+                    _article.EndUpdate();
+                }
+
+                _article.SelectedIndex = -1;
+                _article.Text = string.Empty;
+                _filter.Text = string.Empty;
+                _ok.Enabled = false;
+                _type.Text = string.Empty;
             }
             finally
             {
-                _article.EndUpdate();
+                _suppressFilterSync = false;
             }
         }
     }

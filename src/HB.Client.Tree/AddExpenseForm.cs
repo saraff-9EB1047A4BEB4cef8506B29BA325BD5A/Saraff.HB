@@ -90,7 +90,7 @@ namespace HB.Client.Tree
 
         public string ArticleName => _article.Text.Trim();
 
-        public decimal Amount => HbNumber.ParseAmountOrZero(_amount.Text);
+        public decimal Amount => HbNumber.TryEvaluateAmount(_amount.Text, out var amount) ? amount : 0m;
 
         public int SelectedCurrencyAccountId => _currency.SelectedIndex >= 0 ? _currencyAccounts[_currency.SelectedIndex].Id : 0;
 
@@ -214,6 +214,7 @@ namespace HB.Client.Tree
             _group.SelectedIndexChanged += (_, _) => { ReloadArticles(); UpdateButtons(); };
             _article.TextChanged += (_, _) => UpdateButtons();
             _amount.TextChanged += (_, _) => UpdateButtons();
+            _amount.Leave += (_, _) => NormalizeAmount();
             _currency.SelectedIndexChanged += (_, _) => UpdateButtons();
             KeyDown += (_, e) =>
             {
@@ -427,11 +428,27 @@ namespace HB.Client.Tree
             UpdateButtons();
         }
 
+        private void NormalizeAmount()
+        {
+            if (HbNumber.TryParseAmount(_amount.Text, out _))
+            {
+                return;
+            }
+
+            if (!HbNumber.TryEvaluateAmount(_amount.Text, out var amount))
+            {
+                return;
+            }
+
+            _amount.Text = HbNumber.FormatAmount(amount);
+            _amount.SelectionStart = _amount.Text.Length;
+        }
+
         private void UpdateButtons()
         {
             var valid = _group.SelectedIndex >= 0
                 && !string.IsNullOrWhiteSpace(_article.Text)
-                && HbNumber.TryParseAmount(_amount.Text, out _)
+                && HbNumber.TryEvaluateAmount(_amount.Text, out _)
                 && _currency.SelectedIndex >= 0;
             _ok.Enabled = valid;
             _more.Enabled = valid;

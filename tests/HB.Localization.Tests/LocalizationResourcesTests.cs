@@ -105,7 +105,7 @@ namespace HB.Localization.Tests
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ru-RU");
                 Assert.Equal("HomeBuh", HbText.Get(HbKeys.Product.Name));
                 var title = HbText.Format(HbKeys.Product.TreeTitle, HbText.Get(HbKeys.Product.Name), "3.0");
-                Assert.Equal("HomeBuh 3.0 — tree", title);
+                Assert.Equal("HomeBuh 3.0", title);
             }
             finally
             {

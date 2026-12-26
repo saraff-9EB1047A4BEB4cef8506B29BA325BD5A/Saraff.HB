@@ -35,7 +35,7 @@
     <value>Вход — {0} {1}</value>
   </data>
   <data name="Product.TreeTitle" xml:space="preserve">
-    <value>{0} {1} — дерево</value>
+    <value>{0} {1}</value>
   </data>
   <data name="Tree.Menu.File" xml:space="preserve">
     <value>Файл</value>

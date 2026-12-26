@@ -456,8 +456,8 @@ namespace HB.Client.Tree
                     foreach (var report in enOlapReports) report.Dispose();
                 }
 
-                Check(ruTitle == "Домашняя бухгалтерия HB " + HbProductInfo.VersionShort + " — дерево", "ru title");
-                Check(enTitle == "HomeBuh " + HbProductInfo.VersionShort + " — tree", "en title");
+                Check(ruTitle == "Домашняя бухгалтерия HB " + HbProductInfo.VersionShort, "ru title");
+                Check(enTitle == "HomeBuh " + HbProductInfo.VersionShort, "en title");
                 Check(ruError == "Счёт не найден.", "ru error");
                 Check(enError == "Account not found.", "en error");
                 Check(ruNodes.Length == enNodes.Length
