@@ -57,6 +57,8 @@ namespace HB.Client.Tree
             Controls.Add(_password);
             Controls.Add(ok);
             Controls.Add(cancel);
+            ActiveControl = _password;
+            Shown += (_, _) => _password.Focus();
         }
 
         private void OnOk(object? sender, EventArgs e)
