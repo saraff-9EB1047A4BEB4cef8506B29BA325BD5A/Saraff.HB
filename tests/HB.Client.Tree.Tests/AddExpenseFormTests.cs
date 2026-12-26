@@ -81,10 +81,60 @@ namespace HB.Client.Tree.Tests
             ParentAccountId = parentId
         };
 
+        [Fact]
+        public void AddExpenseForm_ShowsOnlyKindSubaccountsAndKeepsEditGroup()
+        {
+            RunSta(() =>
+            {
+                using var scope = new CultureScope("ru-RU");
+                var root = Account(1, "20", "расходы", AccountDomain.Expense, AccountKind.Group);
+                var food = Account(2, "20.10", "Food", AccountDomain.Expense, AccountKind.Group, parentId: root.Id);
+                var transport = Account(3, "20.20", "Transport", AccountDomain.Expense, AccountKind.Group, parentId: root.Id);
+                var hidden = Account(4, "20.30", ".Hidden", AccountDomain.Expense, AccountKind.Group, parentId: root.Id);
+                var legacy = Account(5, "G1", "Legacy", AccountDomain.Expense, AccountKind.Group);
+                var bread = Account(6, "20.10.1", "Bread", AccountDomain.Expense, parentId: food.Id);
+                var oldArticle = Account(7, "20.1", "Old", AccountDomain.Expense, parentId: root.Id);
+                var currency = Account(8, "2.1", "Dollar", AccountDomain.Currency, currencyCode: "BYN");
+                var accounts = new[] { root, food, transport, hidden, legacy, bread, oldArticle, currency };
+
+                using var form = new AddExpenseForm(accounts, new DateTime(2026, 12, 26), _ => null);
+                form.StartPosition = FormStartPosition.Manual;
+                form.Location = new Point(-3000, -3000);
+                form.ShowInTaskbar = false;
+                form.Show();
+                System.Windows.Forms.Application.DoEvents();
+
+                var groups = ByAccessible<ComboBox>(form, "Вид расхода");
+                Assert.Equal(new object[] { "Food", "Transport" }, groups.Items.Cast<object>().ToArray());
+                Assert.Equal(food.Id, form.SelectedGroupId);
+
+                var edit = new Transaction
+                {
+                    Id = 1,
+                    Date = new DateTime(2026, 12, 26),
+                    DebitAccountId = currency.Id,
+                    CreditAccountId = oldArticle.Id,
+                    Amount = 5m,
+                    Quantity = 1m
+                };
+                using var editForm = new AddExpenseForm(accounts, edit.Date, _ => null, edit);
+                editForm.StartPosition = FormStartPosition.Manual;
+                editForm.Location = new Point(-3000, -3000);
+                editForm.ShowInTaskbar = false;
+                editForm.Show();
+                System.Windows.Forms.Application.DoEvents();
+
+                var editGroups = ByAccessible<ComboBox>(editForm, "Вид расхода");
+                Assert.Equal(new object[] { "Food", "Transport", "расходы" }, editGroups.Items.Cast<object>().ToArray());
+                Assert.Equal(root.Id, editForm.SelectedGroupId);
+                Assert.Equal("Old", ByAccessible<ComboBox>(editForm, "Название расхода").Text);
+            });
+        }
+
         private static IReadOnlyList<Account> SampleAccounts()
         {
-            var group = Account(1, "10", "Food", AccountDomain.Expense, AccountKind.Group);
-            var article = Account(2, "10.1", "Bread", AccountDomain.Expense, parentId: 1);
+            var group = Account(1, "20.10", "Food", AccountDomain.Expense, AccountKind.Group);
+            var article = Account(2, "20.10.1", "Bread", AccountDomain.Expense, parentId: 1);
             var currency = Account(3, "2.1", "Dollar", AccountDomain.Currency, currencyCode: "BYN");
             return new[] { group, article, currency };
         }

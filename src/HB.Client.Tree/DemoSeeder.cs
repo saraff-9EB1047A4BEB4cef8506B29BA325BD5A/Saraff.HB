@@ -30,11 +30,12 @@ namespace HB.Client.Tree
                 return;
             }
 
-            int foodGroup = accounts.AddAccountAsync(new Account { Code = "20", Name = "Продукты", Kind = AccountKind.Group, Domain = AccountDomain.Expense }).GetAwaiter().GetResult();
-            int pasta = accounts.AddAccountAsync(new Account { Code = "20.1", Name = "Макароны", Kind = AccountKind.Article, Domain = AccountDomain.Expense, CurrencyCode = "BYN", ParentAccountId = foodGroup }).GetAwaiter().GetResult();
-            int milk = accounts.AddAccountAsync(new Account { Code = "20.2", Name = "Молоко", Kind = AccountKind.Article, Domain = AccountDomain.Expense, CurrencyCode = "BYN", ParentAccountId = foodGroup }).GetAwaiter().GetResult();
-            int transportGroup = accounts.AddAccountAsync(new Account { Code = "21", Name = "Транспорт", Kind = AccountKind.Group, Domain = AccountDomain.Expense }).GetAwaiter().GetResult();
-            int fuel = accounts.AddAccountAsync(new Account { Code = "21.1", Name = "Бензин", Kind = AccountKind.Article, Domain = AccountDomain.Expense, CurrencyCode = "BYN", ParentAccountId = transportGroup }).GetAwaiter().GetResult();
+            int expenseRoot = accounts.AddAccountAsync(new Account { Code = "20", Name = "расходы", Kind = AccountKind.Group, Domain = AccountDomain.Expense }).GetAwaiter().GetResult();
+            int foodGroup = accounts.AddAccountAsync(new Account { Code = "20.1", Name = "Продукты", Kind = AccountKind.Group, Domain = AccountDomain.Expense, ParentAccountId = expenseRoot }).GetAwaiter().GetResult();
+            int pasta = accounts.AddAccountAsync(new Account { Code = "20.1.1", Name = "Макароны", Kind = AccountKind.Article, Domain = AccountDomain.Expense, CurrencyCode = "BYN", ParentAccountId = foodGroup }).GetAwaiter().GetResult();
+            int milk = accounts.AddAccountAsync(new Account { Code = "20.1.2", Name = "Молоко", Kind = AccountKind.Article, Domain = AccountDomain.Expense, CurrencyCode = "BYN", ParentAccountId = foodGroup }).GetAwaiter().GetResult();
+            int transportGroup = accounts.AddAccountAsync(new Account { Code = "20.2", Name = "Транспорт", Kind = AccountKind.Group, Domain = AccountDomain.Expense, ParentAccountId = expenseRoot }).GetAwaiter().GetResult();
+            int fuel = accounts.AddAccountAsync(new Account { Code = "20.2.1", Name = "Бензин", Kind = AccountKind.Article, Domain = AccountDomain.Expense, CurrencyCode = "BYN", ParentAccountId = transportGroup }).GetAwaiter().GetResult();
 
             int salary = accounts.AddAccountAsync(new Account { Code = "10", Name = "Зарплата", Kind = AccountKind.Article, Domain = AccountDomain.Profit, CurrencyCode = "BYN" }).GetAwaiter().GetResult();
 

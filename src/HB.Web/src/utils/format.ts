@@ -1,6 +1,18 @@
 import dayjs, { type Dayjs } from 'dayjs';
 import { getFormatLocale } from '../i18n/language';
-import type { Account } from '../api/types';
+import { AccountDomain, AccountKind, type Account } from '../api/types';
+
+const EXPENSE_KIND_PREFIX = '20.';
+
+export function isExpenseKindCode(code: string | null | undefined): boolean {
+  return !!code && code.toLowerCase().startsWith(EXPENSE_KIND_PREFIX);
+}
+
+export function isExpenseKindGroup(account: Account): boolean {
+  return account.domain === AccountDomain.Expense
+    && account.kind === AccountKind.Group
+    && isExpenseKindCode(account.code);
+}
 
 export function toLocalDateTime(value: Dayjs): string {
   return value.format('YYYY-MM-DDTHH:mm:ss');

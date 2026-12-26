@@ -25,9 +25,11 @@ const defaultAccount = {
 };
 const accounts: Account[] = [
   { ...defaultAccount, id: 1, code: '1', name: 'Cash', domain: AccountDomain.Currency, currencyCode: 'USD' },
-  { ...defaultAccount, id: 2, code: '2', name: 'Food', domain: AccountDomain.Expense, kind: AccountKind.Group },
+  { ...defaultAccount, id: 2, code: '20.10', name: 'Food', domain: AccountDomain.Expense, kind: AccountKind.Group },
   { ...defaultAccount, id: 3, code: '3', name: 'Salary', domain: AccountDomain.Profit },
-  { ...defaultAccount, id: 4, code: '2.1', name: 'Groceries', domain: AccountDomain.Expense, parentAccountId: 2 },
+  { ...defaultAccount, id: 4, code: '20.10.1', name: 'Groceries', domain: AccountDomain.Expense, parentAccountId: 2 },
+  { ...defaultAccount, id: 5, code: '20', name: 'расходы', domain: AccountDomain.Expense, kind: AccountKind.Group },
+  { ...defaultAccount, id: 6, code: 'G1', name: 'Legacy', domain: AccountDomain.Expense, kind: AccountKind.Group },
 ];
 const initialDate = '2026-03-19';
 
@@ -153,5 +155,34 @@ describe('ledger entry modals', () => {
     expect(api.updateTransaction).toHaveBeenCalledTimes(1);
     expect(api.updateTransaction).toHaveBeenCalledWith(editing);
     expect(api.createTransaction).not.toHaveBeenCalled();
+  });
+
+  it('lists only 20.xx expense categories in the expense form', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderModal(<ExpenseFormModal open editing={null} accounts={accounts} initialDate={initialDate} onClose={onClose} />);
+    await user.click(screen.getByRole('combobox', { name: 'expenses.group' }));
+
+    expect(await screen.findByRole('option', { name: /^Food$/ })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /^расходы$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: /^Legacy$/ })).not.toBeInTheDocument();
+  });
+
+  it('keeps a legacy expense group visible when editing its article', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const legacyArticle: Account = {
+      ...defaultAccount, id: 7, code: '20.1', name: 'Old item', domain: AccountDomain.Expense, parentAccountId: 5,
+    };
+    const editing = {
+      id: 11, date: '2026-04-04T11:00:00', debitAccountId: 1, creditAccountId: 7,
+      amount: 20, quantity: 1, comment: '', operationKind: OperationKind.None, counterpartyName: null,
+    };
+    renderModal(
+      <ExpenseFormModal open editing={editing} accounts={[...accounts, legacyArticle]} initialDate={initialDate} onClose={onClose} />,
+    );
+    await user.click(screen.getByRole('combobox', { name: 'expenses.group' }));
+
+    expect(await screen.findByRole('option', { name: /^расходы$/ })).toBeInTheDocument();
   });
 });

@@ -50,7 +50,8 @@ namespace HB.Client.Tree
 
             _groups = accounts
                 .Where(a => a.Domain == AccountDomain.Expense && a.Kind == AccountKind.Group
-                    && (a.Id == editGroupId || !HbComboBoxSearch.IsHiddenValue(a.Name)))
+                    && (a.Id == editGroupId
+                        || (ExpenseAccountCodes.IsKindCode(a.Code) && !HbComboBoxSearch.IsHiddenValue(a.Name))))
                 .OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
             _articles = accounts

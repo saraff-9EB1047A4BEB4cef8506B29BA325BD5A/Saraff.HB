@@ -32,10 +32,7 @@ namespace HB.Client.Tree.Commands
             }
 
             var session = (node as TablespaceChildNode)?.Session ?? throw new InvalidOperationException();
-            var code = "G" + (DateTime.UtcNow.Ticks % 1000000);
-            session.GetService<IAccountsService>()
-                .AddAccountAsync(new Account { Code = code, Name = name, Kind = AccountKind.Group, Domain = AccountDomain.Expense })
-                .GetAwaiter().GetResult();
+            ExpenseCommandHelper.CreateGroup(session.GetService<IAccountsService>(), name);
             tree.Refresh(node);
         }
     }
@@ -154,21 +151,17 @@ namespace HB.Client.Tree.Commands
             }
 
             var accounts = accountsService.GetAccountsAsync().GetAwaiter().GetResult();
-            var codes = accounts.Select(a => a.Code).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            int suffix = 1;
-            string code;
-            do
-            {
-                code = "G" + suffix++;
-            }
-            while (codes.Contains(code));
+            var root = accounts.FirstOrDefault(a => a.Domain == AccountDomain.Expense
+                && a.Kind == AccountKind.Group
+                && string.Equals(a.Code, ExpenseAccountCodes.RootCode, StringComparison.OrdinalIgnoreCase));
 
             var account = new Account
             {
-                Code = code,
+                Code = ExpenseAccountCodes.NextGroupCode(accounts),
                 Name = name,
                 Kind = AccountKind.Group,
-                Domain = AccountDomain.Expense
+                Domain = AccountDomain.Expense,
+                ParentAccountId = root?.Id
             };
             account.Id = accountsService.AddAccountAsync(account).GetAwaiter().GetResult();
             return account;

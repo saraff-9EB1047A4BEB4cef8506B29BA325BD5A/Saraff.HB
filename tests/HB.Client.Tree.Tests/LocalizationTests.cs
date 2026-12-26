@@ -48,8 +48,8 @@ namespace HB.Client.Tree.Tests
 
         private static IReadOnlyList<Account> SampleAccounts()
         {
-            var group = Account(1, "10", "Food", AccountDomain.Expense, AccountKind.Group);
-            var article = Account(2, "10.1", "Bread", AccountDomain.Expense, parentId: 1);
+            var group = Account(1, "20.10", "Food", AccountDomain.Expense, AccountKind.Group);
+            var article = Account(2, "20.10.1", "Bread", AccountDomain.Expense, parentId: 1);
             var currency = Account(3, "2.1", "Dollar", AccountDomain.Currency, currencyCode: "USD");
             return new[] { group, article, currency };
         }

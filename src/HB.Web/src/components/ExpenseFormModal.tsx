@@ -6,7 +6,7 @@ import { api } from '../api/endpoints';
 import { getErrorMessage } from '../api/errors';
 import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction } from '../api/types';
 import { useInvalidateLedger } from '../hooks/useInvalidateLedger';
-import { datePickerFormat, nextArticleCode, toLocalDateTime } from '../utils/format';
+import { datePickerFormat, isExpenseKindGroup, nextArticleCode, toLocalDateTime } from '../utils/format';
 
 interface ExpenseFormModalProps {
   open: boolean;
@@ -37,8 +37,11 @@ export function ExpenseFormModal({ open, editing, accounts, initialDate, onClose
   const lastInit = useRef<string | null>(null);
   const groupId = Form.useWatch('groupId', form);
 
+  const editingGroupId = editing
+    ? accounts.find((a) => a.id === editing.creditAccountId)?.parentAccountId ?? null
+    : null;
   const groups = accounts
-    .filter((a) => a.domain === AccountDomain.Expense && a.kind === AccountKind.Group)
+    .filter((a) => isExpenseKindGroup(a) || a.id === editingGroupId)
     .sort((a, b) => a.name.localeCompare(b.name));
   const availableAccounts = [
     ...accounts,

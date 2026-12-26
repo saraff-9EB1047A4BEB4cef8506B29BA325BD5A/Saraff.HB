@@ -7,6 +7,8 @@ import {
   datePickerFormat,
   formatAmount,
   formatDate,
+  isExpenseKindCode,
+  isExpenseKindGroup,
   isInPeriod,
   nextArticleCode,
   toDateOnly,
@@ -24,6 +26,23 @@ function account(partial: Partial<Account> & Pick<Account, 'id' | 'code'>): Acco
     ...partial,
   };
 }
+
+describe('expense kind accounts', () => {
+  it('accepts only 20.xx codes', () => {
+    expect(isExpenseKindCode('20.10')).toBe(true);
+    expect(isExpenseKindCode('20.10.1')).toBe(true);
+    expect(isExpenseKindCode('20')).toBe(false);
+    expect(isExpenseKindCode('21.1')).toBe(false);
+    expect(isExpenseKindCode('G1')).toBe(false);
+    expect(isExpenseKindCode(null)).toBe(false);
+  });
+
+  it('requires an expense group account', () => {
+    expect(isExpenseKindGroup(account({ id: 1, code: '20.10', kind: AccountKind.Group }))).toBe(true);
+    expect(isExpenseKindGroup(account({ id: 2, code: '20.10', kind: AccountKind.Article }))).toBe(false);
+    expect(isExpenseKindGroup(account({ id: 3, code: '20', kind: AccountKind.Group }))).toBe(false);
+  });
+});
 
 describe('nextArticleCode', () => {
   it('mirrors ExpenseAccountCodes.NextArticleCode', () => {

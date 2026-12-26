@@ -70,12 +70,16 @@ namespace HB.Client.Tree.Tests
 
         private static IReadOnlyList<Account> SampleAccounts()
         {
-            var food = Account(1, "10", "Food", AccountDomain.Expense, AccountKind.Group);
-            var drink = Account(4, "20", "Drink", AccountDomain.Expense, AccountKind.Group);
-            var bread = Account(2, "10.1", "Bread", AccountDomain.Expense, parentId: food.Id);
-            var milk = Account(3, "10.2", "Milk", AccountDomain.Expense, parentId: food.Id);
-            var juice = Account(5, "20.1", "Juice", AccountDomain.Expense, parentId: drink.Id);
-            return new[] { food, drink, bread, milk, juice };
+            var root = Account(6, "20", "расходы", AccountDomain.Expense, AccountKind.Group);
+            var food = Account(1, "20.10", "Food", AccountDomain.Expense, AccountKind.Group, root.Id);
+            var drink = Account(4, "20.20", "Drink", AccountDomain.Expense, AccountKind.Group, root.Id);
+            var bread = Account(2, "20.10.1", "Bread", AccountDomain.Expense, parentId: food.Id);
+            var milk = Account(3, "20.10.2", "Milk", AccountDomain.Expense, parentId: food.Id);
+            var juice = Account(5, "20.20.1", "Juice", AccountDomain.Expense, parentId: drink.Id);
+            var legacyArticle = Account(7, "20.1", "Legacy", AccountDomain.Expense, parentId: root.Id);
+            var legacyGroup = Account(8, "G1", "Legacy group", AccountDomain.Expense, AccountKind.Group);
+            var legacyItem = Account(9, "G1.1", "Legacy item", AccountDomain.Expense, parentId: legacyGroup.Id);
+            return new[] { root, food, drink, bread, milk, juice, legacyArticle, legacyGroup, legacyItem };
         }
 
         private static T ByAccessible<T>(Control root, string accessibleName) where T : Control

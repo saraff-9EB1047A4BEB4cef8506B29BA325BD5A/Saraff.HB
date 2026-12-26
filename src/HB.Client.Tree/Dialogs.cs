@@ -69,16 +69,17 @@ namespace HB.Client.Tree
 
         public HbExpenseFindDialog(IReadOnlyList<Account> accounts)
         {
+            var groups = accounts
+                .Where(a => ExpenseAccountCodes.IsKindGroup(a) && !HbComboBoxSearch.IsHiddenValue(a.Name))
+                .ToDictionary(a => a.Id, a => a.Name);
             var articles = accounts
                 .Where(a => a.Domain == AccountDomain.Expense && a.Kind == AccountKind.Article
+                    && a.ParentAccountId is int groupId && groups.ContainsKey(groupId)
                     && !HbComboBoxSearch.IsHiddenValue(a.Name))
                 .OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
-            var groups = accounts
-                .Where(a => a.Domain == AccountDomain.Expense && a.Kind == AccountKind.Group)
-                .ToDictionary(a => a.Id, a => a.Name);
 
-            _entries.AddRange(articles.Select(a => new Entry(a, groups.GetValueOrDefault(a.ParentAccountId ?? 0, HbText.Get(HbKeys.Tree.Find.NoGroup)))));
+            _entries.AddRange(articles.Select(a => new Entry(a, groups[a.ParentAccountId!.Value])));
 
             BuildLayout();
             PopulateArticles(_entries);
