@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, App, Button, DatePicker, Form, InputNumber, Modal, Select, Space } from 'antd';
+import { Alert, App, Button, DatePicker, Form, Modal, Select, Space } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/endpoints';
 import { getErrorMessage } from '../api/errors';
 import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction } from '../api/types';
 import { useInvalidateLedger } from '../hooks/useInvalidateLedger';
-import { datePickerFormat, toLocalDateTime } from '../utils/format';
+import { parseAmountExpression } from '../utils/amountExpression';
+import { datePickerFormat, formatAmountInput, toLocalDateTime } from '../utils/format';
+import { AmountExpressionInput } from './AmountExpressionInput';
 
 interface ProfitFormModalProps {
   open: boolean;
@@ -19,7 +21,7 @@ interface ProfitFormModalProps {
 interface ProfitFormValues {
   date: Dayjs;
   articleId: number;
-  amount: number;
+  amount: string | null;
   currencyAccountId: number;
 }
 
@@ -51,7 +53,7 @@ export function ProfitFormModal({ open, editing, accounts, initialDate, onClose 
       form.setFieldsValue({
         date: dayjs(editing.date),
         articleId: editing.debitAccountId,
-        amount: editing.amount,
+        amount: formatAmountInput(editing.amountText ?? editing.amount),
         currencyAccountId: editing.creditAccountId,
       });
     } else {
@@ -75,13 +77,16 @@ export function ProfitFormModal({ open, editing, accounts, initialDate, onClose 
     try {
       const values = await form.validateFields().catch(() => undefined);
       if (!values) return;
+      const parsedAmount = parseAmountExpression(values.amount);
+      if (!parsedAmount.ok) return;
+      const amount = parsedAmount.value;
       if (editing) {
         await api.updateTransaction({
           ...editing,
           date: toLocalDateTime(values.date),
           debitAccountId: values.articleId,
           creditAccountId: values.currencyAccountId,
-          amount: values.amount,
+          amount,
           quantity: editing.quantity || 1,
           operationKind: OperationKind.None,
           comment: editing.comment ?? '',
@@ -93,7 +98,7 @@ export function ProfitFormModal({ open, editing, accounts, initialDate, onClose 
           date: toLocalDateTime(values.date),
           debitAccountId: values.articleId,
           creditAccountId: values.currencyAccountId,
-          amount: values.amount,
+          amount,
           quantity: 1,
           comment: '',
           operationKind: OperationKind.None,
@@ -103,7 +108,7 @@ export function ProfitFormModal({ open, editing, accounts, initialDate, onClose 
       }
       await invalidate();
       if (saveMore && !editing) {
-        form.setFieldValue('amount', null);
+        form.setFieldValue('amount', '');
         focusAmount.current = true;
       } else {
         onClose();
@@ -171,11 +176,19 @@ export function ProfitFormModal({ open, editing, accounts, initialDate, onClose 
           name="amount"
           label={t('profits.amount')}
           rules={[
-            { required: true, message: t('transactions.amountRequired') },
-            { type: 'number', min: 0.0001, message: t('transactions.amountPositive') },
+            { required: true, whitespace: true, message: t('transactions.amountRequired') },
+            {
+              validator(_, value) {
+                if (value === null || value === undefined || String(value).trim() === '') return Promise.resolve();
+                const parsed = parseAmountExpression(String(value));
+                if (parsed.ok) return Promise.resolve();
+                return Promise.reject(new Error(t(parsed.error === 'positive'
+                  ? 'transactions.amountPositive' : 'transactions.amountInvalid')));
+              },
+            },
           ]}
         >
-          <InputNumber min={0} precision={4} step={0.01} className="hb-full-width" />
+          <AmountExpressionInput className="hb-full-width" />
         </Form.Item>
         <Form.Item
           name="currencyAccountId"

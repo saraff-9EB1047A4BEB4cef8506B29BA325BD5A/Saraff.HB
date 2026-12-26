@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using HB.Application;
 using HB.Bootstrap;
@@ -216,6 +217,53 @@ namespace HB.Server.Tests
         }
 
         [Fact]
+        public async Task HttpTransactions_PreserveExactDecimalTokens()
+        {
+            var baseUrl = _app.Urls.First();
+            using var sessionFactory = new HbRemoteSessionFactory(baseUrl);
+            using var session = sessionFactory.Open("admin", Password, Tablespace);
+            var accounts = session.GetService<IAccountsService>();
+            int cash = await accounts.AddAccountAsync(new Account
+            {
+                Code = "EXACT1", Name = "Cash", Kind = AccountKind.Article, Domain = AccountDomain.Currency, CurrencyCode = "BYN"
+            });
+            int expense = await accounts.AddAccountAsync(new Account
+            {
+                Code = "EXACT2", Name = "Expense", Kind = AccountKind.Article, Domain = AccountDomain.Expense
+            });
+
+            using var client = new HttpClient { BaseAddress = new Uri(baseUrl) };
+            using var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new { user = "admin", password = Password });
+            loginResponse.EnsureSuccessStatusCode();
+            using var loginDocument = JsonDocument.Parse(await loginResponse.Content.ReadAsStringAsync());
+            var token = loginDocument.RootElement.GetProperty("token").GetString();
+
+            using var create = new HttpRequestMessage(HttpMethod.Post, "/api/transactions")
+            {
+                Content = new StringContent(
+                    "{\"date\":\"2026-09-18T12:00:00\",\"debitAccountId\":" + cash
+                    + ",\"creditAccountId\":" + expense
+                    + ",\"amount\":1000000000000.0001,\"quantity\":1,\"comment\":\"exact\",\"operationKind\":0,\"counterpartyName\":null}",
+                    Encoding.UTF8,
+                    "application/json")
+            };
+            create.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            create.Headers.Add("X-Hb-Tablespace", Tablespace);
+            using var createResponse = await client.SendAsync(create);
+            createResponse.EnsureSuccessStatusCode();
+
+            using var list = new HttpRequestMessage(HttpMethod.Get, "/api/transactions");
+            list.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            list.Headers.Add("X-Hb-Tablespace", Tablespace);
+            using var listResponse = await client.SendAsync(list);
+            listResponse.EnsureSuccessStatusCode();
+            using var listDocument = JsonDocument.Parse(await listResponse.Content.ReadAsStringAsync());
+            var stored = Assert.Single(listDocument.RootElement.EnumerateArray());
+            Assert.Equal("1000000000000.0001", stored.GetProperty("amountText").GetString());
+            Assert.Equal("1", stored.GetProperty("quantityText").GetString());
+        }
+
+        [Fact]
         public async Task RemoteSession_CurrencyOperationCrudUpdatesBothBalances()
         {
             using var sessionFactory = new HbRemoteSessionFactory(_app.Urls.First());
@@ -336,14 +384,14 @@ namespace HB.Server.Tests
 
             int groupId = await accounts.AddAccountAsync(new Account
             {
-                Code = "G1",
+                Code = "20.1",
                 Name = "Group One",
                 Kind = AccountKind.Group,
                 Domain = AccountDomain.Expense
             });
             int articleId = await accounts.AddAccountAsync(new Account
             {
-                Code = "G1.1",
+                Code = "20.1.1",
                 Name = "Article One",
                 Kind = AccountKind.Article,
                 Domain = AccountDomain.Expense,
@@ -351,7 +399,7 @@ namespace HB.Server.Tests
             });
             int secondArticleId = await accounts.AddAccountAsync(new Account
             {
-                Code = "G1.2",
+                Code = "20.1.2",
                 Name = "Article Two",
                 Kind = AccountKind.Article,
                 Domain = AccountDomain.Expense,
@@ -419,16 +467,16 @@ namespace HB.Server.Tests
             var accounts = session.GetService<IAccountsService>();
             var transactions = session.GetService<ITransactionsService>();
 
-            int group1 = await accounts.AddAccountAsync(new Account { Code = "G1", Name = "Group One", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
-            int group2 = await accounts.AddAccountAsync(new Account { Code = "G2", Name = "Group Two", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
-            int article1 = await accounts.AddAccountAsync(new Account { Code = "G1.1", Name = "Coffee", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group1 });
-            int article2 = await accounts.AddAccountAsync(new Account { Code = "G2.1", Name = "Tea", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group2 });
+            int group1 = await accounts.AddAccountAsync(new Account { Code = "20.1", Name = "Group One", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
+            int group2 = await accounts.AddAccountAsync(new Account { Code = "20.2", Name = "Group Two", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
+            int article1 = await accounts.AddAccountAsync(new Account { Code = "20.1.1", Name = "Coffee", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group1 });
+            int article2 = await accounts.AddAccountAsync(new Account { Code = "20.2.1", Name = "Tea", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group2 });
             int currency = await accounts.AddAccountAsync(new Account { Code = "2.1", Name = "Dollar", Kind = AccountKind.Article, Domain = AccountDomain.Currency, CurrencyCode = "USD" });
 
             await accounts.MoveExpenseArticleAsync(article1, group2);
             var moved = await accounts.GetAccountAsync(article1);
             Assert.Equal(group2, moved!.ParentAccountId);
-            Assert.Equal("G2.2", moved.Code);
+            Assert.Equal("20.2.2", moved.Code);
 
             await Assert.ThrowsAsync<HttpRequestException>(() => accounts.MoveExpenseArticleAsync(article1, group2));
             await Assert.ThrowsAsync<HttpRequestException>(() => accounts.MergeExpenseArticlesAsync(article1, article1));

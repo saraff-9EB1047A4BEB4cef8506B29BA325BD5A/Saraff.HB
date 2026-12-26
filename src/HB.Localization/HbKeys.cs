@@ -442,6 +442,8 @@ namespace HB.Localization
                 public const string MergePairExists = "Errors.Account.MergePairExists";
                 public const string MoveOnlyExpense = "Errors.Account.MoveOnlyExpense";
                 public const string MoveTargetNotGroup = "Errors.Account.MoveTargetNotGroup";
+                public const string ExpenseKindGroupRequired = "Errors.Account.ExpenseKindGroupRequired";
+                public const string CodeConflict = "Errors.Account.CodeConflict";
                 public const string MoveSameGroup = "Errors.Account.MoveSameGroup";
                 public const string MoveIntoChild = "Errors.Account.MoveIntoChild";
                 public const string MoveDuplicateName = "Errors.Account.MoveDuplicateName";

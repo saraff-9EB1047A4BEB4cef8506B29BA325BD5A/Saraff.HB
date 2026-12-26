@@ -121,6 +121,8 @@ namespace HB.Client.Tree
             _destination.SelectedIndexChanged += (_, _) => ValidateInput();
             _sourceAmount.TextChanged += (_, _) => ValidateInput();
             _destinationAmount.TextChanged += (_, _) => ValidateInput();
+            HbAmountInput.Attach(_sourceAmount);
+            HbAmountInput.Attach(_destinationAmount);
             _createSource.Click += (_, _) => CreateCurrency(createCurrency, true);
             _createDestination.Click += (_, _) => CreateCurrency(createCurrency, false);
             _save.Click += (_, _) => Save(false);
@@ -307,6 +309,6 @@ namespace HB.Client.Tree
             return draft;
         }
 
-        private static bool TryAmount(string text, out decimal amount) => HbNumber.TryParseAmount(text, out amount);
+        private static bool TryAmount(string text, out decimal amount) => HbNumber.TryEvaluateAmount(text, out amount);
     }
 }

@@ -60,10 +60,21 @@ export interface Transaction {
   creditAccountId: number;
   amount: number;
   quantity: number;
+  amountText?: string;
+  quantityText?: string;
   comment: string;
   operationKind: OperationKind;
   counterpartyName: string | null;
 }
+
+export type TransactionPayload = Omit<
+  Transaction,
+  'id' | 'amount' | 'quantity' | 'amountText' | 'quantityText'
+> & {
+  id?: number;
+  amount: number | string;
+  quantity: number | string;
+};
 
 export interface ReportNode {
   path: string;

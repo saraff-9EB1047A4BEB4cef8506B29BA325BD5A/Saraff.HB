@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { server } from '../test/server';
 import i18n from '../i18n';
+import { api } from './endpoints';
 import { apiFetch } from './http';
 import { ApiError, SessionExpiredError } from './errors';
 import { getRefreshToken, saveSession, setTokens } from './tokenStore';
@@ -188,6 +189,30 @@ describe('apiFetch', () => {
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(0);
     expect((error as ApiError).message).toBe('Could not reach the server');
+  });
+
+  it('sends transaction amounts as exact JSON numeric literals', async () => {
+    let requestBody = '';
+    server.use(
+      http.post(`${BASE}/api/transactions`, async ({ request }) => {
+        requestBody = await request.text();
+        return HttpResponse.json(1);
+      }),
+    );
+
+    await api.createTransaction({
+      date: '2026-03-19T00:00:00',
+      debitAccountId: 1,
+      creditAccountId: 2,
+      amount: '1000000000000.0001',
+      quantity: '1',
+      comment: '',
+      operationKind: 0,
+      counterpartyName: null,
+    });
+
+    expect(requestBody).toContain('"amount":1000000000000.0001');
+    expect(requestBody).toContain('"quantity":1');
   });
 
   it('does not attach a tablespace header to admin requests', async () => {

@@ -1,4 +1,5 @@
 import dayjs, { type Dayjs } from 'dayjs';
+import Decimal from 'decimal.js';
 import { getFormatLocale } from '../i18n/language';
 import { AccountDomain, AccountKind, type Account } from '../api/types';
 
@@ -42,6 +43,29 @@ export function formatAmount(value: number, locale = getFormatLocale()): string 
       minimumFractionDigits: 2,
       maximumFractionDigits: 4,
     }).format(value);
+  } catch {
+    return String(value);
+  }
+}
+
+function decimalSeparator(locale: string): string {
+  try {
+    return new Intl.NumberFormat(locale).formatToParts(1.1)
+      .find((part) => part.type === 'decimal')?.value ?? '.';
+  } catch {
+    return '.';
+  }
+}
+
+export function formatAmountInput(value: number | string, locale = getFormatLocale()): string {
+  try {
+    const normalized = new Decimal(typeof value === 'string' ? value.trim().replace(',', '.') : value)
+      .toDecimalPlaces(4, Decimal.ROUND_HALF_UP)
+      .toFixed();
+    const canonical = normalized.includes('.')
+      ? normalized.replace(/0+$/, '').replace(/\.$/, '')
+      : normalized;
+    return canonical.replace('.', decimalSeparator(locale));
   } catch {
     return String(value);
   }

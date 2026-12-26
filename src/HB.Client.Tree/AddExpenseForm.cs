@@ -429,21 +429,7 @@ namespace HB.Client.Tree
             UpdateButtons();
         }
 
-        private void NormalizeAmount()
-        {
-            if (HbNumber.TryParseAmount(_amount.Text, out _))
-            {
-                return;
-            }
-
-            if (!HbNumber.TryEvaluateAmount(_amount.Text, out var amount))
-            {
-                return;
-            }
-
-            _amount.Text = HbNumber.FormatAmount(amount);
-            _amount.SelectionStart = _amount.Text.Length;
-        }
+        private void NormalizeAmount() => HbAmountInput.Normalize(_amount);
 
         private void UpdateButtons()
         {

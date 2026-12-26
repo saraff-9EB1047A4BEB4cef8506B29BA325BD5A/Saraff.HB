@@ -5,6 +5,7 @@ using HB.Domain;
 using HB.Infrastructure.Data.Entities;
 using LinqToDB;
 using LinqToDB.Async;
+using Microsoft.Data.SqlClient;
 
 namespace HB.Infrastructure.Data.Repositories
 {
@@ -28,7 +29,19 @@ namespace HB.Infrastructure.Data.Repositories
         {
             Account.Validate(account);
             var record = ToRecord(account);
-            return await _connection.DataConnection.InsertWithInt32IdentityAsync(record).ConfigureAwait(false);
+            try
+            {
+                return await _connection.DataConnection.InsertWithInt32IdentityAsync(record).ConfigureAwait(false);
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                if (await GetByCodeAsync(account.Code).ConfigureAwait(false) is not null)
+                {
+                    throw new AccountCodeConflictException(account.Code);
+                }
+
+                throw;
+            }
         }
 
         public async Task<Account?> GetByIdAsync(int id)

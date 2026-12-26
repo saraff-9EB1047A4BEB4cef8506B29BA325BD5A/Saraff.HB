@@ -1,4 +1,4 @@
-import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction } from '../api/types';
+import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction, type TransactionPayload } from '../api/types';
 
 export const guidedOperationKinds = {
   deposits: [OperationKind.DepositTopUp, OperationKind.DepositWithdrawal, OperationKind.DepositInterest],
@@ -25,7 +25,10 @@ const rules = {
   [OperationKind.PayableRepayment]: { currencyDebit: true, prefix: '7.' },
 } satisfies Record<GuidedOperationKind, { currencyDebit: boolean; prefix?: string }>;
 
-export function getGuidedAccountIds(transaction: Transaction, kind: GuidedOperationKind) {
+export function getGuidedAccountIds(
+  transaction: { debitAccountId: number; creditAccountId: number; id?: number },
+  kind: GuidedOperationKind,
+) {
   const { debitAccountId, creditAccountId } = transaction;
   return rules[kind].currencyDebit
     ? { articleId: creditAccountId, currencyId: debitAccountId }
@@ -61,9 +64,9 @@ export function getGuidedAccountChoices(accounts: Account[], kind: GuidedOperati
 }
 
 export function toGuidedTransaction(
-  date: string, operationKind: GuidedOperationKind, article: Account, currency: Account, amount: number,
+  date: string, operationKind: GuidedOperationKind, article: Account, currency: Account, amount: number | string,
   editing?: Transaction | null,
-): Omit<Transaction, 'id'> {
+): TransactionPayload {
   const rule = rules[operationKind];
   return {
     date,

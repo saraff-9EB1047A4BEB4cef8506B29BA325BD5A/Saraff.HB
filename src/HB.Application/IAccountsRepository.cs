@@ -2,6 +2,17 @@ using HB.Domain;
 
 namespace HB.Application
 {
+    public sealed class AccountCodeConflictException : Exception
+    {
+        public AccountCodeConflictException(string code)
+            : base($"Account code '{code}' is already in use.")
+        {
+            Code = code;
+        }
+
+        public string Code { get; }
+    }
+
     public sealed record AccountUsage(int DebitTransactions, int CreditTransactions, int DepositProfits)
     {
         public bool IsReferenced => DebitTransactions > 0 || CreditTransactions > 0 || DepositProfits > 0;

@@ -133,6 +133,7 @@ namespace HB.Client.Tree
             _deposit.SelectedIndexChanged += (_, _) => UpdateSave();
             _kind.SelectedIndexChanged += (_, _) => UpdateSave();
             _amount.TextChanged += (_, _) => UpdateSave();
+            HbAmountInput.Attach(_amount);
             _currency.SelectedIndexChanged += (_, _) => UpdateSave();
             saveButton.Click += (_, _) => Save(false);
             next.Click += (_, _) => Save(true);
@@ -208,6 +209,6 @@ namespace HB.Client.Tree
             }
         }
 
-        private bool TryAmount(out decimal amount) => HbNumber.TryParseAmount(_amount.Text, out amount);
+        private bool TryAmount(out decimal amount) => HbNumber.TryEvaluateAmount(_amount.Text, out amount);
     }
 }

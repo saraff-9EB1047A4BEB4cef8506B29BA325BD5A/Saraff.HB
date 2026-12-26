@@ -136,6 +136,7 @@
     "accountsMustDiffer": "Дебет и кредит должны различаться",
     "amountRequired": "Укажите сумму",
     "amountPositive": "Сумма должна быть больше нуля",
+    "amountInvalid": "Введите число или корректное выражение",
     "dateRequired": "Укажите дату",
     "quantityRequired": "Укажите количество",
     "created": "Операция создана",
@@ -230,7 +231,8 @@
     "quantityRequired": "Укажите количество",
     "dateRequired": "Укажите дату",
     "amountRequired": "Укажите сумму",
-    "amountPositive": "Сумма должна быть больше нуля"
+    "amountPositive": "Сумма должна быть больше нуля",
+    "amountInvalid": "Введите число или корректное выражение"
   },
   "period": {
     "presets": "Выбор периода",

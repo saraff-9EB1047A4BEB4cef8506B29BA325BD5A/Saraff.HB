@@ -136,6 +136,7 @@
     "accountsMustDiffer": "Debit and credit accounts must differ",
     "amountRequired": "Enter the amount",
     "amountPositive": "Amount must be greater than zero",
+    "amountInvalid": "Enter a number or a valid expression",
     "dateRequired": "Enter the date",
     "quantityRequired": "Enter the quantity",
     "created": "Transaction created",
@@ -230,7 +231,8 @@
     "quantityRequired": "Enter the quantity",
     "dateRequired": "Enter the date",
     "amountRequired": "Enter the amount",
-    "amountPositive": "Amount must be greater than zero"
+    "amountPositive": "Amount must be greater than zero",
+    "amountInvalid": "Enter a number or a valid expression"
   },
   "period": {
     "presets": "Period presets",

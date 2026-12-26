@@ -86,6 +86,21 @@ namespace HB.Client.Tree.Tests
             Assert.False(HbNumber.TryEvaluateAmount("12.34567", out _));
         }
 
+        [Fact]
+        public void Normalize_ReplacesOnlyEvaluatedExpressions()
+        {
+            using var scope = new CultureScope("ru-RU");
+            Assert.False(HbAmountInput.TryNormalize("12,5", out _));
+            Assert.False(HbAmountInput.TryNormalize("12.34567", out _));
+            Assert.False(HbAmountInput.TryNormalize("1/0", out _));
+            Assert.False(HbAmountInput.TryNormalize("1+", out _));
+
+            Assert.True(HbAmountInput.TryNormalize("123*2", out var formatted));
+            Assert.Equal(HbNumber.FormatAmount(246m), formatted);
+            Assert.True(HbAmountInput.TryNormalize("12.34567*1", out var rounded));
+            Assert.Equal(HbNumber.FormatAmount(12.3457m), rounded);
+        }
+
         private static void AssertAmount(string text, decimal expected)
         {
             Assert.True(HbNumber.TryEvaluateAmount(text, out var amount), $"Expression should be valid: [{text}]");

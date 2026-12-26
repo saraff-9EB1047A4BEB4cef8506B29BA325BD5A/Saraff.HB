@@ -319,7 +319,20 @@ namespace HB.Server
                     var identity = ReadIdentity(ctx);
                     using var session = factory.OpenTrusted(identity.User, identity.Tablespace);
                     var transactions = await session.GetService<ITransactionsService>().GetTransactionsAsync();
-                    return Results.Ok(transactions);
+                    return Results.Ok(transactions.Select(t => new
+                    {
+                        t.Id,
+                        t.Date,
+                        t.DebitAccountId,
+                        t.CreditAccountId,
+                        t.Amount,
+                        t.Quantity,
+                        amountText = t.Amount.ToString("0.####", CultureInfo.InvariantCulture),
+                        quantityText = t.Quantity.ToString("0.####", CultureInfo.InvariantCulture),
+                        t.Comment,
+                        t.OperationKind,
+                        t.CounterpartyName
+                    }));
                 }
                 catch (HbException ex) when (ex is not HbTablespaceAccessException)
                 {

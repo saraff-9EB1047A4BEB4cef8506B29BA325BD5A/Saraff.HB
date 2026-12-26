@@ -107,7 +107,7 @@ describe('guided operation modal', () => {
     expect(await screen.findAllByRole('option')).toHaveLength(1);
     await user.click(screen.getByRole('option', { name: 'Savings' }));
 
-    const amount = dialog.getByRole('spinbutton', { name: 'transactions.amount' });
+    const amount = dialog.getByRole('textbox', { name: 'transactions.amount' });
     await user.type(amount, '12');
     await user.tab();
     const save = dialog.getByRole('button', { name: 'common.save' });
@@ -127,7 +127,7 @@ describe('guided operation modal', () => {
     for (const [index, value] of [12, 13].entries()) {
       expect(api.createTransaction).toHaveBeenNthCalledWith(index + 1, {
         date, operationKind: OperationKind.DepositInterest, debitAccountId: cash.id, creditAccountId: deposit.id,
-        amount: value, quantity: 1, counterpartyName: deposit.name, comment: '',
+        amount: String(value), quantity: 1, counterpartyName: deposit.name, comment: '',
       });
     }
   });
@@ -141,19 +141,47 @@ describe('guided operation modal', () => {
     await user.click(dialog.getByRole('combobox', { name: 'transactions.counterparty' }));
     expect(await screen.findAllByRole('option')).toHaveLength(1);
     await user.click(screen.getByRole('option', { name: 'Bob' }));
-    const amount = dialog.getByRole('spinbutton', { name: 'transactions.amount' });
+    const amount = dialog.getByRole('textbox', { name: 'transactions.amount' });
     await user.type(amount, '18');
     const more = dialog.getByRole('button', { name: 'common.saveAndMore' });
     await user.click(more);
     expect(await dialog.findByText('Could not save')).toBeVisible();
-    expect(amount).toHaveDisplayValue('18.0000');
+    expect(amount).toHaveDisplayValue('18');
     await user.click(more);
     await waitFor(() => expect(amount).toHaveFocus());
     expect(amount).toHaveDisplayValue('');
     expect(onClose).not.toHaveBeenCalled();
     expect(api.createTransaction).toHaveBeenNthCalledWith(2, expect.objectContaining({
-      operationKind: OperationKind.Payable, debitAccountId: payable.id, creditAccountId: cash.id, amount: 18,
+      operationKind: OperationKind.Payable, debitAccountId: payable.id, creditAccountId: cash.id, amount: '18',
     }));
+  });
+
+  it.each([
+    { domain: 'deposits' as const, kind: OperationKind.DepositTopUp, article: 'Savings',
+      debitAccountId: cash.id, creditAccountId: deposit.id, amount: 63 },
+    { domain: 'liabilities' as const, kind: OperationKind.Receivable, article: 'Alice',
+      debitAccountId: cash.id, creditAccountId: receivable.id, amount: 30 },
+  ])('evaluates expressions in $domain and rejects invalid ones', async ({
+    domain, kind, article, debitAccountId, creditAccountId, amount,
+  }) => {
+    const user = userEvent.setup();
+    const { dialog } = show({ domain, initialKind: kind });
+    await user.click(dialog.getByRole('combobox', { name: domain === 'deposits' ? 'guidedOperations.deposit' : 'transactions.counterparty' }));
+    await user.click(await screen.findByRole('option', { name: article }));
+    const input = dialog.getByRole('textbox', { name: 'transactions.amount' });
+    const save = dialog.getByRole('button', { name: 'common.save' });
+
+    await user.type(input, '1/0');
+    await user.click(save);
+    expect(await dialog.findByText('transactions.amountInvalid')).toBeVisible();
+    expect(api.createTransaction).not.toHaveBeenCalled();
+
+    await user.clear(input);
+    await user.type(input, domain === 'deposits' ? '12+56-5' : '(10+5)*2');
+    await user.click(save);
+    await waitFor(() => expect(api.createTransaction).toHaveBeenCalledWith(expect.objectContaining({
+      operationKind: kind, debitAccountId, creditAccountId, amount: String(amount),
+    })));
   });
 
   it('edits a liability with its original day, kind, comment and zero quantity', async () => {
@@ -163,7 +191,9 @@ describe('guided operation modal', () => {
     expect(dialog.queryByRole('button', { name: 'common.saveAndMore' })).not.toBeInTheDocument();
     await user.click(dialog.getByRole('button', { name: 'common.save' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    expect(api.updateTransaction).toHaveBeenCalledWith({ ...original, date: '2026-01-03T00:00:00', counterpartyName: receivable.name });
+    expect(api.updateTransaction).toHaveBeenCalledWith({
+      ...original, amount: '25', date: '2026-01-03T00:00:00', counterpartyName: receivable.name,
+    });
     expect(api.createTransaction).not.toHaveBeenCalled();
   });
 });

@@ -221,6 +221,7 @@ namespace HB.Client.Tree
             _counterparty.SelectedIndexChanged += (_, _) => UpdateSave();
             _currency.SelectedIndexChanged += (_, _) => UpdateSave();
             _amount.TextChanged += (_, _) => UpdateSave();
+            HbAmountInput.Attach(_amount);
             next.Click += (_, _) => Save(true);
             saveButton.Click += (_, _) => Save(false);
             UpdateSave();
@@ -252,6 +253,6 @@ namespace HB.Client.Tree
             combo.SelectedIndex = selectedId is int id ? Array.FindIndex(choices, c => c.Account.Id == id) : choices.Length > 0 ? 0 : -1;
         }
 
-        private bool TryAmount(out decimal amount) => HbNumber.TryParseAmount(_amount.Text, out amount);
+        private bool TryAmount(out decimal amount) => HbNumber.TryEvaluateAmount(_amount.Text, out amount);
     }
 }

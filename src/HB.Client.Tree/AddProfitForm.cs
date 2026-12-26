@@ -88,6 +88,7 @@ namespace HB.Client.Tree
 
             _profit.SelectedIndexChanged += (_, _) => UpdateSave();
             _amount.TextChanged += (_, _) => UpdateSave();
+            HbAmountInput.Attach(_amount);
             _currency.SelectedIndexChanged += (_, _) => UpdateSave();
             _save.Click += (_, _) => Save(false);
             _more.Click += (_, _) => Save(true);
@@ -99,6 +100,7 @@ namespace HB.Client.Tree
         private void AddRow(string label, Control field, int top, Action? create = null)
         {
             Controls.Add(new Label { Text = label, Left = 16, Top = top, Width = 128, TextAlign = ContentAlignment.MiddleLeft });
+            field.AccessibleName = label;
             field.SetBounds(148, top, 215, 25);
             Controls.Add(field);
             if (create is not null)
@@ -157,7 +159,7 @@ namespace HB.Client.Tree
             }
         }
 
-        private bool TryAmount(out decimal amount) => HbNumber.TryParseAmount(_amount.Text, out amount);
+        private bool TryAmount(out decimal amount) => HbNumber.TryEvaluateAmount(_amount.Text, out amount);
 
         private void UpdateSave()
         {

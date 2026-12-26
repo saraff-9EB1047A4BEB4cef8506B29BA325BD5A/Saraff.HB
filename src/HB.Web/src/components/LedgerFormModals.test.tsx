@@ -7,7 +7,7 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api/endpoints';
 import { AccountDomain, AccountKind, OperationKind, type Account } from '../api/types';
-import { datePickerFormat } from '../utils/format';
+import { datePickerFormat, formatAmountInput } from '../utils/format';
 import { ExpenseFormModal } from './ExpenseFormModal';
 import { ProfitFormModal } from './ProfitFormModal';
 
@@ -77,7 +77,7 @@ describe('ledger entry modals', () => {
       await user.type(article, articleName);
     }
     await selectOption(user, 'expenses.currency', /^Cash$/);
-    const amount = dialog.getByRole('spinbutton', { name: 'expenses.amount' });
+    const amount = dialog.getByRole('textbox', { name: 'expenses.amount' });
     await user.type(amount, '12');
     await user.tab();
 
@@ -102,7 +102,7 @@ describe('ledger entry modals', () => {
     expect(api.createTransaction).toHaveBeenCalledTimes(2);
     [12, 13].forEach((value, index) => {
       expect(api.createTransaction).toHaveBeenNthCalledWith(index + 1, expect.objectContaining({
-        date: `${initialDate}T00:00:00`, debitAccountId: 1, creditAccountId: articleId, amount: value,
+        date: `${initialDate}T00:00:00`, debitAccountId: 1, creditAccountId: articleId, amount: String(value),
       }));
     });
   });
@@ -114,13 +114,13 @@ describe('ledger entry modals', () => {
     const dialog = renderModal(<ProfitFormModal open editing={null} accounts={accounts} initialDate={initialDate} onClose={onClose} />);
     await selectOption(user, 'profits.article', /^Salary$/);
     await selectOption(user, 'profits.currency', /^Cash$/);
-    const amount = dialog.getByRole('spinbutton', { name: 'profits.amount' });
+    const amount = dialog.getByRole('textbox', { name: 'profits.amount' });
     await user.type(amount, '30');
     const saveMore = dialog.getByRole('button', { name: 'common.saveAndMore' });
     await user.click(saveMore);
 
     expect(await dialog.findByText('Save failed')).toBeVisible();
-    expect(amount).toHaveDisplayValue('30.0000');
+    expect(amount).toHaveDisplayValue('30');
     expect(api.createTransaction).toHaveBeenCalledTimes(1);
     await user.click(saveMore);
 
@@ -133,7 +133,7 @@ describe('ledger entry modals', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(api.createTransaction).toHaveBeenCalledTimes(3);
     expect(api.createTransaction).toHaveBeenNthCalledWith(3, expect.objectContaining({
-      date: `${initialDate}T00:00:00`, debitAccountId: 3, creditAccountId: 1, amount: 31,
+      date: `${initialDate}T00:00:00`, debitAccountId: 3, creditAccountId: 1, amount: '31',
     }));
   });
 
@@ -153,7 +153,7 @@ describe('ledger entry modals', () => {
     await user.click(dialog.getByRole('button', { name: 'common.save' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(api.updateTransaction).toHaveBeenCalledTimes(1);
-    expect(api.updateTransaction).toHaveBeenCalledWith(editing);
+    expect(api.updateTransaction).toHaveBeenCalledWith({ ...editing, amount: '20' });
     expect(api.createTransaction).not.toHaveBeenCalled();
   });
 
@@ -166,6 +166,61 @@ describe('ledger entry modals', () => {
     expect(await screen.findByRole('option', { name: /^Food$/ })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: /^расходы$/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('option', { name: /^Legacy$/ })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { Modal: ExpenseFormModal, scope: 'expenses', selectLabel: 'expenses.group', option: /^Food$/,
+      debitAccountId: 1, creditAccountId: 4 },
+    { Modal: ProfitFormModal, scope: 'profits', selectLabel: 'profits.article', option: /^Salary$/,
+      debitAccountId: 3, creditAccountId: 1 },
+  ])('evaluates amount expressions in the $scope form and blocks invalid ones', async ({
+    Modal, scope, selectLabel, option, debitAccountId, creditAccountId,
+  }) => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const dialog = renderModal(
+      <Modal open editing={null} accounts={accounts} initialDate={initialDate} onClose={onClose} />,
+    );
+    await selectOption(user, selectLabel, option);
+    if (scope === 'expenses') {
+      await user.type(dialog.getByRole('combobox', { name: 'expenses.article' }), 'Groceries');
+      await selectOption(user, 'expenses.currency', /^Cash$/);
+    } else {
+      await selectOption(user, 'profits.currency', /^Cash$/);
+    }
+    const amount = dialog.getByRole('textbox', { name: `${scope}.amount` });
+    const save = dialog.getByRole('button', { name: 'common.save' });
+
+    await user.type(amount, '1/0');
+    await user.click(save);
+    expect(await dialog.findByText('transactions.amountInvalid')).toBeVisible();
+    expect(api.createTransaction).not.toHaveBeenCalled();
+
+    await user.clear(amount);
+    await user.type(amount, '123*2');
+    await user.click(save);
+    await waitFor(() => expect(api.createTransaction).toHaveBeenCalledWith(expect.objectContaining({
+      debitAccountId, creditAccountId, amount: '246',
+    })));
+  });
+
+  it('preserves the exact edited amount without a Number round-trip', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const editing = {
+      id: 12, date: '2026-04-04T11:00:00', debitAccountId: 1, creditAccountId: 4,
+      amount: 1000000000000, amountText: '1000000000000.0001',
+      quantity: 1, comment: '', operationKind: OperationKind.None, counterpartyName: null,
+    };
+    const dialog = renderModal(
+      <ExpenseFormModal open editing={editing} accounts={accounts} initialDate={initialDate} onClose={onClose} />,
+    );
+    const amount = dialog.getByRole('textbox', { name: 'expenses.amount' });
+    expect(amount).toHaveValue(formatAmountInput('1000000000000.0001'));
+    await user.click(dialog.getByRole('button', { name: 'common.save' }));
+    await waitFor(() => expect(api.updateTransaction).toHaveBeenCalledWith(expect.objectContaining({
+      amount: '1000000000000.0001',
+    })));
   });
 
   it('keeps a legacy expense group visible when editing its article', async () => {

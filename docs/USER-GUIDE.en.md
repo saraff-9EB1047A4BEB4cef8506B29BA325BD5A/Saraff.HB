@@ -248,8 +248,9 @@ expense…" or "Delete expense…" (with confirmation).
 Adding: context menu on the "Income" branch or on a month → **Add income…**.
 
 Form fields: **Date**; **Income name** (income item, "Create" button);
-**Amount**; **Currency** ("Create" button). Buttons: "Save", "More",
-"Cancel".
+**Amount** (a number or a simple arithmetic expression: `123*2`, `12+56-5`,
+parentheses, division; supports `+`, `-`, `*`, `/`); **Currency** ("Create"
+button). Buttons: "Save", "More", "Cancel".
 
 Income has no day level: operations inside a month are shown directly.
 
@@ -275,7 +276,9 @@ type:
   expected codes; for denomination — two `1.x` accounts with different codes:
   the old and the new one);
 - two different currencies must be selected (for conversion);
-- both amounts must be positive (up to 4 decimal places).
+- both amounts must be positive (up to 4 decimal places; a simple arithmetic
+  expression is allowed: `123*2`, `12+56-5`, parentheses, division; supports
+  `+`, `-`, `*`, `/`).
 
 To edit or delete: context menu on the operation → "Edit currency
 operation…" / "Delete currency operation…".
@@ -286,8 +289,10 @@ Adding: context menu on the "Deposits" branch, month or day → **Add deposit
 operation…**.
 
 Form fields: **Date**; **Deposit** ("Create" adds a deposit); **Operation
-kind** — Top-up, Withdrawal, Interest accrual; **Amount**; **Currency**
-("Create" button). Buttons: "Save", "More", "Cancel".
+kind** — Top-up, Withdrawal, Interest accrual; **Amount** (a number or a
+simple arithmetic expression: `123*2`, `12+56-5`, parentheses, division;
+supports `+`, `-`, `*`, `/`); **Currency** ("Create" button). Buttons: "Save",
+"More", "Cancel".
 
 To edit or delete: "Edit deposit operation…" / "Delete deposit operation…".
 
@@ -298,7 +303,9 @@ liability operation…**.
 
 Form fields: **Date**; **Operation** — Receivable, Receivable repayment,
 Payable, Payable repayment; **Counterparty** (debtor or creditor; "Create"
-button); **Amount**; **Currency** ("Create" button).
+button); **Amount** (a number or a simple arithmetic expression: `123*2`,
+`12+56-5`, parentheses, division; supports `+`, `-`, `*`, `/`); **Currency**
+("Create" button).
 
 If an old record being edited does not specify counterparty or currency
 accounts, the form shows a hint and asks you to select the missing values.
@@ -316,15 +323,17 @@ after the command and its confirmation.
 ### 5.1. Expenses
 
 - On the catalog root: **Add group…**, **Refresh**.
-- On a group: **Add item…**, **Rename…**, **Hide** (or **Show** for a hidden
-  one), **Delete…**, **Refresh**.
+- On an expense kind group (`20.*`): **Add item…**, **Rename…**, **Hide** (or
+  **Show** for a hidden one), **Delete…**, **Refresh**. The root account `20`
+  and groups with other codes do not allow adding items.
 - On an item: **Rename…**, **Move to group…**, **Merge…**, **Hide**/**Show**,
   **Delete…**.
 - Items without a group are collected under "(no group)"; they can be renamed,
   moved to a group, hidden, merged or deleted.
 
 The **Move item** dialog shows the item, its current group and the destination
-group. The **Merge expense names** dialog shows the source and destination
+group. Only expense kind groups `20.*` are available as destinations; an item
+from another group can be moved into such a group. The **Merge expense names** dialog shows the source and destination
 items; after confirmation, all transactions of the source item are moved to
 the destination item and the source item is deleted.
 
@@ -532,6 +541,9 @@ a drawer), an operations table and totals.
   - income: **Date**, **Income item** (selected from existing income items),
     **Amount**, **Currency**.
 - Form buttons: **Save**, **Save and add more** (when adding only), **Cancel**.
+- In all operation forms (expenses, income, currency, deposits, liabilities)
+  amount fields accept a number or a simple arithmetic expression (`123*2`,
+  `12+56-5`, parentheses, division; supports `+`, `-`, `*`, `/`).
 - The table row **Actions** menu (⋯): **Edit** and **Delete** (with
   confirmation).
 

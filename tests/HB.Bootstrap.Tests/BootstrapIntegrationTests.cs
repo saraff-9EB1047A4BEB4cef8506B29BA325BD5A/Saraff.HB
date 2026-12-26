@@ -111,8 +111,8 @@ namespace HB.Bootstrap.Tests
             var transactionsService = session.GetService<ITransactionsService>();
 
             int cashId = await accountsService.AddAccountAsync(new Account { Code = "CASH", Name = "Cash", Domain = AccountDomain.Currency });
-            int groupId = await accountsService.AddAccountAsync(new Account { Code = "GROUP", Name = "Daily", Domain = AccountDomain.Expense, Kind = AccountKind.Group });
-            int foodId = await accountsService.AddAccountAsync(new Account { Code = "FOOD", Name = "Food / drink", Domain = AccountDomain.Expense, ParentAccountId = groupId });
+            int groupId = await accountsService.AddAccountAsync(new Account { Code = "20.1", Name = "Daily", Domain = AccountDomain.Expense, Kind = AccountKind.Group });
+            int foodId = await accountsService.AddAccountAsync(new Account { Code = "20.1.1", Name = "Food / drink", Domain = AccountDomain.Expense, ParentAccountId = groupId });
 
             await transactionsService.AddTransactionAsync(new Transaction { Date = new DateTime(2026, 1, 15), DebitAccountId = cashId, CreditAccountId = foodId, Amount = 100m, Quantity = 1m });
             await transactionsService.AddTransactionAsync(new Transaction { Date = new DateTime(2026, 2, 20), DebitAccountId = cashId, CreditAccountId = foodId, Amount = 50m, Quantity = 1m });
@@ -483,14 +483,14 @@ namespace HB.Bootstrap.Tests
 
             int groupId = await accounts.AddAccountAsync(new Account
             {
-                Code = "G1",
+                Code = "20.1",
                 Name = "Group One",
                 Kind = AccountKind.Group,
                 Domain = AccountDomain.Expense
             });
             int articleId = await accounts.AddAccountAsync(new Account
             {
-                Code = "G1.1",
+                Code = "20.1.1",
                 Name = "Article One",
                 Kind = AccountKind.Article,
                 Domain = AccountDomain.Expense,
@@ -498,7 +498,7 @@ namespace HB.Bootstrap.Tests
             });
             int secondArticleId = await accounts.AddAccountAsync(new Account
             {
-                Code = "G1.2",
+                Code = "20.1.2",
                 Name = "Article Two",
                 Kind = AccountKind.Article,
                 Domain = AccountDomain.Expense,
@@ -568,39 +568,49 @@ namespace HB.Bootstrap.Tests
             var kinds = new List<HbDataChangeKind>();
             notifier.Changed += (_, e) => kinds.Add(e.Kind);
 
-            int group1 = await accounts.AddAccountAsync(new Account { Code = "G1", Name = "Group One", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
-            int group2 = await accounts.AddAccountAsync(new Account { Code = "G2", Name = "Group Two", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
-            int group3 = await accounts.AddAccountAsync(new Account { Code = "G3", Name = "Group Three", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
-            int coffee = await accounts.AddAccountAsync(new Account { Code = "G1.1", Name = "Coffee", Description = "desc", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group1 });
-            int tea = await accounts.AddAccountAsync(new Account { Code = "G2.1", Name = "Tea", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group2 });
-            int duplicateCoffee = await accounts.AddAccountAsync(new Account { Code = "G2.2", Name = "Coffee", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group2 });
-            int hidden = await accounts.AddAccountAsync(new Account { Code = "G1.2", Name = ".Hidden", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group1 });
+            int group1 = await accounts.AddAccountAsync(new Account { Code = "20.1", Name = "Group One", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
+            int group2 = await accounts.AddAccountAsync(new Account { Code = "20.2", Name = "Group Two", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
+            int group3 = await accounts.AddAccountAsync(new Account { Code = "20.3", Name = "Group Three", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
+            int legacyGroup = await accounts.AddAccountAsync(new Account { Code = "21", Name = "Legacy", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
+            int coffee = await accounts.AddAccountAsync(new Account { Code = "20.1.1", Name = "Coffee", Description = "desc", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group1 });
+            int tea = await accounts.AddAccountAsync(new Account { Code = "20.2.1", Name = "Tea", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group2 });
+            int duplicateCoffee = await accounts.AddAccountAsync(new Account { Code = "20.2.2", Name = "Coffee", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group2 });
+            int hidden = await accounts.AddAccountAsync(new Account { Code = "20.1.2", Name = ".Hidden", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group1 });
             int loose = await accounts.AddAccountAsync(new Account { Code = "U1", Name = "Loose", Kind = AccountKind.Article, Domain = AccountDomain.Expense });
             int currency = await accounts.AddAccountAsync(new Account { Code = "2.1", Name = "Dollar", Kind = AccountKind.Article, Domain = AccountDomain.Currency, CurrencyCode = "USD" });
 
+            await Assert.ThrowsAsync<HbException>(() => accounts.AddAccountAsync(new Account
+            {
+                Code = "21.1",
+                Name = "Legacy item",
+                Kind = AccountKind.Article,
+                Domain = AccountDomain.Expense,
+                ParentAccountId = legacyGroup
+            }));
             await Assert.ThrowsAsync<HbException>(() => accounts.MoveExpenseArticleAsync(coffee, group2));
             await Assert.ThrowsAsync<HbException>(() => accounts.MoveExpenseArticleAsync(coffee, group1));
             await Assert.ThrowsAsync<HbException>(() => accounts.MoveExpenseArticleAsync(group1, group3));
             await Assert.ThrowsAsync<HbException>(() => accounts.MoveExpenseArticleAsync(coffee, tea));
+            await Assert.ThrowsAsync<HbException>(() => accounts.MoveExpenseArticleAsync(coffee, legacyGroup));
 
             await accounts.MoveExpenseArticleAsync(hidden, group3);
             var movedHidden = await accounts.GetAccountAsync(hidden);
             Assert.NotNull(movedHidden);
             Assert.Equal(".Hidden", movedHidden!.Name);
             Assert.Equal(group3, movedHidden.ParentAccountId);
-            Assert.Equal("G3.1", movedHidden.Code);
+            Assert.Equal("20.3.1", movedHidden.Code);
 
             await accounts.MoveExpenseArticleAsync(coffee, group3);
             var movedCoffee = await accounts.GetAccountAsync(coffee);
             Assert.Equal("Coffee", movedCoffee!.Name);
             Assert.Equal("desc", movedCoffee.Description);
             Assert.Equal(group3, movedCoffee.ParentAccountId);
-            Assert.Equal("G3.2", movedCoffee.Code);
+            Assert.Equal("20.3.2", movedCoffee.Code);
 
             await accounts.MoveExpenseArticleAsync(loose, group1);
             var movedLoose = await accounts.GetAccountAsync(loose);
             Assert.Equal(group1, movedLoose!.ParentAccountId);
-            Assert.Equal("G1.1", movedLoose.Code);
+            Assert.Equal("20.1.1", movedLoose.Code);
 
             await Assert.ThrowsAsync<HbException>(() => accounts.MergeExpenseArticlesAsync(coffee, coffee));
             await Assert.ThrowsAsync<HbException>(() => accounts.MergeExpenseArticlesAsync(group1, coffee));
@@ -616,7 +626,7 @@ namespace HB.Bootstrap.Tests
             await Assert.ThrowsAsync<HbException>(() => accounts.MergeExpenseArticlesAsync(loose, tea));
             await transactions.DeleteTransactionAsync(debitTransactionId);
 
-            int pairSource = await accounts.AddAccountAsync(new Account { Code = "G3.3", Name = "Pair Source", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group3 });
+            int pairSource = await accounts.AddAccountAsync(new Account { Code = "20.3.3", Name = "Pair Source", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group3 });
             long pairTransactionId = await transactions.AddTransactionAsync(new Transaction
             {
                 Date = new DateTime(2026, 9, 18),
@@ -628,7 +638,7 @@ namespace HB.Bootstrap.Tests
             await Assert.ThrowsAsync<HbException>(() => accounts.MergeExpenseArticlesAsync(pairSource, tea));
             await transactions.DeleteTransactionAsync(pairTransactionId);
 
-            int zeroArticle = await accounts.AddAccountAsync(new Account { Code = "G1.2", Name = "Zero", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group1 });
+            int zeroArticle = await accounts.AddAccountAsync(new Account { Code = "20.1.2", Name = "Zero", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = group1 });
             Assert.Equal(0, await accounts.MergeExpenseArticlesAsync(zeroArticle, tea));
             Assert.Null(await accounts.GetAccountAsync(zeroArticle));
             Assert.NotNull(await accounts.GetAccountAsync(pairSource));
@@ -661,6 +671,39 @@ namespace HB.Bootstrap.Tests
             await accounts.DeleteAccountAsync(group3);
             await accounts.DeleteAccountAsync(group2);
             await accounts.DeleteAccountAsync(group1);
+            await accounts.DeleteAccountAsync(legacyGroup);
+            Assert.Empty(await accounts.GetAccountsAsync());
+        }
+
+        [Fact]
+        public async Task Accounts_AddExpenseAccounts_RetriesConflictingCodes()
+        {
+            using var factory = HbBootstrap.CreateSessionFactory(SystemConnectionString);
+            using var session = factory.Open("admin", AdminPassword, DatabaseName);
+            var accounts = session.GetService<IAccountsService>();
+
+            var firstGroup = new Account { Code = "20.1", Name = "Group One", Kind = AccountKind.Group, Domain = AccountDomain.Expense };
+            var secondGroup = new Account { Code = "20.1", Name = "Group Two", Kind = AccountKind.Group, Domain = AccountDomain.Expense };
+            var firstGroupId = await accounts.AddAccountAsync(firstGroup);
+            var secondGroupId = await accounts.AddAccountAsync(secondGroup);
+            Assert.NotEqual(firstGroupId, secondGroupId);
+            Assert.NotEqual(firstGroup.Code, secondGroup.Code);
+            Assert.Equal("20.1", firstGroup.Code);
+            Assert.Equal("20.2", secondGroup.Code);
+
+            var firstArticle = new Account { Code = "20.1.1", Name = "Article One", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = firstGroupId };
+            var secondArticle = new Account { Code = "20.1.1", Name = "Article Two", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = firstGroupId };
+            var firstArticleId = await accounts.AddAccountAsync(firstArticle);
+            var secondArticleId = await accounts.AddAccountAsync(secondArticle);
+            Assert.NotEqual(firstArticleId, secondArticleId);
+            Assert.Equal("20.1.1", firstArticle.Code);
+            Assert.Equal("20.1.2", secondArticle.Code);
+
+            Assert.Equal(4, (await accounts.GetAccountsAsync()).Select(a => a.Code).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            await accounts.DeleteAccountAsync(firstArticleId);
+            await accounts.DeleteAccountAsync(secondArticleId);
+            await accounts.DeleteAccountAsync(firstGroupId);
+            await accounts.DeleteAccountAsync(secondGroupId);
             Assert.Empty(await accounts.GetAccountsAsync());
         }
 

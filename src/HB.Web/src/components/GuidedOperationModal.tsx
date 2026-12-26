@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, App, Button, DatePicker, Form, InputNumber, Modal, Select, Space } from 'antd';
+import { Alert, App, Button, DatePicker, Form, Modal, Select, Space } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/endpoints';
@@ -7,7 +7,9 @@ import { getErrorMessage } from '../api/errors';
 import { operationKindKeys } from '../api/labels';
 import type { Account, OperationKind, Transaction } from '../api/types';
 import { useInvalidateLedger } from '../hooks/useInvalidateLedger';
-import { datePickerFormat, toLocalDateTime } from '../utils/format';
+import { parseAmountExpression } from '../utils/amountExpression';
+import { datePickerFormat, formatAmountInput, toLocalDateTime } from '../utils/format';
+import { AmountExpressionInput } from './AmountExpressionInput';
 import {
   getGuidedAccountChoices, guidedOperationKinds, toGuidedTransaction,
   type GuidedOperationDomain, type GuidedOperationKind,
@@ -28,7 +30,7 @@ interface GuidedValues {
   kind: GuidedOperationKind;
   articleId?: number;
   currencyId?: number;
-  amount?: number | null;
+  amount?: string | null;
 }
 
 export function GuidedOperationModal({ open, ...props }: GuidedOperationModalProps) {
@@ -67,7 +69,9 @@ function GuidedOperationEditor({ domain, accounts, editing, initialDate, initial
     setError(null);
     try {
       const values = validated ?? await form.validateFields().catch(() => undefined);
-      if (!values || !values.amount) return;
+      if (!values) return;
+      const parsedAmount = parseAmountExpression(values.amount);
+      if (!parsedAmount.ok) return;
       const choices = accountChoices(values.kind);
       const article = choices.articles.find((account) => account.id === values.articleId);
       const currency = choices.currencies.find((account) => account.id === values.currencyId);
@@ -78,13 +82,13 @@ function GuidedOperationEditor({ domain, accounts, editing, initialDate, initial
         ]);
         return;
       }
-      const transaction = toGuidedTransaction(toLocalDateTime(values.date.startOf('day')), values.kind, article, currency, values.amount, editing);
+      const transaction = toGuidedTransaction(toLocalDateTime(values.date.startOf('day')), values.kind, article, currency, parsedAmount.value, editing);
       if (editing) await api.updateTransaction({ ...transaction, id: editing.id });
       else await api.createTransaction(transaction);
       message.success(t(editing ? 'transactions.updated' : 'transactions.created'));
       await invalidate();
       if (saveMore && !editing) {
-        form.setFieldValue('amount', null);
+        form.setFieldValue('amount', '');
         focusNext.current = true;
       } else {
         onClose();
@@ -138,7 +142,7 @@ function GuidedOperationEditor({ domain, accounts, editing, initialDate, initial
           kind: startKind,
           articleId,
           currencyId,
-          amount: editing?.amount,
+          amount: editing ? formatAmountInput(editing.amountText ?? editing.amount) : undefined,
         }}
         onFinish={(values) => void submit(false, values)}
         onValuesChange={(changed) => {
@@ -155,10 +159,18 @@ function GuidedOperationEditor({ domain, accounts, editing, initialDate, initial
         {deposits ? articleField : kindField}
         {deposits ? kindField : articleField}
         <Form.Item name="amount" label={t('transactions.amount')} rules={[
-          { required: true, message: t('transactions.amountRequired') },
-          { type: 'number', min: 0.0001, message: t('transactions.amountPositive') },
+          { required: true, whitespace: true, message: t('transactions.amountRequired') },
+          {
+            validator(_, value) {
+              if (value === null || value === undefined || String(value).trim() === '') return Promise.resolve();
+              const parsed = parseAmountExpression(String(value));
+              if (parsed.ok) return Promise.resolve();
+              return Promise.reject(new Error(t(parsed.error === 'positive'
+                ? 'transactions.amountPositive' : 'transactions.amountInvalid')));
+            },
+          },
         ]}>
-          <InputNumber className="hb-full-width" min={0} precision={4} step={0.01} />
+          <AmountExpressionInput className="hb-full-width" />
         </Form.Item>
         <Form.Item name="currencyId" label={t('guidedOperations.currency')}
           rules={[{ required: true, message: t('guidedOperations.currencyRequired') }]}

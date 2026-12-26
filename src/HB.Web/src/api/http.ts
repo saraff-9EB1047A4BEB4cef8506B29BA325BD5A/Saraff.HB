@@ -14,6 +14,7 @@ import type { TokenPair } from './types';
 export interface ApiRequestOptions {
   method?: string;
   body?: unknown;
+  rawBody?: string;
   auth?: boolean;
   tablespace?: boolean;
   signal?: AbortSignal;
@@ -90,12 +91,12 @@ export async function refreshAccessToken(): Promise<string | null> {
 }
 
 function buildHeaders(path: string, options: ApiRequestOptions): Record<string, string> {
-  const { auth = true, body } = options;
+  const { auth = true, body, rawBody } = options;
   const headers: Record<string, string> = {
     'Accept-Language': currentLanguageTag(),
     ...(options.headers ?? {}),
   };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (body !== undefined || rawBody !== undefined) headers['Content-Type'] = 'application/json';
   if (auth) {
     const token = getAccessToken();
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -136,12 +137,12 @@ async function parseSuccess<T>(response: Response): Promise<T> {
 }
 
 async function send<T>(path: string, options: ApiRequestOptions, retried: boolean): Promise<T> {
-  const { method = 'GET', body, auth = true, signal } = options;
+  const { method = 'GET', body, rawBody, auth = true, signal } = options;
   const response = await rawFetch(apiUrl(path), {
     method,
     headers: buildHeaders(path, options),
     signal,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
   });
 
   const refreshable = auth && !NO_REFRESH_PATHS.some((prefix) => path.startsWith(prefix));

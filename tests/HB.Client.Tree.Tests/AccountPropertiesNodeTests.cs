@@ -15,10 +15,10 @@ namespace HB.Client.Tree.Tests
         public void ExpensePropertiesRoot_BuildsGroupsArticlesAndUngrouped()
         {
             var service = new FakeAccountsService();
-            service.Add(new Account { Id = 1, Code = "G1", Name = "Food", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
-            service.Add(new Account { Id = 2, Code = "G1.1", Name = "Bread", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = 1 });
+            service.Add(new Account { Id = 1, Code = "20.1", Name = "Food", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
+            service.Add(new Account { Id = 2, Code = "20.1.1", Name = "Bread", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = 1 });
             service.Add(new Account { Id = 3, Code = "G3", Name = "Other", Kind = AccountKind.Article, Domain = AccountDomain.Expense });
-            service.Add(new Account { Id = 4, Code = "G2", Name = "Transport", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
+            service.Add(new Account { Id = 4, Code = "20.2", Name = "Transport", Kind = AccountKind.Group, Domain = AccountDomain.Expense });
 
             var root = new ExpensePropertiesRootNode("work", "Расходы", service);
             Assert.Equal("Расходы", root.Name);
@@ -78,9 +78,12 @@ namespace HB.Client.Tree.Tests
             var top = root.GetChildren().Cast<ExpenseGroupPropertyNode>().ToList();
             Assert.Equal(new[] { "расходы", "Транспорт" }, top.Select(n => n.Name));
             Assert.DoesNotContain(top[0].Commands, c => c is ToggleHiddenAccountPropertyCommand);
+            Assert.DoesNotContain(top[0].Commands, c => c is AddExpenseArticlePropertyCommand);
+            Assert.DoesNotContain(top[1].Commands, c => c is AddExpenseArticlePropertyCommand);
 
             var food = Assert.IsType<ExpenseGroupPropertyNode>(Assert.Single(top[0].GetChildren()));
             Assert.Equal("продукты питания", food.Name);
+            Assert.Contains(food.Commands, c => c is AddExpenseArticlePropertyCommand);
             var toggleGroup = Assert.Single(food.Commands.OfType<ToggleHiddenAccountPropertyCommand>());
             Assert.Equal("Скрыть", toggleGroup.Name);
             Assert.Equal(HbIcons.Disable, toggleGroup.ImageKey);
@@ -332,13 +335,14 @@ namespace HB.Client.Tree.Tests
             {
                 var accounts = new List<Account>
                 {
-                    new() { Id = 1, Code = "G1", Name = "Food", Kind = AccountKind.Group, Domain = AccountDomain.Expense },
-                    new() { Id = 2, Code = "G1.1", Name = "Nested", Kind = AccountKind.Group, Domain = AccountDomain.Expense, ParentAccountId = 1 },
-                    new() { Id = 3, Code = "G2", Name = "Home", Kind = AccountKind.Group, Domain = AccountDomain.Expense },
+                    new() { Id = 1, Code = "20.1", Name = "Food", Kind = AccountKind.Group, Domain = AccountDomain.Expense },
+                    new() { Id = 2, Code = "20.1.1", Name = "Nested", Kind = AccountKind.Group, Domain = AccountDomain.Expense, ParentAccountId = 1 },
+                    new() { Id = 3, Code = "20.2", Name = "Home", Kind = AccountKind.Group, Domain = AccountDomain.Expense },
                     new() { Id = 4, Code = "G3", Name = "Hidden", Kind = AccountKind.Group, Domain = AccountDomain.Expense },
-                    new() { Id = 10, Code = "G1.1.1", Name = "Coffee", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = 2 },
-                    new() { Id = 11, Code = "G1.1.2", Name = "Tea", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = 2 },
-                    new() { Id = 12, Code = "G1.1.3", Name = ".Old", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = 2 },
+                    new() { Id = 5, Code = "21", Name = "Legacy", Kind = AccountKind.Group, Domain = AccountDomain.Expense },
+                    new() { Id = 10, Code = "20.1.1.1", Name = "Coffee", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = 2 },
+                    new() { Id = 11, Code = "20.1.1.2", Name = "Tea", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = 2 },
+                    new() { Id = 12, Code = "20.1.1.3", Name = ".Old", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = 2 },
                     new() { Id = 13, Code = "G3.1", Name = "Coffee", Kind = AccountKind.Article, Domain = AccountDomain.Expense, ParentAccountId = 4 }
                 };
                 accounts[3].Name = ".Hidden";
@@ -354,6 +358,7 @@ namespace HB.Client.Tree.Tests
                 var moveTargets = ExpensePropertyTargets.BuildMoveTargets(source, accounts);
                 Assert.DoesNotContain(moveTargets, t => t.Group.Id == 2);
                 Assert.DoesNotContain(moveTargets, t => t.Group.Id == 4);
+                Assert.DoesNotContain(moveTargets, t => t.Group.Id == 5);
                 Assert.Contains(moveTargets, t => t.Group.Id == 1);
                 Assert.Contains(moveTargets, t => t.Group.Id == 3);
                 Assert.Equal("Food / Nested", ExpensePropertyTargets.GroupPath(accounts, 2));

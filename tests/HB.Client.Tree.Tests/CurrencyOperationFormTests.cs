@@ -218,6 +218,55 @@ namespace HB.Client.Tree.Tests
             });
         }
 
+        [Fact]
+        public void CurrencyOperationForm_AcceptsMathematicalExpressionsInBothAmounts()
+        {
+            RunSta(() =>
+            {
+                var oldBase = Currency(1, "1.1", "Старый рубль", "BYR");
+                var currentBase = Currency(2, "1.2", "Текущий рубль", "BYN");
+                var usd = Currency(3, "2.1", "Доллар", "USD");
+                CurrencyDraft? saved = null;
+
+                using var form = new CurrencyOperationForm(DateTime.Today, new[] { oldBase, currentBase }, currentBase,
+                    new[] { usd }, null, draft => saved = draft, (_, _) => throw new InvalidOperationException());
+                form.StartPosition = FormStartPosition.Manual;
+                form.Location = new Point(-3000, -3000);
+                form.ShowInTaskbar = false;
+                form.Show();
+                System.Windows.Forms.Application.DoEvents();
+
+                var sourceAmount = Amount(form, "Отдаю: сумма");
+                var destinationAmount = Amount(form, "Получаю: сумма");
+                var save = Button(form, "Сохранить");
+
+                sourceAmount.Text = "100*2";
+                destinationAmount.Text = "10+5-3";
+                var draft = form.Draft;
+                Assert.NotNull(draft);
+                Assert.Equal((200m, 12m), (draft.SourceAmount, draft.DestinationAmount));
+                Assert.True(save.Enabled);
+
+                destinationAmount.Text = "1/0";
+                Assert.Null(form.Draft);
+                Assert.False(save.Enabled);
+                Assert.NotEmpty(form.HintText);
+
+                destinationAmount.Text = "(10+5)*2";
+                sourceAmount.Text = "100/4";
+                Assert.True(save.Enabled);
+                sourceAmount.Focus();
+                destinationAmount.Focus();
+                System.Windows.Forms.Application.DoEvents();
+                Assert.Equal(HbNumber.FormatAmount(25m), sourceAmount.Text);
+
+                save.PerformClick();
+                System.Windows.Forms.Application.DoEvents();
+                Assert.NotNull(saved);
+                Assert.Equal((25m, 30m), (saved!.SourceAmount, saved.DestinationAmount));
+            });
+        }
+
         private static Account Currency(int id, string code, string name, string currencyCode, int? parent = null) => new()
         {
             Id = id,

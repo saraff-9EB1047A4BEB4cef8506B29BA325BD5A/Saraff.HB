@@ -252,7 +252,11 @@ namespace HB.Client.Tree.Nodes
         {
             get
             {
-                yield return new AddExpenseArticlePropertyCommand();
+                if (ExpenseAccountCodes.IsKindGroup(Account))
+                {
+                    yield return new AddExpenseArticlePropertyCommand();
+                }
+
                 yield return new RenameAccountPropertyCommand();
                 if (CanToggleHidden)
                 {

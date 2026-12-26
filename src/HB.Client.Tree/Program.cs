@@ -949,7 +949,7 @@ namespace HB.Client.Tree
             }
 
             var suffix = Guid.NewGuid().ToString("N").Substring(0, 8);
-            var groupCode = "P" + suffix;
+            var groupCode = "20.P" + suffix;
             int? groupId = null;
             int? articleId = null;
             long? transactionId = null;
@@ -1048,8 +1048,8 @@ namespace HB.Client.Tree
             }
 
             var suffix = Guid.NewGuid().ToString("N").Substring(0, 8);
-            var groupCode1 = "M1" + suffix;
-            var groupCode2 = "M2" + suffix;
+            var groupCode1 = "20.M1" + suffix;
+            var groupCode2 = "20.M2" + suffix;
             var articles = new List<int>();
             var groups = new List<int>();
             var currencies = new List<int>();

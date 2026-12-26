@@ -7,7 +7,7 @@ import dayjs from 'dayjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api/endpoints';
 import { AccountDomain, AccountKind, OperationKind, type Account } from '../api/types';
-import { datePickerFormat } from '../utils/format';
+import { datePickerFormat, formatAmountInput } from '../utils/format';
 import { CurrencyOperationModal, isCurrencyOperationKind, type CurrencyOperationModalProps } from './CurrencyOperationModal';
 
 vi.mock('react-i18next', async (importOriginal) => ({
@@ -42,7 +42,7 @@ function renderModal(props: Partial<CurrencyOperationModalProps> = {}) {
 }
 
 const select = (name: string) => screen.getByRole('combobox', { name });
-const amount = (giving: boolean) => screen.getByRole('spinbutton', { name: giving ? 'currency.giveAmount' : 'currency.receiveAmount' });
+const amount = (giving: boolean) => screen.getByRole('textbox', { name: giving ? 'currency.giveAmount' : 'currency.receiveAmount' });
 const save = () => screen.getByRole('button', { name: 'common.save' });
 
 async function choose(user: ReturnType<typeof userEvent.setup>, name: string, option: string) {
@@ -90,7 +90,7 @@ describe('currency operation modal', () => {
     enterAmounts('25', '10');
     await user.click(save());
     await waitFor(() => expect(api.createTransaction).toHaveBeenCalledWith(expect.objectContaining({
-      operationKind: OperationKind.Purchase, debitAccountId: 3, creditAccountId: 4, amount: 25, quantity: 10, comment: '',
+      operationKind: OperationKind.Purchase, debitAccountId: 3, creditAccountId: 4, amount: '25', quantity: '10', comment: '',
     })));
   });
 
@@ -104,10 +104,12 @@ describe('currency operation modal', () => {
     renderModal({ editing, baseAccountId: 3, initialDate: '2026-03-19' });
     expect(screen.queryByLabelText('currency.comment')).not.toBeInTheDocument();
     expect(select('currency.receive')).toBeDisabled();
-    expect(amount(true)).toHaveValue('10.0000');
-    expect(amount(false)).toHaveValue('25.0000');
+    expect(amount(true)).toHaveValue(formatAmountInput(10));
+    expect(amount(false)).toHaveValue(formatAmountInput(25));
     await user.click(save());
-    await waitFor(() => expect(api.updateTransaction).toHaveBeenCalledWith(editing));
+    await waitFor(() => expect(api.updateTransaction).toHaveBeenCalledWith({
+      ...editing, amount: '25', quantity: '10',
+    }));
     expect(api.createTransaction).not.toHaveBeenCalled();
   });
 
@@ -123,7 +125,7 @@ describe('currency operation modal', () => {
     enterAmounts('50', '45');
     await user.click(save());
     await waitFor(() => expect(api.createTransaction).toHaveBeenCalledWith(expect.objectContaining({
-      operationKind: OperationKind.Conversion, debitAccountId: 4, creditAccountId: 5, amount: 50, quantity: 45,
+      operationKind: OperationKind.Conversion, debitAccountId: 4, creditAccountId: 5, amount: '50', quantity: '45',
     })));
   });
 
@@ -136,7 +138,7 @@ describe('currency operation modal', () => {
     enterAmounts('10000', '1');
     await user.click(save());
     await waitFor(() => expect(api.createTransaction).toHaveBeenCalledWith(expect.objectContaining({
-      operationKind: OperationKind.Denomination, debitAccountId: 2, creditAccountId: 3, amount: 10000, quantity: 1,
+      operationKind: OperationKind.Denomination, debitAccountId: 2, creditAccountId: 3, amount: '10000', quantity: '1',
     })));
   });
 
@@ -149,7 +151,9 @@ describe('currency operation modal', () => {
     };
     renderModal({ editing, baseAccountId: 3 });
     await user.click(save());
-    await waitFor(() => expect(api.updateTransaction).toHaveBeenCalledWith(editing));
+    await waitFor(() => expect(api.updateTransaction).toHaveBeenCalledWith({
+      ...editing, amount: '10000', quantity: '1',
+    }));
   });
 
   it('keeps the initialized date and selected currencies while clearing and refocusing amounts on repeat', async () => {
@@ -169,8 +173,29 @@ describe('currency operation modal', () => {
     enterAmounts('50', '20');
     await user.click(save());
     await waitFor(() => expect(api.createTransaction).toHaveBeenNthCalledWith(2, expect.objectContaining({
-      date: `${initialDate}T00:00:00`, debitAccountId: 3, creditAccountId: 4, amount: 50, quantity: 20,
+      date: `${initialDate}T00:00:00`, debitAccountId: 3, creditAccountId: 4, amount: '50', quantity: '20',
     })));
+  });
+
+  it('evaluates expressions in both amounts and rejects invalid ones', async () => {
+    const user = userEvent.setup();
+    renderModal({ baseAccountId: 3 });
+    await choose(user, 'currency.receive', 'USD');
+    enterAmounts('100*2', '10+5-3');
+    await user.click(save());
+    await waitFor(() => expect(api.createTransaction).toHaveBeenCalledWith(expect.objectContaining({
+      amount: '200', quantity: '12',
+    })));
+
+    vi.mocked(api.createTransaction).mockClear();
+    enterAmounts('1/0', '10');
+    expect(screen.getByText('currency.amountInvalid')).toBeVisible();
+    await user.click(save());
+    await waitFor(() => expect(api.createTransaction).not.toHaveBeenCalled());
+
+    enterAmounts('25', '0');
+    await user.click(save());
+    expect(screen.getByText('currency.amountPositive')).toBeVisible();
   });
 
   it.each([undefined, 'not-a-date', '2026-3-19', '2026-02-29', '2026-03-19T00:00:00'])('defaults to today for initialDate %s', (initialDate) => {

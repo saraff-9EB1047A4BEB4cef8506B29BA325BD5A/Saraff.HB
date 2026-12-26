@@ -9,6 +9,7 @@ namespace HB.Application
     [HbProxyRequired]
     public sealed class AccountsService : Component, IAccountsService
     {
+        private const int AddAccountMaxAttempts = 8;
         private readonly IAccountsRepository _accounts;
         private readonly IHbDataChangeNotifier _notifier;
 
@@ -27,9 +28,58 @@ namespace HB.Application
         public async Task<int> AddAccountAsync(Account account)
         {
             Account.Validate(account);
-            var id = await _accounts.AddAsync(account).ConfigureAwait(false);
-            _notifier.Notify(HbDataChangeKind.Accounts);
-            return id;
+            if (IsExpenseArticle(account) && account.ParentAccountId is int parentId)
+            {
+                var all = await _accounts.GetAllAsync().ConfigureAwait(false);
+                ValidateExpenseArticleParent(all, parentId);
+            }
+
+            for (var attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    var id = await _accounts.AddAsync(account).ConfigureAwait(false);
+                    _notifier.Notify(HbDataChangeKind.Accounts);
+                    return id;
+                }
+                catch (AccountCodeConflictException)
+                {
+                    if (!CanRefreshExpenseCode(account) || attempt >= AddAccountMaxAttempts - 1)
+                    {
+                        throw new HbException(HbText.Get(HbKeys.Errors.Account.CodeConflict));
+                    }
+
+                    var all = await _accounts.GetAllAsync().ConfigureAwait(false);
+                    if (IsExpenseArticle(account))
+                    {
+                        var parent = ValidateExpenseArticleParent(all, account.ParentAccountId!.Value);
+                        account.Code = ExpenseAccountCodes.NextArticleCode(all, parent);
+                    }
+                    else
+                    {
+                        account.Code = ExpenseAccountCodes.NextGroupCode(all);
+                    }
+                }
+            }
+        }
+
+        private static bool IsExpenseArticle(Account account)
+            => account.Domain == AccountDomain.Expense && account.Kind == AccountKind.Article;
+
+        private static bool CanRefreshExpenseCode(Account account)
+            => account.Domain == AccountDomain.Expense
+                && ((account.Kind == AccountKind.Group && ExpenseAccountCodes.IsKindCode(account.Code))
+                    || (account.Kind == AccountKind.Article && account.ParentAccountId is not null));
+
+        private static Account ValidateExpenseArticleParent(IReadOnlyList<Account> all, int parentId)
+        {
+            var parent = all.FirstOrDefault(a => a.Id == parentId);
+            if (parent is null || !ExpenseAccountCodes.IsKindGroup(parent))
+            {
+                throw new HbException(HbText.Get(HbKeys.Errors.Account.ExpenseKindGroupRequired));
+            }
+
+            return parent;
         }
 
         public Task<Account?> GetAccountAsync(int id)
@@ -184,6 +234,11 @@ namespace HB.Application
             if (target.Domain != AccountDomain.Expense || target.Kind != AccountKind.Group)
             {
                 throw new HbException(HbText.Get(HbKeys.Errors.Account.MoveTargetNotGroup));
+            }
+
+            if (!ExpenseAccountCodes.IsKindGroup(target))
+            {
+                throw new HbException(HbText.Get(HbKeys.Errors.Account.ExpenseKindGroupRequired));
             }
 
             if (article.ParentAccountId == targetGroupId)

@@ -1,6 +1,8 @@
+import { serializeTransactionPayload } from './decimalJson';
 import { apiFetch } from './http';
 import type {
   Account,
+  TransactionPayload,
   AdminAcl,
   AdminMembership,
   AdminSubject,
@@ -56,10 +58,16 @@ export const api = {
     apiFetch<number>(`/api/accounts/${id}/move`, { method: 'POST', body: { groupId } }),
 
   getTransactions: () => apiFetch<Transaction[]>('/api/transactions'),
-  createTransaction: (transaction: Omit<Transaction, 'id'> & { id?: number }) =>
-    apiFetch<number>('/api/transactions', { method: 'POST', body: transaction }),
-  updateTransaction: (transaction: Transaction) =>
-    apiFetch<number>(`/api/transactions/${transaction.id}`, { method: 'PUT', body: transaction }),
+  createTransaction: (transaction: TransactionPayload) =>
+    apiFetch<number>('/api/transactions', {
+      method: 'POST',
+      rawBody: serializeTransactionPayload(transaction),
+    }),
+  updateTransaction: (transaction: TransactionPayload & { id: number }) =>
+    apiFetch<number>(`/api/transactions/${transaction.id}`, {
+      method: 'PUT',
+      rawBody: serializeTransactionPayload(transaction),
+    }),
   deleteTransaction: (id: number) => apiFetch<void>(`/api/transactions/${id}`, { method: 'DELETE' }),
 
   getReport: (path: string | null, start?: string, end?: string) =>

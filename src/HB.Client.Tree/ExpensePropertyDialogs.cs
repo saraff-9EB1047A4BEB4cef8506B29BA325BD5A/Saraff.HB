@@ -80,8 +80,7 @@ namespace HB.Client.Tree
             IReadOnlyList<Account> accounts)
         {
             var raw = accounts
-                .Where(a => a.Domain == AccountDomain.Expense
-                    && a.Kind == AccountKind.Group
+                .Where(a => ExpenseAccountCodes.IsKindGroup(a)
                     && a.Id != article.ParentAccountId
                     && !HbComboBoxSearch.IsHiddenValue(a.Name))
                 .Select(a => new { Group = a, Path = GroupPath(accounts, a.Id) })

@@ -110,6 +110,10 @@ body,
   width: 100%;
 }
 
+.hb-amount-input {
+  text-align: right;
+}
+
 .hb-stack {
   display: flex;
   flex-direction: column;

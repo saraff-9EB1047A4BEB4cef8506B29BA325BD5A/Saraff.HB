@@ -31,15 +31,16 @@ import { CurrencyOperationModal, isCurrencyOperationKind } from '../components/C
 import { GuidedOperationModal } from '../components/GuidedOperationModal';
 import { MoneyText } from '../components/MoneyText';
 import { useInvalidateLedger } from '../hooks/useInvalidateLedger';
-import { accountLabelById, datePickerFormat, formatDate, toDateOnly, toLocalDateTime } from '../utils/format';
+import { parseAmountExpression } from '../utils/amountExpression';
+import { accountLabelById, datePickerFormat, formatAmountInput, formatDate, toDateOnly, toLocalDateTime } from '../utils/format';
 import { getGuidedOperationDomain, guidedOperationKinds } from '../utils/guidedOperations';
 
 interface TransactionFormValues {
   date: Dayjs;
   debitAccountId: number;
   creditAccountId: number;
-  amount: number;
-  quantity: number;
+  amount: string;
+  quantity: string;
   comment?: string;
   counterpartyName?: string;
 }
@@ -116,25 +117,30 @@ export function TransactionsPage({ domain }: { domain?: 'deposits' | 'liabilitie
         date: dayjs(editing.date),
         debitAccountId: editing.debitAccountId,
         creditAccountId: editing.creditAccountId,
-        amount: editing.amount,
-        quantity: editing.quantity,
+        amount: editing.amountText ?? formatAmountInput(editing.amount, 'en-US'),
+        quantity: editing.quantityText ?? formatAmountInput(editing.quantity, 'en-US'),
         comment: editing.comment,
         counterpartyName: editing.counterpartyName ?? '',
       });
     } else {
       form.resetFields();
-      form.setFieldsValue({ date: dayjs(), quantity: 1 });
+      form.setFieldsValue({ date: dayjs(), quantity: '1' });
     }
   }, [genericOpen, editing, form]);
 
   const submit = async (values: TransactionFormValues) => {
     setSaving(true);
     setFormError(null);
+    const parsedAmount = parseAmountExpression(values.amount);
+    if (!parsedAmount.ok) {
+      setSaving(false);
+      return;
+    }
     const payload = {
       date: toLocalDateTime(values.date),
       debitAccountId: values.debitAccountId,
       creditAccountId: values.creditAccountId,
-      amount: values.amount,
+      amount: parsedAmount.value,
       quantity: values.quantity,
       operationKind: editing?.operationKind ?? OperationKind.None,
       comment: (values.comment ?? '').trim(),
@@ -373,18 +379,26 @@ export function TransactionsPage({ domain }: { domain?: 'deposits' | 'liabilitie
             name="amount"
             label={t('transactions.amount')}
             rules={[
-              { required: true, message: t('transactions.amountRequired') },
-              { type: 'number', min: 0.0001, message: t('transactions.amountPositive') },
+              { required: true, whitespace: true, message: t('transactions.amountRequired') },
+              {
+                validator(_, value) {
+                  if (value === null || value === undefined || String(value).trim() === '') return Promise.resolve();
+                  const parsed = parseAmountExpression(String(value));
+                  if (parsed.ok) return Promise.resolve();
+                  return Promise.reject(new Error(t(parsed.error === 'positive'
+                    ? 'transactions.amountPositive' : 'transactions.amountInvalid')));
+                },
+              },
             ]}
           >
-            <InputNumber min={0} precision={4} step={0.01} className="hb-full-width" />
+            <InputNumber<string> stringMode min="0" precision={4} step={0.01} className="hb-full-width" />
           </Form.Item>
           <Form.Item
             name="quantity"
             label={t('transactions.quantity')}
-            rules={[{ required: true, message: t('transactions.quantityRequired') }]}
+            rules={[{ required: true, whitespace: true, message: t('transactions.quantityRequired') }]}
           >
-            <InputNumber precision={4} step={1} className="hb-full-width" />
+            <InputNumber<string> stringMode precision={4} step={1} className="hb-full-width" />
           </Form.Item>
           <Form.Item name="comment" label={t('transactions.comment')}>
             <Input />

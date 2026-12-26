@@ -28,7 +28,7 @@ import {
 } from '../api/labels';
 import { AccountDomain, AccountKind, type Account } from '../api/types';
 import { useInvalidateLedger } from '../hooks/useInvalidateLedger';
-import { accountLabel } from '../utils/format';
+import { accountLabel, isExpenseKindGroup } from '../utils/format';
 
 interface AccountRow extends Account {
   children?: AccountRow[];
@@ -68,6 +68,8 @@ export function AccountsPage() {
   const [form] = Form.useForm<AccountFormValues>();
   const [mergeForm] = Form.useForm<{ destinationId: number }>();
   const [moveForm] = Form.useForm<{ groupId: number }>();
+  const selectedKind = Form.useWatch('kind', form);
+  const selectedDomain = Form.useWatch('domain', form);
 
   const [filterKind, setFilterKind] = useState<AccountKind | undefined>();
   const [filterDomain, setFilterDomain] = useState<AccountDomain | undefined>();
@@ -262,8 +264,12 @@ export function AccountsPage() {
     },
   ];
 
+  const parentKind = selectedKind ?? editing?.kind;
+  const parentDomain = selectedDomain ?? editing?.domain;
+  const expenseArticle = parentKind === AccountKind.Article && parentDomain === AccountDomain.Expense;
   const parentOptions = accounts
     .filter((account) => !editing || account.id !== editing.id)
+    .filter((account) => !expenseArticle || isExpenseKindGroup(account) || account.id === editing?.parentAccountId)
     .map((account) => ({ value: account.id, label: account.name }));
 
   return (
@@ -433,7 +439,9 @@ export function AccountsPage() {
             <Select
               showSearch
               optionFilterProp="label"
-               options={expenseGroups.map((a) => ({ value: a.id, label: a.name }))}
+               options={expenseGroups
+                 .filter(isExpenseKindGroup)
+                 .map((a) => ({ value: a.id, label: a.name }))}
             />
           </Form.Item>
         </Form>

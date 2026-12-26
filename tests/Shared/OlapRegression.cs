@@ -14,14 +14,14 @@ internal static class OlapRegression
         var transactions = session.GetService<ITransactionsService>();
         var provider = session.GetService<IHbOlapReportProvider>();
         var start = new DateTime(2026, 4, 1);
-        Task<int> Account(string name, AccountDomain domain, int? parent = null, bool group = false) =>
-            accounts.AddAccountAsync(new Account { Name = name, Code = name, Domain = domain,
+        Task<int> Account(string name, AccountDomain domain, int? parent = null, bool group = false, string? code = null) =>
+            accounts.AddAccountAsync(new Account { Name = name, Code = code ?? name, Domain = domain,
                 ParentAccountId = parent, Kind = group ? AccountKind.Group : AccountKind.Article });
         int cash = await Account("EUR", AccountDomain.Currency);
         int salary = await Account("Salary", AccountDomain.Profit);
-        int group = await Account("Food", AccountDomain.Expense, group: true);
-        int bread = await Account("Bread", AccountDomain.Expense, group);
-        int milk = await Account("Milk", AccountDomain.Expense, group);
+        int group = await Account("Food", AccountDomain.Expense, group: true, code: "20.1");
+        int bread = await Account("Bread", AccountDomain.Expense, group, code: "20.1.1");
+        int milk = await Account("Milk", AccountDomain.Expense, group, code: "20.1.2");
         int deposit = await Account("Savings", AccountDomain.Deposit);
         Task Post(int offset, int debit, int credit, decimal amount, OperationKind kind = OperationKind.None) =>
             transactions.AddTransactionAsync(new Transaction { Date = start.AddDays(offset).AddHours(18),

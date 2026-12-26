@@ -130,6 +130,12 @@
   <data name="Errors.Account.MoveTargetNotGroup" xml:space="preserve">
     <value>Целевой счёт должен быть группой расходов.</value>
   </data>
+  <data name="Errors.Account.ExpenseKindGroupRequired" xml:space="preserve">
+    <value>Статья расхода может находиться только в группе вида расхода (20.*).</value>
+  </data>
+  <data name="Errors.Account.CodeConflict" xml:space="preserve">
+    <value>Не удалось назначить свободный код счёта. Повторите операцию.</value>
+  </data>
   <data name="Errors.Account.MoveSameGroup" xml:space="preserve">
     <value>Статья уже находится в этой группе.</value>
   </data>

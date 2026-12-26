@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, App, AutoComplete, Button, DatePicker, Form, InputNumber, Modal, Select, Space, Typography } from 'antd';
+import { Alert, App, AutoComplete, Button, DatePicker, Form, Modal, Select, Space, Typography } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api/endpoints';
 import { getErrorMessage } from '../api/errors';
 import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction } from '../api/types';
 import { useInvalidateLedger } from '../hooks/useInvalidateLedger';
-import { datePickerFormat, isExpenseKindGroup, nextArticleCode, toLocalDateTime } from '../utils/format';
+import { parseAmountExpression } from '../utils/amountExpression';
+import { datePickerFormat, formatAmountInput, isExpenseKindGroup, nextArticleCode, toLocalDateTime } from '../utils/format';
+import { AmountExpressionInput } from './AmountExpressionInput';
 
 interface ExpenseFormModalProps {
   open: boolean;
@@ -20,7 +22,7 @@ interface ExpenseFormValues {
   date: Dayjs;
   groupId: number;
   articleName: string;
-  amount: number;
+  amount: string | null;
   currencyAccountId: number;
 }
 
@@ -70,7 +72,7 @@ export function ExpenseFormModal({ open, editing, accounts, initialDate, onClose
         date: dayjs(editing.date),
         groupId: article?.parentAccountId ?? undefined,
         articleName: article?.name ?? '',
-        amount: editing.amount,
+        amount: formatAmountInput(editing.amountText ?? editing.amount),
         currencyAccountId: editing.debitAccountId,
       });
     } else {
@@ -95,6 +97,9 @@ export function ExpenseFormModal({ open, editing, accounts, initialDate, onClose
     try {
       const values = await form.validateFields().catch(() => undefined);
       if (!values) return;
+      const parsedAmount = parseAmountExpression(values.amount);
+      if (!parsedAmount.ok) return;
+      const amount = parsedAmount.value;
       const group = groups.find((g) => g.id === values.groupId);
       if (!group) throw new Error(t('expenses.groupRequired'));
       const articleName = values.articleName.trim();
@@ -133,7 +138,7 @@ export function ExpenseFormModal({ open, editing, accounts, initialDate, onClose
           date: toLocalDateTime(values.date),
           debitAccountId: values.currencyAccountId,
           creditAccountId: article.id,
-          amount: values.amount,
+          amount,
           quantity: editing.quantity || 1,
           operationKind: OperationKind.None,
           comment: editing.comment ?? '',
@@ -145,7 +150,7 @@ export function ExpenseFormModal({ open, editing, accounts, initialDate, onClose
           date: toLocalDateTime(values.date),
           debitAccountId: values.currencyAccountId,
           creditAccountId: article.id,
-          amount: values.amount,
+          amount,
           quantity: 1,
           comment: '',
           operationKind: OperationKind.None,
@@ -155,7 +160,7 @@ export function ExpenseFormModal({ open, editing, accounts, initialDate, onClose
       }
       await invalidate();
       if (saveMore && !editing) {
-        form.setFieldValue('amount', null);
+        form.setFieldValue('amount', '');
         focusAmount.current = true;
       } else {
         onClose();
@@ -236,11 +241,19 @@ export function ExpenseFormModal({ open, editing, accounts, initialDate, onClose
           name="amount"
           label={t('expenses.amount')}
           rules={[
-            { required: true, message: t('transactions.amountRequired') },
-            { type: 'number', min: 0.0001, message: t('transactions.amountPositive') },
+            { required: true, whitespace: true, message: t('transactions.amountRequired') },
+            {
+              validator(_, value) {
+                if (value === null || value === undefined || String(value).trim() === '') return Promise.resolve();
+                const parsed = parseAmountExpression(String(value));
+                if (parsed.ok) return Promise.resolve();
+                return Promise.reject(new Error(t(parsed.error === 'positive'
+                  ? 'transactions.amountPositive' : 'transactions.amountInvalid')));
+              },
+            },
           ]}
         >
-          <InputNumber min={0} precision={4} step={0.01} className="hb-full-width" />
+          <AmountExpressionInput className="hb-full-width" />
         </Form.Item>
         <Form.Item
           name="currencyAccountId"

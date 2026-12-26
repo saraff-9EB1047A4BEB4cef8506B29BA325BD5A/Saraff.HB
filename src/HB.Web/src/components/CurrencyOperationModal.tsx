@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Alert, App, Button, Col, DatePicker, Form, InputNumber, Modal, Row, Select, Space } from 'antd';
+import { Alert, App, Button, Col, DatePicker, Form, Modal, Row, Select, Space } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,9 @@ import { getErrorMessage } from '../api/errors';
 import { operationKindKeys } from '../api/labels';
 import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction } from '../api/types';
 import { useInvalidateLedger } from '../hooks/useInvalidateLedger';
-import { datePickerFormat, toDateOnly, toLocalDateTime } from '../utils/format';
+import { parseAmountExpression } from '../utils/amountExpression';
+import { datePickerFormat, formatAmountInput, toDateOnly, toLocalDateTime } from '../utils/format';
+import { AmountExpressionInput } from './AmountExpressionInput';
 
 const kinds = [OperationKind.Purchase, OperationKind.Sale, OperationKind.Conversion, OperationKind.Denomination] as const;
 export type CurrencyOperationKind = (typeof kinds)[number];
@@ -44,6 +46,12 @@ function CurrencyOperationEditor({ editing, initialDate, accounts, baseAccountId
     editing && isCurrencyOperationKind(editing.operationKind) ? editing.operationKind : OperationKind.Purchase,
   );
   const originalSale = editing?.operationKind === OperationKind.Sale;
+  const initialGive = originalSale
+    ? (editing?.quantityText ?? editing?.quantity)
+    : (editing?.amountText ?? editing?.amount);
+  const initialReceive = originalSale
+    ? (editing?.amountText ?? editing?.amount)
+    : (editing?.quantityText ?? editing?.quantity);
   const [date, setDate] = useState<Dayjs | null>(() => {
     if (editing) return dayjs(editing.date);
     const parsed = dayjs(initialDate);
@@ -51,13 +59,13 @@ function CurrencyOperationEditor({ editing, initialDate, accounts, baseAccountId
   });
   const [sourceId, setSourceId] = useState(editing?.debitAccountId);
   const [destinationId, setDestinationId] = useState(editing?.creditAccountId);
-  const [give, setGive] = useState<number | null>((originalSale ? editing?.quantity : editing?.amount) ?? null);
-  const [receive, setReceive] = useState<number | null>((originalSale ? editing?.amount : editing?.quantity) ?? null);
+  const [give, setGive] = useState<string | null>(initialGive == null ? null : formatAmountInput(initialGive));
+  const [receive, setReceive] = useState<string | null>(initialReceive == null ? null : formatAmountInput(initialReceive));
   const [attempted, setAttempted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submitting = useRef(false);
-  const giveInput = useRef<ComponentRef<typeof InputNumber>>(null);
+  const giveInput = useRef<ComponentRef<typeof AmountExpressionInput>>(null);
   const refocusGive = useRef(false);
   const baseQuery = useQuery({ queryKey: ['base-currency'], queryFn: api.getBaseCurrency, enabled: baseAccountId === undefined });
   useEffect(() => {
@@ -106,13 +114,22 @@ function CurrencyOperationEditor({ editing, initialDate, accounts, baseAccountId
   } else if (!denomination && ((!buy && !giveOptions.length) || (!sale && !receiveOptions.length))) {
     pairError = t('currency.noForeign');
   }
-  const validAmount = (value: number | null): value is number => value !== null && Number.isFinite(value) && value >= 0.0001;
+  const amountError = (text: string | null, isAttempted: boolean): string | undefined => {
+    const parsed = parseAmountExpression(text);
+    if (parsed.ok) return undefined;
+    if (!isAttempted && (text === null || text.trim() === '')) return undefined;
+    if (parsed.error === 'empty') return t('currency.amountRequired');
+    if (parsed.error === 'positive') return t('currency.amountPositive');
+    return t('currency.amountInvalid');
+  };
 
   async function submit(keepOpen: boolean) {
     if (submitting.current) return;
     setAttempted(true);
     setError(null);
-    if (pairError || !date?.isValid() || !source || !destination || !validAmount(give) || !validAmount(receive)) return;
+    const giveValue = parseAmountExpression(give);
+    const receiveValue = parseAmountExpression(receive);
+    if (pairError || !date?.isValid() || !source || !destination || !giveValue.ok || !receiveValue.ok) return;
 
     submitting.current = true;
     setSaving(true);
@@ -120,8 +137,8 @@ function CurrencyOperationEditor({ editing, initialDate, accounts, baseAccountId
       date: toLocalDateTime(date),
       debitAccountId: source.id,
       creditAccountId: destination.id,
-      amount: sale ? receive : give,
-      quantity: sale ? give : receive,
+      amount: sale ? receiveValue.value : giveValue.value,
+      quantity: sale ? giveValue.value : receiveValue.value,
       operationKind: kind,
       comment: editing?.comment ?? '',
       counterpartyName: editing?.counterpartyName ?? null,
@@ -169,19 +186,16 @@ function CurrencyOperationEditor({ editing, initialDate, accounts, baseAccountId
   };
   const amountControl = (giving: boolean) => {
     const value = giving ? give : receive;
-    const fieldError = (attempted || value !== null) && !validAmount(value)
-      ? t(value === null ? 'currency.amountRequired' : 'currency.amountPositive') : undefined;
+    const fieldError = amountError(value, attempted);
     return (
       <Form.Item label={t(giving ? 'currency.giveAmount' : 'currency.receiveAmount')}
         htmlFor={giving ? 'currency-give-amount' : 'currency-receive-amount'}
         validateStatus={fieldError ? 'error' : undefined} help={fieldError}>
-        <InputNumber<number>
+        <AmountExpressionInput
           id={giving ? 'currency-give-amount' : 'currency-receive-amount'}
           ref={giving ? giveInput : undefined}
           value={value}
-          onChange={giving ? setGive : setReceive}
-          precision={4}
-          step={0.01}
+          onChange={(next) => (giving ? setGive : setReceive)(next === '' ? null : next)}
           suffix={(giving ? source : destination)?.currencyCode}
           className="hb-full-width"
         />

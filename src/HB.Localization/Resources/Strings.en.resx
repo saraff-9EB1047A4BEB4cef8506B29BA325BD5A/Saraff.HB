@@ -130,6 +130,12 @@
   <data name="Errors.Account.MoveTargetNotGroup" xml:space="preserve">
     <value>The destination account must be an expense group.</value>
   </data>
+  <data name="Errors.Account.ExpenseKindGroupRequired" xml:space="preserve">
+    <value>An expense item must belong to an expense kind group (20.*).</value>
+  </data>
+  <data name="Errors.Account.CodeConflict" xml:space="preserve">
+    <value>Could not allocate a free account code. Please try again.</value>
+  </data>
   <data name="Errors.Account.MoveSameGroup" xml:space="preserve">
     <value>The item is already in this group.</value>
   </data>
