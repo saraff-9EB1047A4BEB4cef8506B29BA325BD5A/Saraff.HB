@@ -113,6 +113,19 @@ describe('currency operation modal', () => {
     expect(api.createTransaction).not.toHaveBeenCalled();
   });
 
+  it('defaults the sale destination to the current base currency', async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await choose(user, 'currency.kind', 'enums.operationKind.sale');
+    expect(select('currency.receive')).toBeDisabled();
+    await choose(user, 'currency.give', 'USD');
+    enterAmounts('10', '25');
+    await user.click(save());
+    await waitFor(() => expect(api.createTransaction).toHaveBeenCalledWith(expect.objectContaining({
+      operationKind: OperationKind.Sale, debitAccountId: 4, creditAccountId: 3,
+    })));
+  });
+
   it('requires different foreign currencies for conversion', async () => {
     const user = userEvent.setup();
     renderModal({ baseAccountId: null });

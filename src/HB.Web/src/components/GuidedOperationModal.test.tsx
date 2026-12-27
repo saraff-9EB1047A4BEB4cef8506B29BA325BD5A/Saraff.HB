@@ -33,6 +33,9 @@ const invalidAccounts = [
   account(15, AccountDomain.Expense, '6.3', 'Wrong domain'),
 ];
 const accounts = [cash, deposit, receivable, payable, hiddenDeposit, hiddenCurrency, ...invalidAccounts];
+const baseGroup = account(16, AccountDomain.Currency, '1', 'Base', { kind: AccountKind.Group });
+const activeBase = account(17, AccountDomain.Currency, '1.10', 'Current cash', { currencyCode: 'BYN', parentAccountId: baseGroup.id });
+const modalAccounts = [baseGroup, activeBase, ...accounts.map((entry) => entry === cash ? { ...cash, parentAccountId: baseGroup.id } : entry)];
 const initialDate = '2026-03-19';
 const date = `${initialDate}T00:00:00`;
 const original: Transaction = {
@@ -76,6 +79,10 @@ describe('guided operation rules', () => {
     expect(getGuidedAccountChoices(accounts, OperationKind.ReceivableRepayment, old)).toMatchObject({ articleId: receivable.id, currencyId: undefined });
     expect(getGuidedAccountChoices(accounts, OperationKind.ReceivableRepayment, { ...old, counterpartyName: payable.name }).articleId).toBeUndefined();
   });
+
+  it('does not select a foreign currency when there is no base account', () => {
+    expect(getGuidedAccountChoices(accounts, OperationKind.DepositTopUp).currencyId).toBeUndefined();
+  });
 });
 
 describe('guided operation modal', () => {
@@ -94,7 +101,7 @@ describe('guided operation modal', () => {
   function show(props: Partial<GuidedOperationModalProps> = {}) {
     const onClose = vi.fn();
     render(<ConfigProvider virtual={false} theme={{ token: { motion: false } }}><App>
-      <GuidedOperationModal open domain="deposits" accounts={accounts} initialDate={initialDate} onClose={onClose} {...props} />
+      <GuidedOperationModal open domain="deposits" accounts={modalAccounts} initialDate={initialDate} onClose={onClose} {...props} />
     </App></ConfigProvider>);
     return { onClose, dialog: within(screen.getByRole('dialog')) };
   }
@@ -126,7 +133,7 @@ describe('guided operation modal', () => {
     expect(api.createTransaction).toHaveBeenCalledTimes(2);
     for (const [index, value] of [12, 13].entries()) {
       expect(api.createTransaction).toHaveBeenNthCalledWith(index + 1, {
-        date, operationKind: OperationKind.DepositInterest, debitAccountId: cash.id, creditAccountId: deposit.id,
+        date, operationKind: OperationKind.DepositInterest, debitAccountId: activeBase.id, creditAccountId: deposit.id,
         amount: String(value), quantity: 1, counterpartyName: deposit.name, comment: '',
       });
     }
@@ -152,16 +159,16 @@ describe('guided operation modal', () => {
     expect(amount).toHaveDisplayValue('');
     expect(onClose).not.toHaveBeenCalled();
     expect(api.createTransaction).toHaveBeenNthCalledWith(2, expect.objectContaining({
-      operationKind: OperationKind.Payable, debitAccountId: payable.id, creditAccountId: cash.id, amount: '18',
+      operationKind: OperationKind.Payable, debitAccountId: payable.id, creditAccountId: activeBase.id, amount: '18',
     }));
   });
 
   it.each([
     { domain: 'deposits' as const, kind: OperationKind.DepositTopUp, article: 'Savings',
-      debitAccountId: cash.id, creditAccountId: deposit.id, amount: 63 },
+      debitAccountId: activeBase.id, creditAccountId: deposit.id, amount: 63 },
     { domain: 'liabilities' as const, kind: OperationKind.Receivable, article: 'Alice',
-      debitAccountId: cash.id, creditAccountId: receivable.id, amount: 30 },
-  ])('evaluates expressions in $domain and rejects invalid ones', async ({
+      debitAccountId: activeBase.id, creditAccountId: receivable.id, amount: 30 },
+  ])('uses the active currency by default in $domain and validates amount expressions', async ({
     domain, kind, article, debitAccountId, creditAccountId, amount,
   }) => {
     const user = userEvent.setup();

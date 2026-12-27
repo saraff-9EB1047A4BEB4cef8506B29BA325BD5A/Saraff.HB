@@ -7,6 +7,7 @@ import { getErrorMessage } from '../api/errors';
 import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction } from '../api/types';
 import { useInvalidateLedger } from '../hooks/useInvalidateLedger';
 import { parseAmountExpression } from '../utils/amountExpression';
+import { getActiveBaseCurrencyId } from '../utils/baseCurrency';
 import { datePickerFormat, formatAmountInput, isExpenseKindGroup, nextArticleCode, toLocalDateTime } from '../utils/format';
 import { AmountExpressionInput } from './AmountExpressionInput';
 
@@ -78,7 +79,10 @@ export function ExpenseFormModal({ open, editing, accounts, initialDate, onClose
     } else {
       form.resetFields();
       const date = dayjs(initialDate);
-      form.setFieldsValue({ date: date.format('YYYY-MM-DD') === initialDate ? date : dayjs() });
+      form.setFieldsValue({
+        date: date.format('YYYY-MM-DD') === initialDate ? date : dayjs(),
+        currencyAccountId: getActiveBaseCurrencyId(accounts),
+      });
     }
   }, [open, editing, accounts, initialDate, form]);
 

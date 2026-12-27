@@ -24,12 +24,14 @@ const defaultAccount = {
   description: '', kind: AccountKind.Article, parentAccountId: null, currencyCode: null,
 };
 const accounts: Account[] = [
-  { ...defaultAccount, id: 1, code: '1', name: 'Cash', domain: AccountDomain.Currency, currencyCode: 'USD' },
+  { ...defaultAccount, id: 1, code: '1.10', name: 'Cash', domain: AccountDomain.Currency, currencyCode: 'USD', parentAccountId: 9 },
   { ...defaultAccount, id: 2, code: '20.10', name: 'Food', domain: AccountDomain.Expense, kind: AccountKind.Group },
   { ...defaultAccount, id: 3, code: '3', name: 'Salary', domain: AccountDomain.Profit },
   { ...defaultAccount, id: 4, code: '20.10.1', name: 'Groceries', domain: AccountDomain.Expense, parentAccountId: 2 },
   { ...defaultAccount, id: 5, code: '20', name: 'расходы', domain: AccountDomain.Expense, kind: AccountKind.Group },
   { ...defaultAccount, id: 6, code: 'G1', name: 'Legacy', domain: AccountDomain.Expense, kind: AccountKind.Group },
+  { ...defaultAccount, id: 8, code: '1.2', name: 'Old cash', domain: AccountDomain.Currency, currencyCode: 'OLD', parentAccountId: 9 },
+  { ...defaultAccount, id: 9, code: '1', name: 'Base', domain: AccountDomain.Currency, kind: AccountKind.Group },
 ];
 const initialDate = '2026-03-19';
 
@@ -76,7 +78,7 @@ describe('ledger entry modals', () => {
     } else {
       await user.type(article, articleName);
     }
-    await selectOption(user, 'expenses.currency', /^Cash$/);
+    await selectOption(user, 'expenses.currency', /^Old cash$/);
     const amount = dialog.getByRole('textbox', { name: 'expenses.amount' });
     await user.type(amount, '12');
     await user.tab();
@@ -102,7 +104,7 @@ describe('ledger entry modals', () => {
     expect(api.createTransaction).toHaveBeenCalledTimes(2);
     [12, 13].forEach((value, index) => {
       expect(api.createTransaction).toHaveBeenNthCalledWith(index + 1, expect.objectContaining({
-        date: `${initialDate}T00:00:00`, debitAccountId: 1, creditAccountId: articleId, amount: String(value),
+        date: `${initialDate}T00:00:00`, debitAccountId: 8, creditAccountId: articleId, amount: String(value),
       }));
     });
   });
@@ -113,7 +115,6 @@ describe('ledger entry modals', () => {
     vi.mocked(api.createTransaction).mockRejectedValueOnce(new Error('Save failed'));
     const dialog = renderModal(<ProfitFormModal open editing={null} accounts={accounts} initialDate={initialDate} onClose={onClose} />);
     await selectOption(user, 'profits.article', /^Salary$/);
-    await selectOption(user, 'profits.currency', /^Cash$/);
     const amount = dialog.getByRole('textbox', { name: 'profits.amount' });
     await user.type(amount, '30');
     const saveMore = dialog.getByRole('button', { name: 'common.saveAndMore' });
@@ -138,9 +139,9 @@ describe('ledger entry modals', () => {
   });
 
   it.each([
-    { Modal: ExpenseFormModal, scope: 'expenses', debitAccountId: 1, creditAccountId: 4 },
-    { Modal: ProfitFormModal, scope: 'profits', debitAccountId: 3, creditAccountId: 1 },
-  ])('prioritizes the saved date for $scope edits', async ({ Modal, scope, debitAccountId, creditAccountId }) => {
+    { Modal: ExpenseFormModal, scope: 'expenses', debitAccountId: 8, creditAccountId: 4 },
+    { Modal: ProfitFormModal, scope: 'profits', debitAccountId: 3, creditAccountId: 8 },
+  ])('preserves the saved date and currency for $scope edits', async ({ Modal, scope, debitAccountId, creditAccountId }) => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     const editing = {
@@ -173,7 +174,7 @@ describe('ledger entry modals', () => {
       debitAccountId: 1, creditAccountId: 4 },
     { Modal: ProfitFormModal, scope: 'profits', selectLabel: 'profits.article', option: /^Salary$/,
       debitAccountId: 3, creditAccountId: 1 },
-  ])('evaluates amount expressions in the $scope form and blocks invalid ones', async ({
+  ])('uses the active currency by default in $scope and validates amount expressions', async ({
     Modal, scope, selectLabel, option, debitAccountId, creditAccountId,
   }) => {
     const user = userEvent.setup();
@@ -184,9 +185,6 @@ describe('ledger entry modals', () => {
     await selectOption(user, selectLabel, option);
     if (scope === 'expenses') {
       await user.type(dialog.getByRole('combobox', { name: 'expenses.article' }), 'Groceries');
-      await selectOption(user, 'expenses.currency', /^Cash$/);
-    } else {
-      await selectOption(user, 'profits.currency', /^Cash$/);
     }
     const amount = dialog.getByRole('textbox', { name: `${scope}.amount` });
     const save = dialog.getByRole('button', { name: 'common.save' });

@@ -1,4 +1,5 @@
 import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction, type TransactionPayload } from '../api/types';
+import { getActiveBaseCurrencyId } from './baseCurrency';
 
 export const guidedOperationKinds = {
   deposits: [OperationKind.DepositTopUp, OperationKind.DepositWithdrawal, OperationKind.DepositInterest],
@@ -51,6 +52,7 @@ export function getGuidedAccountChoices(accounts: Account[], kind: GuidedOperati
     && (account.id === original?.currencyId || (!account.name.startsWith('.') && !account.currencyCode.startsWith('.'))))
     .sort((a, b) => a.code < b.code ? -1 : a.code > b.code ? 1 : 0);
   const fallbackName = prefix ? editing?.counterpartyName?.toLowerCase() : undefined;
+  const currencyId = original ? original.currencyId : getActiveBaseCurrencyId(accounts);
 
   return {
     articles,
@@ -59,7 +61,7 @@ export function getGuidedAccountChoices(accounts: Account[], kind: GuidedOperati
       ? articles.find((account) => account.id === original.articleId)?.id
         ?? (fallbackName ? articles.find((account) => account.name.toLowerCase() === fallbackName)?.id : undefined)
       : articles[0]?.id,
-    currencyId: original ? currencies.find((account) => account.id === original.currencyId)?.id : currencies[0]?.id,
+    currencyId: currencies.find((account) => account.id === currencyId)?.id,
   };
 }
 
