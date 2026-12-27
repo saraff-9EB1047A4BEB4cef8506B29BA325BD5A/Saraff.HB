@@ -6,6 +6,7 @@ import { api } from '../api/endpoints';
 import { getErrorMessage } from '../api/errors';
 import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction } from '../api/types';
 import { useInvalidateLedger } from '../hooks/useInvalidateLedger';
+import { isHiddenAccount } from '../utils/accountVisibility';
 import { parseAmountExpression } from '../utils/amountExpression';
 import { getActiveBaseCurrencyId } from '../utils/baseCurrency';
 import { datePickerFormat, formatAmountInput, toLocalDateTime } from '../utils/format';
@@ -38,11 +39,13 @@ export function ProfitFormModal({ open, editing, accounts, initialDate, onClose 
   const lastInit = useRef<string | null>(null);
 
   const articles = accounts
-    .filter((a) => a.domain === AccountDomain.Profit && a.kind === AccountKind.Article)
+    .filter((a) => a.domain === AccountDomain.Profit && a.kind === AccountKind.Article && (editing || !isHiddenAccount(a)))
     .sort((a, b) => a.name.localeCompare(b.name));
   const currencyAccounts = accounts.filter(
-    (a) => a.domain === AccountDomain.Currency && a.currencyCode,
+    (a) => a.domain === AccountDomain.Currency && a.currencyCode && (editing || !isHiddenAccount(a)),
   );
+  const activeCurrencyId = getActiveBaseCurrencyId(accounts);
+  const defaultCurrencyId = currencyAccounts.find((a) => a.id === activeCurrencyId)?.id;
 
   useEffect(() => {
     const key = open ? (editing ? `edit:${editing.id}` : 'new') : null;
@@ -62,10 +65,10 @@ export function ProfitFormModal({ open, editing, accounts, initialDate, onClose 
       const date = dayjs(initialDate);
       form.setFieldsValue({
         date: date.format('YYYY-MM-DD') === initialDate ? date : dayjs(),
-        currencyAccountId: getActiveBaseCurrencyId(accounts),
+        currencyAccountId: defaultCurrencyId,
       });
     }
-  }, [open, editing, accounts, initialDate, form]);
+  }, [open, editing, initialDate, form, defaultCurrencyId]);
 
   useEffect(() => {
     if (saving || !focusAmount.current) return;

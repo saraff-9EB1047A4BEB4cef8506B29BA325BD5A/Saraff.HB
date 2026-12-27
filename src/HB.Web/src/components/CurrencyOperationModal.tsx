@@ -8,6 +8,7 @@ import { getErrorMessage } from '../api/errors';
 import { operationKindKeys } from '../api/labels';
 import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction } from '../api/types';
 import { useInvalidateLedger } from '../hooks/useInvalidateLedger';
+import { isHiddenAccount } from '../utils/accountVisibility';
 import { parseAmountExpression } from '../utils/amountExpression';
 import { datePickerFormat, formatAmountInput, toDateOnly, toLocalDateTime } from '../utils/format';
 import { AmountExpressionInput } from './AmountExpressionInput';
@@ -31,7 +32,6 @@ export interface CurrencyOperationModalProps {
 
 const codeOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const designation = (account?: Account) => account?.currencyCode?.trim().toUpperCase();
-const isHidden = (account: Account) => account.name.trimStart().startsWith('.') || designation(account)?.startsWith('.');
 
 export function CurrencyOperationModal({ open, editing, ...props }: CurrencyOperationModalProps) {
   if (!open || (editing && !isCurrencyOperationKind(editing.operationKind))) return null;
@@ -91,7 +91,7 @@ function CurrencyOperationEditor({ editing, initialDate, accounts, baseAccountId
   const base = historicalBase ? accountById(buy ? editing.debitAccountId : editing.creditAccountId) : activeBase;
   const foreign = currencies.filter((a) => a.id !== activeBase?.id && a.id !== base?.id && !baseAccounts.includes(a))
     .sort((a, b) => codeOrder.compare(a.currencyCode ?? '', b.currencyCode ?? ''));
-  const foreignOptions = (originalId?: number) => foreign.filter((a) => !isHidden(a) || a.id === originalId);
+  const foreignOptions = (originalId?: number) => foreign.filter((a) => !isHiddenAccount(a) || a.id === originalId);
   const giveOptions = foreignOptions(editing?.debitAccountId);
   const receiveOptions = foreignOptions(editing?.creditAccountId);
   const source = denomination

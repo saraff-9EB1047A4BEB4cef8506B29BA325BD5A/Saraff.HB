@@ -28,6 +28,7 @@ const accounts: Account[] = [
   { ...defaults, id: 5, code: '3', name: 'Euro', currencyCode: 'EUR' },
   { ...defaults, id: 7, code: '4', name: '.Hidden', currencyCode: 'CAD' },
   { ...defaults, id: 8, code: '5', name: 'Currency group', currencyCode: 'JPY', kind: AccountKind.Group },
+  { ...defaults, id: 9, code: '6', name: 'Hidden by currency code', currencyCode: ' .CHF' },
 ];
 
 function renderModal(props: Partial<CurrencyOperationModalProps> = {}) {

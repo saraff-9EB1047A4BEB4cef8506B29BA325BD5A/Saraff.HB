@@ -33,6 +33,13 @@ const accounts: Account[] = [
   { ...defaultAccount, id: 8, code: '1.2', name: 'Old cash', domain: AccountDomain.Currency, currencyCode: 'OLD', parentAccountId: 9 },
   { ...defaultAccount, id: 9, code: '1', name: 'Base', domain: AccountDomain.Currency, kind: AccountKind.Group },
 ];
+const accountsWithHiddenEntries: Account[] = [
+  ...accounts.map((a) => a.id === 1 ? { ...a, name: '.Cash' } : a),
+  { ...defaultAccount, id: 101, code: '20.11', name: '.Hidden group', domain: AccountDomain.Expense, kind: AccountKind.Group },
+  { ...defaultAccount, id: 102, code: '20.10.2', name: '.Hidden expense', domain: AccountDomain.Expense, parentAccountId: 2 },
+  { ...defaultAccount, id: 103, code: '3.2', name: '.Hidden profit', domain: AccountDomain.Profit },
+  { ...defaultAccount, id: 104, code: '1.3', name: 'Hidden by currency code', domain: AccountDomain.Currency, currencyCode: '.H', parentAccountId: 9 },
+];
 const initialDate = '2026-03-19';
 
 function renderModal(element: ReactElement) {
@@ -63,6 +70,28 @@ describe('ledger entry modals', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    { Modal: ExpenseFormModal, scope: 'expenses', visibleArticle: 'Groceries', hiddenArticle: '.Hidden expense' },
+    { Modal: ProfitFormModal, scope: 'profits', visibleArticle: 'Salary', hiddenArticle: '.Hidden profit' },
+  ])('hides dot-prefixed entries in $scope dropdowns without defaulting to hidden cash', async ({ Modal, scope, visibleArticle, hiddenArticle }) => {
+    const user = userEvent.setup();
+    const dialog = renderModal(<Modal open editing={null} accounts={accountsWithHiddenEntries} onClose={vi.fn()} />);
+
+    if (scope === 'expenses') {
+      await user.click(dialog.getByRole('combobox', { name: 'expenses.group' }));
+      expect(screen.queryByRole('option', { name: '.Hidden group' })).not.toBeInTheDocument();
+      await user.click(screen.getByRole('option', { name: 'Food' }));
+    }
+    await user.click(dialog.getByRole('combobox', { name: `${scope}.article` }));
+    const articleOption = await screen.findByRole('option', { name: visibleArticle });
+    expect(screen.queryByRole('option', { name: hiddenArticle })).not.toBeInTheDocument();
+    await user.click(articleOption);
+
+    expect(dialog.queryByText('.Cash')).not.toBeInTheDocument();
+    await user.click(dialog.getByRole('combobox', { name: `${scope}.currency` }));
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Old cash']);
+  });
 
   it.each([
     { name: 'selected', articleName: 'Groceries', articleId: 4, accountCreates: 0 },

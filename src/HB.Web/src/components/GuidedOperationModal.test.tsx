@@ -23,7 +23,7 @@ const deposit = account(2, AccountDomain.Deposit, '5.1', 'Savings');
 const receivable = account(3, AccountDomain.Liability, '6.1', 'Alice');
 const payable = account(4, AccountDomain.Liability, '7.1', 'Bob');
 const hiddenDeposit = account(5, AccountDomain.Deposit, '5.2', '.Hidden');
-const hiddenCurrency = account(6, AccountDomain.Currency, '1.2', 'Hidden currency', { currencyCode: '.H' });
+const hiddenCurrency = account(6, AccountDomain.Currency, '1.2', 'Hidden currency', { currencyCode: ' .H' });
 const invalidAccounts = [
   account(10, AccountDomain.Currency, '1.3', 'No currency', { currencyCode: ' ' }),
   account(11, AccountDomain.Currency, '1.4', 'Currency group', { kind: AccountKind.Group, currencyCode: 'EUR' }),
@@ -31,6 +31,8 @@ const invalidAccounts = [
   account(13, AccountDomain.Liability, '6.2', 'Liability group', { kind: AccountKind.Group }),
   account(14, AccountDomain.Liability, '60.1', 'Wrong liability prefix'),
   account(15, AccountDomain.Expense, '6.3', 'Wrong domain'),
+  account(18, AccountDomain.Liability, '6.4', ' .Hidden receivable'),
+  account(19, AccountDomain.Liability, '7.2', '.Hidden payable'),
 ];
 const accounts = [cash, deposit, receivable, payable, hiddenDeposit, hiddenCurrency, ...invalidAccounts];
 const baseGroup = account(16, AccountDomain.Currency, '1', 'Base', { kind: AccountKind.Group });

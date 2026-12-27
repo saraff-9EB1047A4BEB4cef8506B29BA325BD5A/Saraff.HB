@@ -1,4 +1,5 @@
 import { AccountDomain, AccountKind, OperationKind, type Account, type Transaction, type TransactionPayload } from '../api/types';
+import { isHiddenAccount } from './accountVisibility';
 import { getActiveBaseCurrencyId } from './baseCurrency';
 
 export const guidedOperationKinds = {
@@ -45,11 +46,11 @@ export function getGuidedAccountChoices(accounts: Account[], kind: GuidedOperati
   const articles = accounts.filter((account) => account.kind === AccountKind.Article
     && (prefix ? account.domain === AccountDomain.Liability && account.code.startsWith(prefix)
       : account.domain === AccountDomain.Deposit)
-    && (account.id === original?.articleId || !account.name.startsWith('.')))
+    && (account.id === original?.articleId || !isHiddenAccount(account)))
     .sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: 'base' }));
   const currencies = accounts.filter((account) => account.kind === AccountKind.Article
     && account.domain === AccountDomain.Currency && account.currencyCode?.trim()
-    && (account.id === original?.currencyId || (!account.name.startsWith('.') && !account.currencyCode.startsWith('.'))))
+    && (account.id === original?.currencyId || !isHiddenAccount(account)))
     .sort((a, b) => a.code < b.code ? -1 : a.code > b.code ? 1 : 0);
   const fallbackName = prefix ? editing?.counterpartyName?.toLowerCase() : undefined;
   const currencyId = original ? original.currencyId : getActiveBaseCurrencyId(accounts);
