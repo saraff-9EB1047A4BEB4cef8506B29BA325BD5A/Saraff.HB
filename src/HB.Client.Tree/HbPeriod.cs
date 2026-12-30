@@ -31,7 +31,7 @@ namespace HB.Client.Tree
         {
             var today = DateTime.Today;
             var first = new DateTime(today.Year, today.Month, 1);
-            return PeriodKind switch
+            var (from, to) = PeriodKind switch
             {
                 Kind.CurrentDay => (today, today),
                 Kind.PreviousDay => (today.AddDays(-1), today.AddDays(-1)),
@@ -48,6 +48,8 @@ namespace HB.Client.Tree
                 Kind.Custom => (From ?? DateTime.MinValue, To ?? DateTime.MaxValue),
                 _ => (first, first.AddMonths(1).AddDays(-1))
             };
+            return (DateTime.SpecifyKind(from.Date, DateTimeKind.Unspecified),
+                DateTime.SpecifyKind(to.Date, DateTimeKind.Unspecified));
         }
 
         public override string ToString() => PeriodKind switch

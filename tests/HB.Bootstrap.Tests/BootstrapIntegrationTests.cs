@@ -220,6 +220,37 @@ namespace HB.Bootstrap.Tests
         }
 
         [Fact]
+        public async Task Reports_TreatPeriodBoundsAsInclusiveCalendarDates()
+        {
+            using var factory = HbBootstrap.CreateSessionFactory(SystemConnectionString);
+            using var session = factory.Open("admin", AdminPassword, DatabaseName);
+            var accounts = session.GetService<IAccountsService>();
+            var transactions = session.GetService<ITransactionsService>();
+            int cash = await accounts.AddAccountAsync(new Account { Code = "CASH", Name = "Cash", Domain = AccountDomain.Currency });
+            int group = await accounts.AddAccountAsync(new Account { Code = "20.1", Name = "Daily", Domain = AccountDomain.Expense, Kind = AccountKind.Group });
+            int food = await accounts.AddAccountAsync(new Account { Code = "20.1.1", Name = "Food", Domain = AccountDomain.Expense, ParentAccountId = group });
+            await transactions.AddTransactionAsync(new Transaction
+            {
+                Date = new DateTime(2026, 1, 15), DebitAccountId = cash, CreditAccountId = food, Amount = 100m, Quantity = 1m
+            });
+            await transactions.AddTransactionAsync(new Transaction
+            {
+                Date = new DateTime(2026, 1, 16), DebitAccountId = cash, CreditAccountId = food, Amount = 50m, Quantity = 1m
+            });
+
+            using (var report = session.GetService<IHbReportProvider>().GetReporter(
+                new DateTime(2026, 1, 15, 21, 0, 0), new DateTime(2026, 1, 15, 23, 30, 0)))
+            {
+                var expenses = Assert.Single(report.GetReportNodes(null), n => n.Path == "expenses");
+                var currency = Assert.Single(report.GetReportNodes(expenses.Path));
+                Assert.Equal(100m, currency.Sum);
+            }
+
+            Assert.Throws<ArgumentException>(() => session.GetService<IHbReportProvider>().GetReporter(
+                new DateTime(2026, 1, 16), new DateTime(2026, 1, 15)));
+        }
+
+        [Fact]
         public async Task Admin_AclGrantRevoke_ControlsUserTablespaceAccess()
         {
             using var factory = HbBootstrap.CreateSessionFactory(SystemConnectionString);

@@ -20,17 +20,28 @@ namespace HB.Infrastructure.Reports
 
         public IHbReporter GetReporter(DateTime? startDate, DateTime? endDate)
         {
+            startDate = ReportPeriod.Normalize(startDate);
+            endDate = ReportPeriod.Normalize(endDate);
+            if (startDate > endDate) throw new ArgumentException(HbText.Get(HbKeys.Errors.Report.StartAfterEnd));
             return new TransactionsReporter(_accounts, _transactions, startDate, endDate);
         }
 
         public IHbOlapReport[] GetOlapReports(HbOlapDetailLevel level, DateTime? startDate, DateTime? endDate)
         {
             if (!Enum.IsDefined(level)) throw new ArgumentOutOfRangeException(nameof(level));
+            startDate = ReportPeriod.Normalize(startDate);
+            endDate = ReportPeriod.Normalize(endDate);
             if (startDate > endDate) throw new ArgumentException(HbText.Get(HbKeys.Errors.Report.StartAfterEnd));
             var ledger = new Lazy<OlapLedger>(() => new OlapLedger(_accounts.GetAllAsync().GetAwaiter().GetResult(),
                 _transactions.GetAllAsync().GetAwaiter().GetResult()));
             return Enum.GetValues<OlapKind>().Select(kind => (IHbOlapReport)new TransactionsOlapReport(
                 kind, ledger, level, startDate, endDate)).ToArray();
         }
+    }
+
+    internal static class ReportPeriod
+    {
+        public static DateTime? Normalize(DateTime? value) =>
+            value is DateTime date ? DateTime.SpecifyKind(date.Date, DateTimeKind.Unspecified) : null;
     }
 }

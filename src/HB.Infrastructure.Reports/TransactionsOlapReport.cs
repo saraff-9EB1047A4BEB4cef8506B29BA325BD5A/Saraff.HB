@@ -57,10 +57,9 @@ internal sealed class TransactionsOlapReport(OlapKind kind, Lazy<OlapLedger> led
 
     public IReadOnlyList<OlapRowDto> GetData()
     {
-        var facts = ledger.Value.Read(kind, start, end).Where(f => !end.HasValue ||
-            (end.Value.TimeOfDay == TimeSpan.Zero ? f.Date.Date : f.Date) <= end.Value);
+        var facts = ledger.Value.Read(kind, start, end).Where(f => !end.HasValue || f.Date.Date <= end.Value.Date);
         if (kind is OlapKind.CashBalance or OlapKind.Deposits) facts = ClosingBalances(facts);
-        var cells = facts.Where(f => !start.HasValue || f.Date >= start.Value)
+        var cells = facts.Where(f => !start.HasValue || f.Date.Date >= start.Value.Date)
             .GroupBy(f => (f.Series, Period: Period(f.Date)))
             .OrderBy(g => g.Key.Period).ThenBy(g => g.Key.Series.Currency.Id)
             .ThenBy(g => g.Key.Series.Category, StringComparer.Ordinal).ThenBy(g => g.Key.Series.CategoryId);
@@ -98,12 +97,12 @@ internal sealed class TransactionsOlapReport(OlapKind kind, Lazy<OlapLedger> led
         };
 
         var facts = ledger.Value.Read(kind, start, end, detailExpenses: expenses, includeCalendar: !deposits)
-            .Where(f => !end.HasValue || (end.Value.TimeOfDay == TimeSpan.Zero ? f.Date.Date : f.Date) <= end.Value);
+            .Where(f => !end.HasValue || f.Date.Date <= end.Value.Date);
         if (deposits) facts = DepositSnapshots(facts);
         else
         {
             if (cash) facts = ClosingBalances(facts);
-            facts = facts.Where(f => !start.HasValue || f.Date >= start.Value)
+            facts = facts.Where(f => !start.HasValue || f.Date.Date >= start.Value.Date)
                 .GroupBy(f => (f.Series, Date: cash ? f.Date.Date : FirstOfMonth(f.Date)))
                 .Select(g => new Observation(g.Key.Series, g.Key.Date, g.Sum(f => f.Amount)));
         }
@@ -132,14 +131,14 @@ internal sealed class TransactionsOlapReport(OlapKind kind, Lazy<OlapLedger> led
 
         var today = DateTime.Today;
         var latest = byDeposit.SelectMany(g => g).Max(f => f.Date);
-        var lastMonth = FirstOfMonth(end ?? (latest > today ? latest : today));
+        var lastMonth = FirstOfMonth(end?.Date ?? (latest > today ? latest : today));
 
         foreach (var deposit in byDeposit)
         {
             var firstPosting = deposit.Min(f => f.Date);
-            var firstMonth = FirstOfMonth(start is { } from && from > firstPosting ? from : firstPosting);
-            var balance = start.HasValue ? deposit.Where(f => f.Date < start.Value).Sum(f => f.Amount) : 0m;
-            var movements = deposit.Where(f => !start.HasValue || f.Date >= start.Value)
+            var firstMonth = FirstOfMonth(start is { } from && from.Date > firstPosting.Date ? from : firstPosting);
+            var balance = start.HasValue ? deposit.Where(f => f.Date.Date < start.Value.Date).Sum(f => f.Amount) : 0m;
+            var movements = deposit.Where(f => !start.HasValue || f.Date.Date >= start.Value.Date)
                 .GroupBy(f => FirstOfMonth(f.Date)).ToDictionary(g => g.Key, g => g.Sum(f => f.Amount));
 
             // A zero in a month with postings is a snapshot too; do not extend inactive zero series.

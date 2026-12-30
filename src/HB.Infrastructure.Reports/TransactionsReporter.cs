@@ -98,13 +98,15 @@ public sealed class TransactionsReporter : IHbReporter
         var debtEnd = liabilityEnd.Child("receivable", HbText.Get(HbKeys.Reports.Tree.ReceivableEnd));
         var creditEnd = liabilityEnd.Child("payable", HbText.Get(HbKeys.Reports.Tree.PayableEnd));
 
+        var from = ReportPeriod.Normalize(start);
+        var to = ReportPeriod.Normalize(end);
         foreach (var t in transactions.OrderBy(t => t.Date).ThenBy(t => t.Id))
         {
-            var afterEnd = end is DateTime until && (until.TimeOfDay == TimeSpan.Zero ? t.Date.Date > until : t.Date > until);
+            var afterEnd = to is DateTime until && t.Date.Date > until;
             if (afterEnd || !byId.TryGetValue(t.DebitAccountId, out var debit) ||
                 !byId.TryGetValue(t.CreditAccountId, out var credit)) continue;
 
-            var inPeriod = !start.HasValue || t.Date >= start;
+            var inPeriod = !from.HasValue || t.Date.Date >= from.Value;
             var day = t.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             var amount = t.Amount;
             var kind = t.OperationKind;

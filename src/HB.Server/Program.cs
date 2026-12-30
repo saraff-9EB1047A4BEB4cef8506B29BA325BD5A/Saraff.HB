@@ -386,13 +386,16 @@ namespace HB.Server
                 }
             }).RequireAuthorization();
 
-            app.MapGet("/api/report", (IHbSessionFactory factory, HttpContext ctx, string? path, DateTime? start, DateTime? end) =>
+            app.MapGet("/api/report", (IHbSessionFactory factory, HttpContext ctx, string? path, DateTimeOffset? start, DateTimeOffset? end) =>
             {
                 try
                 {
                     var identity = ReadIdentity(ctx);
                     using var session = factory.OpenTrusted(identity.User, identity.Tablespace);
-                    using var reporter = session.GetService<IHbReportProvider>().GetReporter(start, end);
+                    var startDate = start?.Date;
+                    var endDate = end?.Date;
+                    if (startDate > endDate) return Results.BadRequest();
+                    using var reporter = session.GetService<IHbReportProvider>().GetReporter(startDate, endDate);
                     var nodes = reporter.GetReportNodes(path);
                     return Results.Ok(nodes);
                 }
@@ -402,7 +405,7 @@ namespace HB.Server
                 }
             }).RequireAuthorization();
 
-            app.MapGet("/api/olap", (IHbSessionFactory factory, HttpContext ctx, int? level, DateTime? start, DateTime? end, bool? catalog, string? name, string? code, bool? export) =>
+            app.MapGet("/api/olap", (IHbSessionFactory factory, HttpContext ctx, int? level, DateTimeOffset? start, DateTimeOffset? end, bool? catalog, string? name, string? code, bool? export) =>
             {
                 try
                 {
@@ -410,8 +413,10 @@ namespace HB.Server
                     using var session = factory.OpenTrusted(identity.User, identity.Tablespace);
                     var provider = session.GetService<IHbOlapReportProvider>();
                     var detail = (HbOlapDetailLevel)(level ?? (int)HbOlapDetailLevel.Month);
-                    if (!Enum.IsDefined(detail) || start?.Date > end?.Date) return Results.BadRequest();
-                    var reports = provider.GetOlapReports(detail, start?.Date, end?.Date);
+                    var startDate = start?.Date;
+                    var endDate = end?.Date;
+                    if (!Enum.IsDefined(detail) || startDate > endDate) return Results.BadRequest();
+                    var reports = provider.GetOlapReports(detail, startDate, endDate);
                     try
                     {
                         if (catalog == true) return Results.Ok(reports.Select(DescribeOlapReport).ToArray());

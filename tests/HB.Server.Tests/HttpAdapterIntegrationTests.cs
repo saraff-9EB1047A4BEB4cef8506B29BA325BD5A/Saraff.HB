@@ -130,6 +130,7 @@ namespace HB.Server.Tests
             var accounts = session.GetService<IAccountsService>();
             var transactions = session.GetService<ITransactionsService>();
             var provider = session.GetService<IHbReportProvider>();
+            var olapProvider = session.GetService<IHbOlapReportProvider>();
             const string name = "Cash & savings";
             int debit = await accounts.AddAccountAsync(new Account { Code = "CASH", Name = name, Kind = AccountKind.Article, Domain = AccountDomain.Currency, CurrencyCode = "USD" });
             int credit = await accounts.AddAccountAsync(new Account { Code = "FOOD", Name = "Food", Kind = AccountKind.Article, Domain = AccountDomain.Expense });
@@ -144,9 +145,38 @@ namespace HB.Server.Tests
             }
 
             AssertPeriod(middle, middle, 20m);
+            AssertPeriod(DateTime.SpecifyKind(middle, DateTimeKind.Local), DateTime.SpecifyKind(middle, DateTimeKind.Local), 20m);
             AssertPeriod(middle, null, 60m);
             AssertPeriod(null, middle, 30m);
             AssertPeriod(null, null, 70m);
+
+            AssertOlapPeriod(middle, middle, 20m);
+            AssertOlapPeriod(new DateTime(2026, 9, 18, 23, 0, 0), new DateTime(2026, 9, 18, 1, 0, 0), 20m);
+            AssertOlapPeriod(middle, null, 60m);
+            AssertOlapPeriod(null, middle, 30m);
+            AssertOlapPeriod(null, null, 70m);
+
+            using var client = new HttpClient { BaseAddress = new Uri(_app.Urls.First()) };
+            var (token, _) = await LoginRawAsync(client, "admin", Password);
+            var queryDate = Uri.EscapeDataString("2026-09-18T00:00:00.0000000+03:00");
+            using var response = await SendAsync(client, HttpMethod.Get,
+                $"/api/report?path=expenses&start={queryDate}&end={queryDate}", token, Tablespace);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var currencyNode = Assert.Single(document.RootElement.EnumerateArray());
+            Assert.Equal(20m, currencyNode.GetProperty("sum").GetDecimal());
+
+            using var reversed = await SendAsync(client, HttpMethod.Get,
+                "/api/report?start=2026-09-19&end=2026-09-18", token, Tablespace);
+            Assert.Equal(HttpStatusCode.BadRequest, reversed.StatusCode);
+
+            using var olapResponse = await SendAsync(client, HttpMethod.Get,
+                $"/api/olap?level={(int)HbOlapDetailLevel.Month}&code=expenses&start={queryDate}&end={queryDate}",
+                token, Tablespace);
+            Assert.Equal(HttpStatusCode.OK, olapResponse.StatusCode);
+            using var olapDocument = JsonDocument.Parse(await olapResponse.Content.ReadAsStringAsync());
+            Assert.Equal(20m, olapDocument.RootElement.GetProperty("rows").EnumerateArray()
+                .Sum(r => r.GetProperty("value").GetDecimal()));
 
             void AssertPeriod(DateTime? start, DateTime? end, decimal expected)
             {
@@ -158,6 +188,20 @@ namespace HB.Server.Tests
                 var group = Assert.Single(reporter.GetReportNodes(currency.Path));
                 var article = Assert.Single(reporter.GetReportNodes(group.Path));
                 Assert.Equal(expected, reporter.GetReportNodes(article.Path).Sum(n => n.Sum));
+            }
+
+            void AssertOlapPeriod(DateTime? start, DateTime? end, decimal expected)
+            {
+                var reports = olapProvider.GetOlapReports(HbOlapDetailLevel.Month, start, end);
+                try
+                {
+                    var expenses = Assert.Single(reports, r => r.Code == "expenses");
+                    Assert.Equal(expected, expenses.GetData().Sum(r => r.Value));
+                }
+                finally
+                {
+                    foreach (var report in reports) report.Dispose();
+                }
             }
         }
 
